@@ -5,6 +5,7 @@
 ## Tóm tắt (tiếng Việt)
 - **Đang chạy:** https://vioi.app là bản alpha (dữ liệu mẫu, không đăng nhập), để `noindex`. Brand book xem tại https://vioi.app/brand.
 - **Đã xong:** brand system v1.0, kế hoạch v1.0 (`docs/V1-PLAN.md`), nền móng monorepo (lõi tài chính TypeScript, database có sổ cái kép và phân quyền theo hộ gia đình, CI).
+- **Mobile:** khung iOS (SwiftUI) và Android (Kotlin/Compose) đã có, dùng chung tài khoản Apple, chứng chỉ ký, tài khoản Google Play và pháp nhân Clever Academy với Nominute. Hướng dẫn phát hành: `docs/ios-release.md`, `docs/android-release.md`.
 - **Chưa xong:** ứng dụng web, admin, iOS, Android bản production. Lộ trình khoảng 12 tuần theo `docs/V1-PLAN.md`. Một số việc **chỉ chủ dự án làm được** (tài khoản Apple/Google Play, chọn nhà cung cấp, pháp lý, pentest), xem mục 5 của kế hoạch.
 - **Quy trình:** Claude viết code, rồi Codex review độc lập theo `docs/codex/REVIEW-BRIEF.md`. Lỗi nghiêm trọng/cao phải sửa trước khi merge.
 
@@ -13,19 +14,20 @@
 ## 1. Where things are
 | Item | Location |
 |---|---|
-| Repo (local git, no remote yet) | `/Users/alexnguyen/Code/vioi/vioi-build` · branches `main`, `feat/m0-monorepo` |
+| Repo | `/Users/alexnguyen/Code/vioi/vioi-build`, remote `github.com/quangnguyen1992/vioi` · branches `main`, `feat/m0-monorepo`, `feat/release-setup` (worktree `/Users/alexnguyen/Code/vioi/vioi-release`) |
 | Lead instructions | `CLAUDE.md` (mandatory work loop) · reviewer contract `AGENTS.md` |
 | Plan, ADRs, owner blockers, gate tracker | `docs/V1-PLAN.md` |
 | Brand system | `brand/BRAND.md`, `brand/tokens.json` (source), `brand/dist/*` (generated), `brand/logo|icons|png|social` · live `/brand` |
 | Codex review brief / reports | `docs/codex/REVIEW-BRIEF.md` · `docs/reviews/*.md` |
 | Alpha (reference UI + oracle) | `server.mjs`, `web/`, `core/finance.mjs`, `tests/` (kept unchanged as reference) |
+| Native apps | `apps/ios` (SwiftUI, xcodegen, fastlane) · `apps/android` (Kotlin/Compose, JDK 17) · release guides `docs/ios-release.md`, `docs/android-release.md` |
 | New packages | `packages/finance-core` (TS port + parity tests), `packages/db` (SQL migrations + RLS tests on PGlite), `packages/tokens` |
 
 ## 2. Commands
 ```bash
 cd /Users/alexnguyen/Code/vioi/vioi-build
 pnpm install
-pnpm test:all        # alpha 25 + tokens 6 + finance-core 18 + db 16 = 65 tests
+pnpm test:all        # alpha 34 + tokens 7 + finance-core 36 + db 41 = 118 tests
 pnpm typecheck
 npm start            # alpha at http://127.0.0.1:4173 (loopback only, by design)
 node brand/build-tokens.mjs   # regenerate brand/dist after editing tokens.json
@@ -43,15 +45,16 @@ Toolchain on this machine: Node 26, pnpm 10.28, Xcode 27.2, Android SDK, Gradle,
 | Track | Status |
 |---|---|
 | Brand system v1.0 | ✅ done (prototype vectors; trademark and final artwork = owner blocker B7) |
-| M0 foundation | 🟡 branch `feat/m0-monorepo`: finance-core port ✅, db 0001 ledger + RLS ✅, tokens pkg ✅, CI file ✅ (not yet running: no GitHub remote, B2). First Codex review: see `docs/reviews/m0-codex-review-1.md` and resolve findings before merging to `main`. |
+| M0 foundation | 🟡 branch `feat/m0-monorepo`: finance-core port ✅, db 0001 ledger + RLS + runtime-role guard ✅, tokens pkg ✅, CI file ✅. Codex rounds 1 and 2 resolved (`docs/reviews/m0-review-*-disposition.md`); round 3 report `docs/reviews/m0-codex-review-3.md`. Merge to `main` only when round 3 is clean. |
+| Mobile scaffolds | 🟡 `feat/release-setup`: iOS 2/2 tests on simulator, Android 3/3 tests + `assembleDebug`. No store app created yet (owner steps in the release guides). |
 | M1 identity/tenancy | 🔴 next: blocked on vendor sign-off B1 (Clerk proposed). Can start with an auth adapter interface plus a test IdP. |
 | M2–M7 | 🔴 not started |
 
 ## 5. Next steps (in order)
-1. Read the Codex report in `docs/reviews/`. Fix every CRITICAL/HIGH and add regression tests. Re-run `pnpm test:all`. Re-run the Codex review until clean, then merge `feat/m0-monorepo` → `main`.
-2. Ask the owner for B1 (vendors) and B2 (GitHub repo). Push and get CI green. Pin action SHAs.
-3. M1 on `feat/m1-identity`: `apps/api` (Fastify) with an auth adapter, session revocation, a `set local app.user_id` per request, and an adversarial IDOR suite per endpoint.
-4. M2 ledger API plus `apps/web` console. M4 `apps/mobile` (Expo). M5 website plus Payload admin. Follow the `docs/V1-PLAN.md` track table; one branch per track; Codex review per PR.
+1. Read the latest Codex report in `docs/reviews/`. Fix every CRITICAL/HIGH and add regression tests. Re-run `pnpm test:all`. Re-run the Codex review until clean, then merge `feat/m0-monorepo` → `main`, then `feat/release-setup`.
+2. Push to GitHub and get CI green. Ask the owner for B1 (vendors). Resend key: the owner rotates it and sets it with `vercel env add RESEND_API_KEY`; never commit it.
+3. M1 on `feat/m1-identity`: `apps/api` (Fastify) with an auth adapter, session revocation, `select assert_runtime_session()` on every pooled connection, a `set local app.user_id` per request, and an adversarial IDOR suite per endpoint.
+4. M2 ledger API plus `apps/web` console. M4 `apps/ios` + `apps/android` (native, scaffolds and release tooling ready: `docs/ios-release.md`, `docs/android-release.md`). M5 website plus Payload admin. Follow the `docs/V1-PLAN.md` track table; one branch per track; Codex review per PR.
 5. Keep `docs/V1-PLAN.md` §6 gate tracker updated with evidence links.
 
 ## 6. Rules that must not be broken
