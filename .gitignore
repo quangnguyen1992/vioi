@@ -11,5 +11,3 @@ playwright-report/
 __pycache__/
 public/
 .vercel/
-.vercel
-.env*
