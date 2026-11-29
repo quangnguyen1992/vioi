@@ -1,0 +1,67 @@
+# Xcode project definition. The .xcodeproj is generated, never committed:
+#   brew install xcodegen && xcodegen generate
+# Same Apple Developer team and signing as Nominute and the Clever Academy apps
+# (CLEVER ACADEMY JOINT STOCK COMPANY, team VPM3U5P9HY). See docs/ios-release.md.
+name: Vioi
+options:
+  bundleIdPrefix: app.vioi
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: vi
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: VPM3U5P9HY
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # API (apps/api, not live yet). Empty keeps the app in on-device sample-data mode.
+    VIOI_API_BASE_URL: ""
+targets:
+  Vioi:
+    type: application
+    platform: iOS
+    sources:
+      - Vioi
+      # Design tokens generated from brand/tokens.json (single source of truth)
+      - path: ../../brand/dist/Tokens.swift
+        group: Vioi/Design
+    info:
+      path: Vioi/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Vioi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: vi
+        CFBundleLocalizations: [vi, en]
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: AccentColor }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        VioiAPIBaseURL: $(VIOI_API_BASE_URL)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.vioi.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  VioiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [VioiTests]
+    dependencies:
+      - target: Vioi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.vioi.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Vioi:
+    build:
+      targets: { Vioi: all, VioiTests: [test] }
+    test:
+      targets: [VioiTests]

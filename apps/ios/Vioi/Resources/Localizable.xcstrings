@@ -1,0 +1,15 @@
+{
+  "sourceLanguage" : "vi",
+  "strings" : {
+    "welcome.slogan" : { "localizations" : {
+      "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hiểu tiền, vui sống." } },
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Know your money. Enjoy your life." } } } },
+    "welcome.body" : { "localizations" : {
+      "vi" : { "stringUnit" : { "state" : "translated", "value" : "Từ một ly cà phê đến căn nhà bạn mơ ước, Vioi giúp bạn nhìn rõ tiền của mình. Ứng dụng đang được hoàn thiện." } },
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "From a cup of coffee to the home you dream of, Vioi helps you see your money clearly. The app is being finished." } } } },
+    "welcome.legal" : { "localizations" : {
+      "vi" : { "stringUnit" : { "state" : "translated", "value" : "Phát triển bởi Clever Academy (Công ty Cổ phần Học thuật Thông minh), thành viên VNIS Group." } },
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Developed by Clever Academy Joint Stock Company, a member of VNIS Group." } } } }
+  },
+  "version" : "1.0"
+}

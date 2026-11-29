@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From brand/tokens.json: semantic bg (light), forest-800, lime-200. -->
+    <color name="vioi_bg">#F5F3EA</color>
+    <color name="vioi_forest">#193C32</color>
+    <color name="vioi_lime">#DDF4A7</color>
+</resources>

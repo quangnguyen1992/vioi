@@ -1,0 +1,176 @@
+# Vioi iOS release lanes. Copied from Nominute (apps/ios/fastlane/Fastfile), same team and signing.
+# Run in apps/ios on the MacBook:
+#
+#   fastlane ios beta                             build + upload to TestFlight (one command)
+#   fastlane ios beta ghi_chu:"Có gì mới"         same, with "What to Test" text
+#   fastlane ios build_ipa                        signed .ipa only, no upload
+#   fastlane ios metadata                         name, subtitle, keywords, descriptions
+#   fastlane ios screenshots_upload               fastlane/screenshots/** to App Store Connect
+#   fastlane ios release                          submit the latest build for review
+#   fastlane ios test                             unit tests on a simulator
+#
+# Signed exactly like the Clever Academy app (CA CRM app/ios/App/fastlane/Fastfile):
+# the team's Apple Distribution certificate L4Y826ACAJ sits in its own keychain on the
+# Mac, unlocked only while the build runs. No Xcode account, no device, no prompt.
+#
+# Secrets are NOT in the repo; they are read from the Mac at run time:
+#   ~/.appstoreconnect/vietdemy-api.env   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (App Store Connect API key)
+#   ~/.appstoreconnect/dist/secrets.env   KEYCHAIN_PASSWORD (and optionally KEYCHAIN, the keychain path)
+# On CI the API key can come from ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 instead.
+#
+# See docs/ios-release.md.
+
+default_platform(:ios)
+
+APP_ID = "app.vioi.ios"
+TEAM_ID = ENV.fetch("DEVELOPMENT_TEAM", "VPM3U5P9HY")
+DIST_CERT_ID = "L4Y826ACAJ"
+# Add extensions (widgets, share, App Intents) here when they ship, as Nominute does.
+PROFILES = { APP_ID => "Vioi App Store" }.freeze
+TARGETS = { APP_ID => "Vioi" }.freeze
+SCHEME = "Vioi"
+PROJECT = "Vioi.xcodeproj"
+BUILD_DIR = File.expand_path("../build", __dir__)
+IPA = File.join(BUILD_DIR, "Vioi.ipa")
+
+# KEY=value lines; "$HOME" inside a value is expanded. Values are never printed.
+def read_env(file)
+  path = File.expand_path(file)
+  return {} unless File.exist?(path)
+  File.readlines(path).each_with_object({}) do |line, h|
+    next unless line =~ /^\s*(?:export\s+)?([A-Z_]+)=(.*)$/
+    h[Regexp.last_match(1)] = Regexp.last_match(2).strip.delete_prefix('"').delete_suffix('"').gsub("$HOME", Dir.home)
+  end
+end
+
+def keychain_path
+  custom = read_env("~/.appstoreconnect/dist/secrets.env")["KEYCHAIN"].to_s
+  candidates = [custom, "~/Library/Keychains/vietdemy-build.keychain-db", "~/.appstoreconnect/dist/vietdemy-build.keychain-db"]
+  candidates.reject(&:empty?).map { |p| File.expand_path(p) }.find { |p| File.exist?(p) } ||
+    UI.user_error!("Signing keychain not found. Expected ~/Library/Keychains/vietdemy-build.keychain-db (see docs/ios-release.md).")
+end
+
+# Adds the signing keychain to the search list and unlocks it for the block only,
+# then removes and locks it again (left in the list, macOS keeps asking for its
+# password; Clever Academy hit this on 24/11/2026). The password never reaches the log.
+def with_signing_keychain
+  kc = keychain_path
+  password = read_env("~/.appstoreconnect/dist/secrets.env")["KEYCHAIN_PASSWORD"].to_s
+  UI.user_error!("KEYCHAIN_PASSWORD missing from ~/.appstoreconnect/dist/secrets.env") if password.empty?
+  original = sh("security", "list-keychains", "-d", "user", log: false).split.map { |x| x.delete('"') }
+  begin
+    sh("security", "list-keychains", "-d", "user", "-s", kc, *original.reject { |x| x == kc }, log: false)
+    sh("security", "unlock-keychain", "-p", password, kc, log: false, error_callback: ->(_) { UI.user_error!("Could not unlock the signing keychain.") })
+    sh("security", "set-keychain-settings", "-t", "3600", kc, log: false)
+    yield kc
+  ensure
+    sh("security", "list-keychains", "-d", "user", "-s", *original, log: false) if original
+    sh("security", "lock-keychain", kc, log: false)
+  end
+end
+
+platform :ios do
+  before_all do
+    setup_ci if is_ci
+  end
+
+  # App Store Connect API key: the Mac's vietdemy-api.env, or CI variables.
+  private_lane :connect do
+    if %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64].all? { |k| !ENV[k].to_s.empty? }
+      app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"],
+                                key_content: ENV["ASC_KEY_P8_BASE64"], is_key_content_base64: true)
+    else
+      e = read_env("~/.appstoreconnect/vietdemy-api.env")
+      UI.user_error!("No App Store Connect API key: ~/.appstoreconnect/vietdemy-api.env is missing.") if e["ASC_KEY_ID"].to_s.empty?
+      app_store_connect_api_key(key_id: e["ASC_KEY_ID"], issuer_id: e["ASC_ISSUER_ID"], key_filepath: e["ASC_KEY_PATH"], in_house: false)
+    end
+  end
+
+  # The Xcode project is generated from project.yml and never committed.
+  private_lane :project do
+    Dir.chdir("..") { sh("xcodegen", "generate", "--quiet") }
+  end
+
+  # Downloads (or recreates, if Apple invalidated them) the App Store profiles
+  # tied to certificate L4Y826ACAJ. FORCE_PROFILES=1 regenerates them, which is needed after
+  # a capability such as App Groups is added to an App ID.
+  private_lane :profiles do
+    PROFILES.each do |identifier, name|
+      get_provisioning_profile(app_identifier: identifier, provisioning_name: name, cert_id: DIST_CERT_ID,
+                               skip_certificate_verification: true, ignore_profiles_with_different_name: true, force: ENV["FORCE_PROFILES"] == "1",
+                               output_path: BUILD_DIR, filename: "#{TARGETS[identifier]}.mobileprovision")
+    end
+  end
+
+  desc "Build a signed App Store .ipa (no upload)"
+  lane :build_ipa do
+    connect
+    project
+    profiles
+    # Release only: Debug and the simulator keep automatic signing.
+    TARGETS.each do |identifier, target|
+      update_code_signing_settings(path: PROJECT, use_automatic_signing: false, team_id: TEAM_ID, targets: [target],
+                                   build_configurations: ["Release"], code_sign_identity: "Apple Distribution",
+                                   profile_name: PROFILES[identifier])
+    end
+    # Build numbers are a UTC timestamp (year, day of year, hour, minute: 263281915):
+    # always increasing, no need to ask App Store Connect, below 2^31.
+    build = Time.now.utc.strftime("%y%j%H%M")
+    with_signing_keychain do |kc|
+      build_app(
+        project: PROJECT, scheme: SCHEME, configuration: "Release", clean: true,
+        output_directory: BUILD_DIR, output_name: File.basename(IPA),
+        xcargs: "CURRENT_PROJECT_VERSION=#{build} OTHER_CODE_SIGN_FLAGS='--keychain #{kc}'",
+        export_method: "app-store",
+        export_options: {
+          signingStyle: "manual", teamID: TEAM_ID, signingCertificate: "Apple Distribution",
+          provisioningProfiles: PROFILES.dup, uploadSymbols: true, manageAppVersionAndBuildNumber: false
+        }
+      )
+    end
+    UI.success("Built #{IPA} (build #{build})")
+    build
+  end
+
+  desc "Build and upload to TestFlight. Testers in 'Vioi thử nội bộ' get it automatically."
+  lane :beta do |o|
+    build = build_ipa
+    upload_to_testflight(ipa: IPA, app_identifier: APP_ID, skip_waiting_for_build_processing: true, changelog: o[:ghi_chu])
+    UI.success("Uploaded build #{build}. It appears in TestFlight once Apple has processed it (usually 5-15 minutes).")
+  end
+
+  desc "Run unit tests on a simulator"
+  lane :test do
+    project
+    run_tests(project: PROJECT, scheme: SCHEME, device: ENV["TEST_DEVICE"] || "iPhone 18 Pro")
+  end
+
+  desc "Upload name, subtitle, keywords and descriptions from fastlane/metadata (no binary)"
+  lane :metadata do
+    connect
+    upload_to_app_store(app_identifier: APP_ID, skip_binary_upload: true, skip_screenshots: true, force: true,
+                        precheck_include_in_app_purchases: false, run_precheck_before_submit: false)
+  end
+
+  desc "Replace App Store screenshots with fastlane/screenshots/<locale>/*.png"
+  lane :screenshots_upload do
+    connect
+    upload_to_app_store(app_identifier: APP_ID, skip_binary_upload: true, skip_metadata: true, overwrite_screenshots: true,
+                        force: true, precheck_include_in_app_purchases: false, run_precheck_before_submit: false)
+  end
+
+  desc "Submit the latest uploaded build for App Store review, with metadata"
+  lane :release do
+    connect
+    upload_to_app_store(
+      app_identifier: APP_ID,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      force: true,
+      submit_for_review: true,
+      automatic_release: false,
+      precheck_include_in_app_purchases: false,
+      submission_information: { add_id_info_uses_idfa: false, content_rights_contains_third_party_content: false }
+    )
+  end
+end
