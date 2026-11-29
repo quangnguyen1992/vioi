@@ -5,8 +5,33 @@
 
 
 -- ---------- roles ----------
-do $$ begin
-  if not exists (select 1 from pg_roles where rolname = 'vioi_app') then create role vioi_app nologin; end if;
+-- vioi_app is the runtime role. RLS only protects tenants if no runtime principal can act as a superuser,
+-- bypass RLS, or own (or become the owner of) the tables. runtime_role_violation() returns why a role is
+-- unsafe, or null. It is checked here for a pre-existing vioi_app (fail closed) and, through
+-- assert_runtime_session(), by the API on every pooled connection before it serves a request.
+create function runtime_role_violation(r name) returns text language sql stable set search_path = pg_catalog, pg_temp as $$
+  select case
+    when not exists (select 1 from pg_catalog.pg_roles where rolname = r) then 'role does not exist'
+    when exists (select 1 from pg_catalog.pg_roles x where (x.rolsuper or x.rolbypassrls) and pg_catalog.pg_has_role(r, x.oid, 'MEMBER'))
+      then 'can act as a superuser or BYPASSRLS role'
+    when exists (select 1 from pg_catalog.pg_roles x where x.rolname = r and (x.rolcreaterole or x.rolreplication))
+      then 'has CREATEROLE or REPLICATION'
+    when exists (select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = 'public' and pg_catalog.pg_has_role(r, c.relowner, 'MEMBER'))
+      then 'owns, or can become the owner of, a table in schema public'
+    when exists (select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+                 where n.nspname = 'public' and pg_catalog.pg_has_role(r, p.proowner, 'MEMBER'))
+      then 'owns, or can become the owner of, a function in schema public'
+  end $$;
+
+do $$ declare why text; begin
+  if not exists (select 1 from pg_catalog.pg_roles where rolname = 'vioi_app') then
+    create role vioi_app nologin nosuperuser nobypassrls nocreaterole noreplication;
+  end if;
+  why := public.runtime_role_violation('vioi_app');
+  if why is not null then
+    raise exception 'unsafe runtime role vioi_app: %', why using errcode = '42501';
+  end if;
 end $$;
 
 -- ---------- identity & tenancy ----------
@@ -110,6 +135,29 @@ create index on journal_lines (account_id);
 -- Invariant checks run as the migration owner (security definer, exempt from RLS) so they see every line,
 -- not only the caller's visible ones. They are deferred to commit so lines can be inserted one by one.
 
+-- A reversal must be the exact mirror of its target: for every account, the reversal's total debit equals
+-- the target's total credit and vice versa (gross legs, not only net), with the same currency and visibility.
+-- Called from both deferred triggers below, so the final state is checked even if constraints are
+-- evaluated early (SET CONSTRAINTS ... IMMEDIATE) and more lines are added afterwards to either entry.
+create function check_reversal(rev uuid) returns void language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
+declare r public.journal_entries; o public.journal_entries; begin
+  select * into r from public.journal_entries where id = rev;
+  if r.reverses_entry_id is null then return; end if;
+  select * into o from public.journal_entries where id = r.reverses_entry_id;
+  if o.currency <> r.currency or o.visibility <> r.visibility then
+    raise exception 'reversal % must match currency and visibility of entry %', r.id, o.id using errcode = '23514';
+  end if;
+  if exists (
+    select 1 from
+      (select account_id, sum(debit) d, sum(credit) c from public.journal_lines where entry_id = o.id group by account_id) a
+      full join
+      (select account_id, sum(debit) d, sum(credit) c from public.journal_lines where entry_id = r.id group by account_id) b
+      using (account_id)
+    where coalesce(a.d, 0) <> coalesce(b.c, 0) or coalesce(a.c, 0) <> coalesce(b.d, 0)) then
+    raise exception 'reversal % does not exactly mirror entry % per account', r.id, o.id using errcode = '23514';
+  end if;
+end $$;
+
 -- per entry: >= 2 lines, balanced, one currency, visibility rule for private accounts
 create function check_entry_balanced() returns trigger language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare d numeric; c numeric; n int; e uuid := coalesce(new.entry_id, old.entry_id); j public.journal_entries; begin
@@ -117,6 +165,9 @@ declare d numeric; c numeric; n int; e uuid := coalesce(new.entry_id, old.entry_
   select coalesce(sum(debit),0), coalesce(sum(credit),0), count(*) into d, c, n from public.journal_lines where entry_id = e;
   if n < 2 or d <> c or d = 0 then
     raise exception 'journal entry % unbalanced (debit %, credit %, lines %)', e, d, c, n using errcode = '23514';
+  end if;
+  if d > 9007199254740991 then  -- same limit as finance-core journalBalance (Number.MAX_SAFE_INTEGER)
+    raise exception 'journal entry % total % exceeds the supported maximum', e, d using errcode = '23514';
   end if;
   if exists (select 1 from public.journal_lines l where l.entry_id = e and l.currency <> j.currency) then
     raise exception 'journal entry % mixes currencies', e using errcode = '23514';
@@ -129,32 +180,20 @@ declare d numeric; c numeric; n int; e uuid := coalesce(new.entry_id, old.entry_
              where l.entry_id = e and a.visibility = 'private') then
     raise exception 'private journal entry % must touch a private account', e using errcode = '23514';
   end if;
+  perform public.check_reversal(e);
+  perform public.check_reversal(x.id) from public.journal_entries x where x.reverses_entry_id = e;
   return null;
 end $$;
 create constraint trigger journal_lines_balanced after insert or update or delete on journal_lines
   deferrable initially deferred for each row execute function check_entry_balanced();
 
--- per entry header: has lines; a reversal exactly negates its target per account (same currency and visibility)
+-- per entry header: has lines; a reversal mirrors its target (check_reversal)
 create function check_entry_complete() returns trigger language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
-declare o public.journal_entries; begin
+begin
   if not exists (select 1 from public.journal_lines where entry_id = new.id) then
     raise exception 'journal entry % has no lines', new.id using errcode = '23514';
   end if;
-  if new.reverses_entry_id is not null then
-    select * into o from public.journal_entries where id = new.reverses_entry_id;
-    if o.currency <> new.currency or o.visibility <> new.visibility then
-      raise exception 'reversal % must match currency and visibility of entry %', new.id, o.id using errcode = '23514';
-    end if;
-    if exists (
-      select 1 from
-        (select account_id, sum(debit - credit) net from public.journal_lines where entry_id = o.id group by account_id) a
-        full join
-        (select account_id, sum(debit - credit) net from public.journal_lines where entry_id = new.id group by account_id) b
-        using (account_id)
-      where coalesce(a.net, 0) + coalesce(b.net, 0) <> 0) then
-      raise exception 'reversal % does not exactly negate entry % per account', new.id, o.id using errcode = '23514';
-    end if;
-  end if;
+  perform public.check_reversal(new.id);
   return null; end $$;
 create constraint trigger journal_entries_complete after insert on journal_entries
   deferrable initially deferred for each row execute function check_entry_complete();
@@ -185,7 +224,7 @@ create function lines_insert_same_tx() returns trigger language plpgsql security
 create trigger journal_lines_same_tx before insert on journal_lines for each row execute function lines_insert_same_tx();
 
 -- ---------- RLS ----------
--- RLS binds the runtime role vioi_app (never a table owner, never BYPASSRLS; asserted by tests). Tables are
+-- RLS binds the runtime role vioi_app (never a table owner, never BYPASSRLS; enforced by runtime_role_violation). Tables are
 -- deliberately NOT FORCE'd: the security-definer helpers and invariant checks above run as the owner and must
 -- see all rows. The migration owner is never used at runtime.
 alter table households enable row level security;
@@ -216,9 +255,33 @@ create policy lines_read on journal_lines for select using (
 create policy lines_write on journal_lines for insert with check (
   can_write(household_id) and exists (select 1 from accounts a where a.id = account_id));
 
+-- re-check now that the tables exist (ownership of any of them is a violation)
+do $$ declare why text := public.runtime_role_violation('vioi_app'); begin
+  if why is not null then raise exception 'unsafe runtime role vioi_app: %', why using errcode = '42501'; end if;
+end $$;
+
+-- ---------- runtime session guard ----------
+-- The API calls this once per pooled connection, before serving requests, and refuses to start on error.
+-- It checks the login (session_user) and the active role, so a pool principal that could escalate to the
+-- owner or bypass RLS fails closed. Invoker rights: it reads only world-readable catalogs.
+create function assert_runtime_session() returns void language plpgsql stable set search_path = pg_catalog, pg_temp as $$
+declare why text; begin
+  if not pg_catalog.pg_has_role(session_user, 'vioi_app', 'MEMBER') then
+    raise exception 'session user % is not a member of vioi_app', session_user using errcode = '42501';
+  end if;
+  why := coalesce(public.runtime_role_violation(session_user), public.runtime_role_violation(current_user));
+  if why is not null then
+    raise exception 'unsafe database session (% / %): %', session_user, current_user, why using errcode = '42501';
+  end if;
+end $$;
+
 -- ---------- privileges ----------
-revoke execute on all functions in schema public from public;
+-- Revoke only the functions this migration creates; other functions in the schema keep their ACLs.
+revoke execute on function app_user_id(), is_member(uuid), can_write(uuid), runtime_role_violation(name),
+  check_reversal(uuid), check_entry_balanced(), check_entry_complete(), stamp_entry(), forbid_mutation(),
+  lines_insert_same_tx(), assert_runtime_session() from public;
 grant usage on schema public to vioi_app;
 grant select on users, identities, households, memberships to vioi_app;
 grant select, insert on accounts, journal_entries, journal_lines to vioi_app;
-grant execute on function app_user_id(), is_member(uuid), can_write(uuid) to vioi_app;
+grant execute on function app_user_id(), is_member(uuid), can_write(uuid), runtime_role_violation(name),
+  assert_runtime_session() to vioi_app;

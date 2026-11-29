@@ -126,14 +126,14 @@ test('H1: an entry touching a private account must be private; a private entry m
   await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 1, 0], [ids.cash, 0, 1]], { visibility: 'private' })), /must touch a private account/);
 });
 
-test('H2: reversal must exactly negate the original per account; rejects leave the slot free', async () => {
+test('H2: reversal must exactly mirror the original per account; rejects leave the slot free', async () => {
   const id = await as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 3000, 0], [ids.cash, 0, 3000]]));
-  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 1, 0], [ids.food, 0, 1]], { reverses: id })), /exactly negate/);       // wrong amount
-  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 3000, 0], [ids.cash, 0, 3000]], { reverses: id })), /exactly negate/); // same direction
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 1, 0], [ids.food, 0, 1]], { reverses: id })), /exactly mirror/);       // wrong amount
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 3000, 0], [ids.cash, 0, 3000]], { reverses: id })), /exactly mirror/); // same direction
   const other = '20000000-0000-4000-8000-0000000000aa';
   await db.exec(`insert into accounts(id,household_id,name,type) values ('${other}','${ids.h1}','Khác','expense')`);
-  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 3000, 0], [other, 0, 3000]], { reverses: id })), /exactly negate/);     // wrong account
-  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.usd, 3000, 0], [ids.usd, 0, 3000]], { reverses: id, currency: 'USD' })), /match currency|exactly negate/);
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 3000, 0], [other, 0, 3000]], { reverses: id })), /exactly mirror/);     // wrong account
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.usd, 3000, 0], [ids.usd, 0, 3000]], { reverses: id, currency: 'USD' })), /match currency|exactly mirror/);
   await as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 3000, 0], [ids.food, 0, 3000]], { reverses: id }));                         // valid one still possible
 });
 test('H2: self-link, cross-household and invisible targets are rejected', async () => {

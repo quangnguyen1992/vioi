@@ -21,15 +21,33 @@ export function num(v: unknown, min: number, max: number, name = 'Giá trị'): 
   return n;
 }
 
-/** round(a * n / d) half-up, exact (BigInt), for non-negative safe integers a, n and positive d. */
+const roundDiv = (num: bigint, den: bigint): bigint => (2n * num + den) / (2n * den); // half-up, num >= 0, den > 0
+
+/** round(a * n / d) half-up, exact (BigInt). a, n: non-negative safe integers; d: positive safe integer. */
 export function mulDivRound(a: number, n: number, d: number): Money {
-  const A = BigInt(a), N = BigInt(n), D = BigInt(d);
-  const v = Number((2n * A * N + D) / (2n * D));
+  if (![a, n, d].every(Number.isSafeInteger) || a < 0 || n < 0 || d <= 0) fail('Tham số tính toán không hợp lệ');
+  const v = Number(roundDiv(BigInt(a) * BigInt(n), BigInt(d)));
   if (!Number.isSafeInteger(v)) fail('Vượt giới hạn số tiền');
   return v;
 }
-/** A decimal input (e.g. '64.60', 10.2) as an integer count of 10^-places units, without binary drift. */
-const scaled = (v: number, places: number): number => Math.round(Number(v.toFixed(places)) * 10 ** places);
+
+/** Supported precision for percentages (ownership, interest rate, fees): 6 decimal places. */
+export const PERCENT_PLACES = 6;
+const PCT = 10 ** PERCENT_PLACES; // 1% = 1_000_000 units
+/**
+ * A non-negative decimal percentage ('12.345', 9.5) as an exact integer count of 10^-6 percent, parsed from its
+ * decimal digits (no binary floating-point drift). More than 6 significant decimal places fails closed.
+ */
+export function percentUnits(v: unknown, min: number, max: number, name = 'Tỷ lệ'): number {
+  const text = typeof v === 'number' ? (Number.isFinite(v) ? String(v) : '') : typeof v === 'string' ? v.trim() : '';
+  const m = /^(\d+)(?:\.(\d*))?$/.exec(text);
+  if (!m) return fail(`${name} không hợp lệ`);
+  const frac = (m[2] ?? '').replace(/0+$/, '');
+  if (frac.length > PERCENT_PLACES) fail(`${name}: tối đa ${PERCENT_PLACES} chữ số thập phân`);
+  const units = BigInt(m[1]!) * BigInt(PCT) + BigInt(frac.padEnd(PERCENT_PLACES, '0') || '0');
+  if (units < BigInt(Math.round(min * PCT)) || units > BigInt(Math.round(max * PCT))) fail(`${name} không hợp lệ`);
+  return Number(units);
+}
 
 export const sum = (xs: readonly number[]): Money => xs.reduce((a, b) => {
   const v = a + b;
@@ -97,8 +115,8 @@ export function netWorth(assets: readonly AssetInput[], loans: readonly LoanInpu
   let missing = 0;
   const values = assets.filter(a => a.status === 'owned').map(a => {
     if (a.value == null || a.value === '') { missing++; return 0; }
-    // ownership in hundredths of a percent, exact integer arithmetic, half-up
-    return mulDivRound(amount(a.value, 'Giá trị', { zero: true }), scaled(num(a.ownership, 0, 100, 'Tỷ lệ sở hữu'), 2), 10000);
+    // ownership in 10^-6 percent, exact integer arithmetic, half-up
+    return mulDivRound(amount(a.value, 'Giá trị', { zero: true }), percentUnits(a.ownership, 0, 100, 'Tỷ lệ sở hữu'), 100 * PCT);
   });
   const debt = sum(loans.map(l => {
     if (l.balance == null || l.balance === '') { missing++; return 0; }
@@ -111,31 +129,42 @@ export function netWorth(assets: readonly AssetInput[], loans: readonly LoanInpu
 export type LoanMethod = 'annuity' | 'equal-principal';
 export interface ScheduleRow { month: number; principal: Money; interest: Money; payment: Money; balance: Money }
 /**
- * Amortization schedule in whole đồng. The exact (real-valued) schedule decides how principal is allocated;
- * cumulative principal is rounded so rounding never piles up into a final balloon and principal is conserved.
- * Interest is charged on the integer outstanding balance, rounded half-up with exact arithmetic.
+ * Amortization schedule in whole đồng, computed exactly with integer (BigInt) arithmetic.
+ * The monthly rate is the rational R / (1200 * 10^6) with R the annual rate in 10^-6 percent, used for both
+ * principal allocation and interest. Cumulative principal after k payments is the exact real schedule, rounded
+ * half-up, so rounding never accumulates into a balloon and principal is conserved:
+ *   annuity:          P * ((1+r)^k - 1) / ((1+r)^n - 1)
+ *   equal-principal, or a 0% rate:  P * k / n
+ * Interest is charged on the integer outstanding balance, rounded half-up.
  */
 export function loanSchedule(principalIn: number | string, annualRate: number | string, monthsIn: number | string, method: LoanMethod | string = 'annuity') {
   const principal = amount(principalIn, 'Khoản vay', { zero: true });
-  const rate = num(annualRate, 0, 100, 'Lãi suất');
-  const r = rate / 1200;
+  const rate = percentUnits(annualRate, 0, 100, 'Lãi suất');
   const months = num(monthsIn, 1, 600, 'Kỳ hạn');
   if (!Number.isInteger(months) || !['annuity', 'equal-principal'].includes(method)) fail('Kỳ hạn/phương thức không hợp lệ');
-  const rate4 = scaled(rate, 4);                       // annual % in 1/10000 units; monthly divisor 1200 * 10000
-  const exactPayment = r === 0 ? principal / months : principal * r / (-Math.expm1(-months * Math.log1p(r)));
-  let exactBalance = principal, exactPaid = 0, paid = 0;
+  return schedule(principal, rate, months, method as LoanMethod);
+}
+
+function schedule(principal: Money, rateUnits: number, months: number, method: LoanMethod) {
+  const P = BigInt(principal), n = months, D = BigInt(1200 * PCT), A = D + BigInt(rateUnits);
+  let cumulative: (k: number) => bigint;
+  if (method === 'equal-principal' || rateUnits === 0) {
+    cumulative = k => roundDiv(P * BigInt(k), BigInt(n));
+  } else {
+    const powA = [1n], powD = [1n];
+    for (let i = 1; i <= n; i++) { powA.push(powA[i - 1]! * A); powD.push(powD[i - 1]! * D); }
+    const den = powA[n]! - powD[n]!;
+    cumulative = k => roundDiv(P * (powA[k]! - powD[k]!) * powD[n - k]!, den);
+  }
   const rows: ScheduleRow[] = [];
-  for (let i = 1; i <= months; i++) {
-    const balanceBefore = principal - paid;
-    const interest = mulDivRound(balanceBefore, rate4, 12_000_000);
-    const exactPrincipal = i === months ? exactBalance
-      : Math.min(exactBalance, Math.max(0, method === 'equal-principal' ? principal / months : exactPayment - exactBalance * r));
-    exactBalance -= exactPrincipal;
-    exactPaid += exactPrincipal;
-    const target = i === months ? principal : Math.min(principal, Math.max(paid, Math.round(exactPaid)));
-    const principalPaid = target - paid;
+  let paid = 0n;
+  for (let k = 1; k <= n; k++) {
+    const balanceBefore = Number(P - paid);
+    const interest = mulDivRound(balanceBefore, rateUnits, 1200 * PCT);
+    const target = k === n ? P : cumulative(k);
+    const principalPaid = Number(target - paid);
     paid = target;
-    rows.push({ month: i, principal: principalPaid, interest, payment: sum([principalPaid, interest]), balance: principal - paid });
+    rows.push({ month: k, principal: principalPaid, interest, payment: sum([principalPaid, interest]), balance: Number(P - paid) });
   }
   const payments = rows.map(x => x.payment);
   return { rows, totalInterest: sum(rows.map(x => x.interest)), totalPayment: sum(payments), first: rows[0]!.payment, max: Math.max(...payments) };
@@ -146,11 +175,16 @@ export type AffordabilityStatus = 'pressure' | 'caution' | 'cashflow-possible';
 export function affordability(x: AffordabilityInput) {
   const price = amount(x.price), cash = amount(x.cash, 'Tiền mặt', { zero: true }), reserve = amount(x.reserve, 'Dự phòng', { zero: true });
   const income = amount(x.income, 'Thu nhập'), living = amount(x.living, 'Sinh hoạt', { zero: true }), other = amount(x.other, 'Nợ khác', { zero: true });
-  const fees = amount(Math.round(price * num(x.feePct, 0, 30) / 100), 'Chi phí', { zero: true });
+  const fees = mulDivRound(price, percentUnits(x.feePct, 0, 30, 'Giá trị'), 100 * PCT);
   const down = Math.min(price, Math.max(0, sum([cash, -reserve, -fees])));
   const principal = price - down;
   const shortfall = Math.max(0, sum([reserve, fees, -cash]));
-  const base = loanSchedule(principal, x.rate, x.months), stress = loanSchedule(principal, Number(x.rate) + 3, x.months);
+  const rate = percentUnits(x.rate, 0, 100, 'Lãi suất');
+  const months = num(x.months, 1, 600, 'Kỳ hạn');
+  if (!Number.isInteger(months)) fail('Kỳ hạn/phương thức không hợp lệ');
+  const stressRate = rate + 3 * PCT; // stress test: +3 percentage points
+  if (stressRate > 100 * PCT) fail('Lãi suất không hợp lệ');
+  const base = schedule(principal, rate, months, 'annuity'), stress = schedule(principal, stressRate, months, 'annuity');
   const monthly = base.first, stressed = stress.first;
   const remaining = sum([income, -living, -other, -monthly]);
   const stressRemaining = sum([income, -living, -other, -stressed]);
@@ -174,9 +208,13 @@ export interface Comparable { source?: string; date?: string; area: number | str
 export function valuation({ area, comparables = [], manualPrice = null, adjustment = 0 }: { area: number | string; comparables?: readonly Comparable[]; manualPrice?: number | string | null; adjustment?: number | string }) {
   const a = num(area, 1, 100000, 'Diện tích');
   const adj = num(adjustment, -30, 30);
+  // Evidence must be a dated, sourced sale: area in the same range as the subject, price a whole number of
+  // đồng, and a finite positive unit price. Anything else is ignored, never counted as a zero.
   const rows = comparables
-    .filter(x => x.source?.trim() && validDate(x.date) && finitePositive(x.area) && finitePositive(x.price))
+    .filter(x => x.source?.trim() && validDate(x.date) && finitePositive(x.area) && Number(x.area) >= 1 && Number(x.area) <= 100000
+      && (typeof x.price === 'number' || /^\d+$/.test(String(x.price).trim())) && Number.isSafeInteger(Number(x.price)) && Number(x.price) > 0)
     .map(x => ({ ...x, unit: Number(x.price) / Number(x.area) }))
+    .filter(x => Number.isFinite(x.unit) && x.unit > 0)
     .sort((p, q) => p.unit - q.unit);
   if (!rows.length && manualPrice == null) return { status: 'insufficient' as const, count: 0 };
   const median = rows.length ? (rows[Math.floor((rows.length - 1) / 2)]!.unit + rows[Math.ceil((rows.length - 1) / 2)]!.unit) / 2 : num(manualPrice, 1, 1e12, 'Giá/m2');
@@ -199,10 +237,17 @@ export function parseVietnamese(text: unknown): ParsedEntry | null {
   if (typeof text !== 'string' || text.length > 1000) return null;
   const s = text.toLowerCase().normalize('NFC');
   if (/(?:^|\s)[-−]\s*\d/u.test(s)) return null;
-  // Any amount-like token counts, even glued to punctuation ("50k+60k", "65k/70k"): more than one is ambiguous.
-  const candidates = [...s.matchAll(/\d+(?:[.,]\d+)?\s*(?:triệu|củ|tr|nghìn|ngàn|k|cành)(?![\p{L}])/gu)];
+  // Any amount-like token counts, even glued to punctuation ("50k+60k", "65k/70k", "50k + 60.000đ"),
+  // including explicit đồng amounts: more than one is ambiguous.
+  const candidates = [...s.matchAll(/\d+(?:[.,]\d+)*\s*(?:(?:triệu|củ|tr|nghìn|ngàn|k|cành)(?:\s*(?:đồng|đ))?|đồng|vnđ|vnd|đ)(?![\p{L}])/gu)];
   if (candidates.length !== 1) return null;
-  const m = s.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(triệu|củ|tr|nghìn|ngàn|k|cành)(?![\p{L}])/u);
+  // A plain đồng amount: "60.000đ", "60,000 đồng", "60000đ".
+  const plain = s.match(/(?:^|\s)(\d{1,3}(?:([.,])\d{3})(?:\2\d{3})*|\d+)\s*(?:đồng|vnđ|vnd|đ)(?![\p{L}])/u);
+  if (plain) {
+    const a = Number(plain[1]!.replace(/[.,]/g, ''));
+    return Number.isSafeInteger(a) && a > 0 ? entry(a, s, text) : null;
+  }
+  const m = s.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(triệu|củ|tr|nghìn|ngàn|k|cành)(?:\s*(?:đồng|đ))?(?![\p{L}])/u);
   if (!m || m.index === undefined) return null;
   let v = Number(m[1]!.replace(',', '.'));
   const large = ['triệu', 'củ', 'tr'].includes(m[2]!);
@@ -213,6 +258,9 @@ export function parseVietnamese(text: unknown): ParsedEntry | null {
   }
   const a = Math.round(v * (large ? 1e6 : 1e3));
   if (!Number.isSafeInteger(a) || a <= 0) return null;
+  return entry(a, s, text);
+}
+function entry(a: Money, s: string, text: string): ParsedEntry {
   return {
     amount: a,
     kind: /lương|thu nhập/.test(s) ? 'income' : 'expense',

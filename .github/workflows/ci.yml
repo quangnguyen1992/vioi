@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '24', cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: node brand/build-tokens.mjs && git diff --exit-code brand/dist packages/tokens/dist   # generated tokens must be committed
+      - run: node scripts/check-generated.mjs   # generated tokens tracked, and regenerating changes nothing (incl. untracked)
       - run: pnpm typecheck
       - run: pnpm test:all
   secrets:
