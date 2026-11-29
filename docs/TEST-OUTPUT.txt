@@ -1,0 +1,128 @@
+
+> vioi-local-alpha@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: integer VND rejects negatives/fractions/unsafe
+ok 1 - integer VND rejects negatives/fractions/unsafe
+  ---
+  duration_ms: 1.696837
+  type: 'test'
+  ...
+# Subtest: transfers and loan principal are not spending; refunds reverse
+ok 2 - transfers and loan principal are not spending; refunds reverse
+  ---
+  duration_ms: 0.846817
+  type: 'test'
+  ...
+# Subtest: journal must balance; no same-line debit and credit
+ok 3 - journal must balance; no same-line debit and credit
+  ---
+  duration_ms: 0.198929
+  type: 'test'
+  ...
+# Subtest: equal split conserves VND across many inputs
+ok 4 - equal split conserves VND across many inputs
+  ---
+  duration_ms: 12.050961
+  type: 'test'
+  ...
+# Subtest: split example and manual settlement
+ok 5 - split example and manual settlement
+  ---
+  duration_ms: 0.320593
+  type: 'test'
+  ...
+# Subtest: watchlist excluded and partial ownership, missing values counted
+ok 6 - watchlist excluded and partial ownership, missing values counted
+  ---
+  duration_ms: 0.206972
+  type: 'test'
+  ...
+# Subtest: loan schedule pays principal exactly and zero rate
+ok 7 - loan schedule pays principal exactly and zero rate
+  ---
+  duration_ms: 1.2275
+  type: 'test'
+  ...
+# Subtest: affordability includes reserve and stress
+ok 8 - affordability includes reserve and stress
+  ---
+  duration_ms: 0.701718
+  type: 'test'
+  ...
+# Subtest: missing cash for closing flagged even with high income
+ok 9 - missing cash for closing flagged even with high income
+  ---
+  duration_ms: 0.58378
+  type: 'test'
+  ...
+# Subtest: valuation refuses missing evidence and ignores invalid sources
+ok 10 - valuation refuses missing evidence and ignores invalid sources
+  ---
+  duration_ms: 0.439472
+  type: 'test'
+  ...
+# Subtest: comparison median is deterministic
+ok 11 - comparison median is deterministic
+  ---
+  duration_ms: 0.253172
+  type: 'test'
+  ...
+# Subtest: PnL is reconciled and zero revenue no margin
+ok 12 - PnL is reconciled and zero revenue no margin
+  ---
+  duration_ms: 0.456638
+  type: 'test'
+  ...
+# Subtest: Vietnamese monetary expressions; ambiguous raw number rejected
+ok 13 - Vietnamese monetary expressions; ambiguous raw number rejected
+  ---
+  duration_ms: 1.217665
+  type: 'test'
+  ...
+# Subtest: invalid numeric coercions rejected
+ok 14 - invalid numeric coercions rejected
+  ---
+  duration_ms: 0.877092
+  type: 'test'
+  ...
+# Subtest: category names cannot mutate prototypes
+ok 15 - category names cannot mutate prototypes
+  ---
+  duration_ms: 0.209605
+  type: 'test'
+  ...
+# Subtest: ambiguous or negative speech does not create draft
+ok 16 - ambiguous or negative speech does not create draft
+  ---
+  duration_ms: 0.555017
+  type: 'test'
+  ...
+# Subtest: undefined asset and debt values are missing, not known zero
+ok 17 - undefined asset and debt values are missing, not known zero
+  ---
+  duration_ms: 0.1797
+  type: 'test'
+  ...
+# Subtest: loopback server allowlist, host validation, no writes or indexing
+ok 18 - loopback server allowlist, host validation, no writes or indexing
+  ---
+  duration_ms: 33.085993
+  type: 'test'
+  ...
+# Subtest: financial overflow fails closed
+ok 19 - financial overflow fails closed
+  ---
+  duration_ms: 1.052737
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.757495

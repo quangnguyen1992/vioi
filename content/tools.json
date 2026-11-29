@@ -1,0 +1,132 @@
+[
+  {
+    "slug": "gross-net",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "pit",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "compound-interest",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "deposit-interest",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "mortgage",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "car-loan",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "group-split",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "monthly-budget",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "savings-goal",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "travel-budget",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "tet-budget",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "wedding-budget",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "net-worth",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "emergency-fund",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "subscription",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "restaurant-split",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "installment",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "50-30-20",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "property-valuation",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "vehicle-depreciation",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "rental-yield",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "buy-or-rent",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "early-repayment",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "investment-return",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "debt-to-income",
+    "status": "planned",
+    "public": false
+  },
+  {
+    "slug": "financial-freedom",
+    "status": "planned",
+    "public": false
+  }
+]

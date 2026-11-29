@@ -1,0 +1,98 @@
+[
+  {
+    "id": "welcome",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Rất vui được gặp bạn!",
+    "body": "Cảm ơn bạn đã chọn Vioi. Bạn có thể bắt đầu bằng một khoản chi nhỏ hôm nay.",
+    "cta": "Khám phá Vioi"
+  },
+  {
+    "id": "otp",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Mã xác thực của bạn",
+    "body": "Bạn vui lòng nhập mã xác thực trong ứng dụng. Không chia sẻ mã với bất kỳ ai.",
+    "cta": ""
+  },
+  {
+    "id": "magic-link",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Đăng nhập Vioi",
+    "body": "Bạn vừa yêu cầu đăng nhập. Nếu không phải bạn, vui lòng bỏ qua thư này.",
+    "cta": "Đăng nhập"
+  },
+  {
+    "id": "new-login",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Có lượt đăng nhập mới",
+    "body": "Nếu không nhận ra thiết bị này, bạn vui lòng kiểm tra các phiên đăng nhập trong mục Bảo mật.",
+    "cta": "Kiểm tra bảo mật"
+  },
+  {
+    "id": "weekly-digest",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Cùng nhìn lại tuần vừa qua",
+    "body": "Báo cáo tuần của bạn đã sẵn sàng. Bạn có thể xem các khoản chi và kế hoạch đã ghi trong ứng dụng.",
+    "cta": "Xem báo cáo"
+  },
+  {
+    "id": "invoice-received",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Vioi đã nhận được thư của bạn",
+    "body": "Vioi sẽ chuẩn bị bản nháp từ thông tin nhận được. Bạn vui lòng kiểm tra trước khi lưu.",
+    "cta": "Xem hộp thư"
+  },
+  {
+    "id": "property-report",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Báo cáo nhà đất đã sẵn sàng",
+    "body": "Bạn có thể xem nguồn dữ liệu, những giả định và các thông tin cần xác minh trong báo cáo.",
+    "cta": "Xem báo cáo"
+  },
+  {
+    "id": "job-application",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Vioi đã nhận được hồ sơ của bạn",
+    "body": "Cảm ơn bạn đã quan tâm đến Vioi. Đội ngũ tuyển dụng sẽ xem xét hồ sơ và liên hệ nếu phù hợp.",
+    "cta": ""
+  },
+  {
+    "id": "group-invite",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Bạn có lời mời chia tiền",
+    "body": "Một người bạn đã mời bạn tham gia nhóm chi tiêu. Bạn có thể xem lời mời trước khi tham gia.",
+    "cta": "Xem lời mời"
+  },
+  {
+    "id": "budget-warning",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Cùng xem lại ngân sách",
+    "body": "Chi tiêu đã vượt mức dự kiến bạn đặt ra. Bạn có thể xem lại các khoản ghi và điều chỉnh kế hoạch nếu cần.",
+    "cta": "Xem ngân sách"
+  },
+  {
+    "id": "reward",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Bạn có phần thưởng từ Vioi",
+    "body": "Cảm ơn bạn đã giới thiệu Vioi cho bạn bè. Bạn có thể xem tình trạng phần thưởng trong ứng dụng.",
+    "cta": "Xem phần thưởng"
+  },
+  {
+    "id": "support-reply",
+    "locale": "vi",
+    "status": "draft",
+    "subject": "Vioi đã phản hồi yêu cầu của bạn",
+    "body": "Cảm ơn bạn đã gửi thông tin. Bạn có thể xem nội dung phản hồi tại trung tâm trợ giúp.",
+    "cta": "Xem phản hồi"
+  }
+]

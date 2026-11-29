@@ -1,0 +1,7 @@
+# Current verification
+- Node.js v22.16.0, local alpha with zero third-party npm dependencies. `npm test`: 19/19 test cases pass, including thousands of equal-split input combinations, loan reconciliation, missing values, arithmetic, invalid numeric coercions, prototype keys, ambiguous speech, HTTP allowlist, host/origin and write-method rejection, noindex/cache and security headers.
+- Browser test script provided. Attempted Chromium + Playwright; navigation to loopback returned ERR_BLOCKED_BY_ADMINISTRATOR. No browser flow, responsive, accessibility, screenshot or real-device results verified. Do not mark those as passed.
+- No real credentials, bank, AI, email, authentication, market data, App Store, native apps, DB, external APIs or deployment tested. No production pen test, legal review, or independent Codex review. Alpha has no persistent storage or authenticated admin, intentionally restricted to local synthetic use.
+- Remaining risk: alpha uses inline style allowance, manually constructed HTML with escaped user inputs, browser memory, no production data schema/authorization. Prototype math is not a full accounting engine. Replace/validate before production. All releases gated by RELEASE-GATES.md.
+
+- Additional static checks: all JSON parse; Node syntax checks for server and browser modules; basic secret-pattern and static HTML inline event handler scan passed. These are not comprehensive scanners. CI workflow is draft, not run remotely.

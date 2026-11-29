@@ -1,0 +1,662 @@
+[
+  {
+    "id": "article-01",
+    "title": "Quản lý chi tiêu cá nhân: Bắt đầu từ đâu?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-02",
+    "title": "Ứng dụng quản lý chi tiêu tại Việt Nam: Cách lựa chọn",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-03",
+    "title": "Quản lý tiền với mức lương 10 triệu",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-04",
+    "title": "Lương 20 triệu nên tiết kiệm bao nhiêu?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-05",
+    "title": "Lương 30 triệu: Phân bổ ngân sách",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-06",
+    "title": "Quy tắc 50/30/20 là gì?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-07",
+    "title": "Phương pháp quản lý tiền bằng 6 chiếc lọ",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-08",
+    "title": "Cách lập ngân sách cá nhân hàng tháng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-09",
+    "title": "Quỹ khẩn cấp nên có bao nhiêu?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-10",
+    "title": "Cách theo dõi tài sản ròng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-11",
+    "title": "Cách chia tiền khi đi du lịch cùng bạn bè",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-12",
+    "title": "Cách chọn ứng dụng chia tiền nhóm",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-13",
+    "title": "Splitwise: Ưu điểm và hạn chế",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-14",
+    "title": "Chia hóa đơn nhà hàng công bằng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-15",
+    "title": "Quản lý tiền chung khi sống cùng người yêu",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-16",
+    "title": "Vợ chồng dùng tài khoản chung hay riêng?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-17",
+    "title": "Lập ngân sách gia đình trẻ",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-18",
+    "title": "Chia tiền thuê nhà và sinh hoạt phí",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-19",
+    "title": "Lập ngân sách đám cưới",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-20",
+    "title": "Quản lý chi tiêu Tết",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-21",
+    "title": "Apple Pay và việc theo dõi chi tiêu",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-22",
+    "title": "Ghi chi tiêu bằng Siri và Shortcuts",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-23",
+    "title": "Open Banking tại Việt Nam là gì?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-24",
+    "title": "VietQR hoạt động như thế nào?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-25",
+    "title": "Quản lý nhiều tài khoản ngân hàng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-26",
+    "title": "Theo dõi chi tiêu thẻ tín dụng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-27",
+    "title": "Ngày sao kê và ngày đến hạn thanh toán",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-28",
+    "title": "Kiểm soát các khoản đăng ký hàng tháng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-29",
+    "title": "Nhập sao kê ngân hàng vào ứng dụng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-30",
+    "title": "Quản lý hóa đơn điện tử bằng email",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-31",
+    "title": "AI hỗ trợ quản lý tiền như thế nào?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-32",
+    "title": "MCP là gì?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-33",
+    "title": "Dùng ChatGPT để phân tích chi tiêu an toàn",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-34",
+    "title": "Dùng Claude để lập ngân sách cá nhân",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-35",
+    "title": "Bảo mật dữ liệu khi dùng ứng dụng tài chính",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-36",
+    "title": "Chi phí sinh hoạt tại Hà Nội",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-37",
+    "title": "Chi phí sinh hoạt tại TP.HCM",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-38",
+    "title": "Lập ngân sách du lịch Nhật Bản",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-39",
+    "title": "Tiết kiệm mua nhà: Bắt đầu từ đâu?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-40",
+    "title": "Kế hoạch tài chính cá nhân 12 tháng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-41",
+    "title": "Đọc sổ đỏ và sổ hồng cần lưu ý gì?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-42",
+    "title": "Giá rao bán và giá giao dịch nhà đất",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-43",
+    "title": "Cách tính giá nhà theo mét vuông",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-44",
+    "title": "Những giấy tờ cần kiểm tra trước khi mua nhà",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-45",
+    "title": "Tính tiền trả góp khi vay mua nhà",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-46",
+    "title": "Lãi suất thả nổi và rủi ro",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-47",
+    "title": "Cần chuẩn bị bao nhiêu tiền mặt khi mua nhà?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-48",
+    "title": "So sánh mua nhà và thuê nhà",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-49",
+    "title": "Tính lợi suất cho thuê căn hộ",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-50",
+    "title": "Chi phí sở hữu nhà ở",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-51",
+    "title": "Mua căn hộ để ở hay đầu tư?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-52",
+    "title": "Tính dòng tiền đầu tư nhà cho thuê",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-53",
+    "title": "Cách theo dõi giá trị ô tô",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-54",
+    "title": "Chi phí nuôi xe mỗi tháng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-55",
+    "title": "Quản lý tài sản chung của vợ chồng",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-56",
+    "title": "Theo dõi danh mục chứng khoán",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-57",
+    "title": "Quản lý vàng và tiền gửi tiết kiệm",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-58",
+    "title": "Trả nợ trước hạn hay gửi tiết kiệm?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-59",
+    "title": "Tỷ lệ nợ trên thu nhập là gì?",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  },
+  {
+    "id": "article-60",
+    "title": "Lưu giấy tờ tài sản an toàn",
+    "locale": "vi",
+    "status": "draft-brief",
+    "editorial_requirements": [
+      "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
+      "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
+      "Không quảng cáo tính năng chưa hoạt động; không đưa lời khuyên đầu tư thiếu căn cứ."
+    ]
+  }
+]

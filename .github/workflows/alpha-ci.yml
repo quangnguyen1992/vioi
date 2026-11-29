@@ -1,0 +1,17 @@
+name: Vioi local alpha checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check server.mjs && node --check web/app.mjs && node --check web/admin.mjs
+# This workflow is a prototype, not a deployment pipeline. Production CI must pin
+# action commit SHAs, add SAST/SCA/SBOM/secret checks, browser and device QA, and
+# enforce the signed release gates. No deployment job is intentionally present.

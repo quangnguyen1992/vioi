@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand System | Vioi</title>
+<meta name="description" content="Vioi brand system v1.0: logo, colour, typography, voice and components.">
+<link rel="icon" href="/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/tokens.css">
+<link rel="stylesheet" href="/web/style.css">
+<style>
+body{background:var(--vi-bg);color:var(--vi-text)}
+.bb{max-width:1200px;margin:auto;padding:24px 28px 80px}
+.bb h1,.bb h2,.bb h3{color:var(--vi-text-strong)}
+.bb h1{line-height:1.1}
+.bb p{color:var(--vi-text-muted)}
+.bb section{margin-top:72px}
+.bb .lead{font-size:1.15rem;max-width:720px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.tile{border:1px solid var(--vi-border);border-radius:20px;background:var(--vi-surface);padding:20px;min-width:0}
+.logo-box{border-radius:20px;display:flex;align-items:center;justify-content:center;min-height:180px;padding:32px}
+.logo-box img{max-width:220px;width:70%;height:auto}
+.sw{border-radius:16px;height:110px;display:flex;align-items:flex-end;padding:12px;font-size:.78rem;font-weight:650}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-radius:14px;overflow:hidden;margin-top:10px}
+.scale div{height:56px;display:flex;align-items:flex-end;padding:6px;font-size:.62rem;font-weight:650}
+.type-row{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--vi-border)}
+.type-row small{font-variant-numeric:tabular-nums}
+.voice{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.do{border-top:4px solid var(--vi-positive)}.dont{border-top:4px solid var(--vi-negative)}
+.label{font-size:.72rem;letter-spacing:.13em;font-weight:750;text-transform:uppercase;color:var(--vi-text-muted)}
+.mock{background:var(--vi-surface);border:1px solid var(--vi-border);border-radius:24px;padding:22px}
+.amt{font-size:2.4rem;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--vi-text-strong)}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:.76rem;font-weight:650}
+.viz{display:flex;gap:6px;align-items:flex-end;height:120px}
+.viz div{flex:1;border-radius:8px 8px 0 0}
+.viz .miss{background:repeating-linear-gradient(45deg,var(--vi-neutral-300) 0 6px,transparent 6px 12px);border:1px dashed var(--vi-neutral-400)}
+.top nav a{color:var(--vi-text-strong)}
+@media(prefers-color-scheme:dark){.footer{background:var(--vi-surface-sunken)}}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.toc a{padding:8px 13px;border-radius:99px;background:var(--vi-surface-sunken);color:var(--vi-text-strong);text-decoration:none;font-size:.86rem;font-weight:600}
+.bar-env{display:flex;justify-content:space-between;align-items:center;background:var(--vi-forest-800);color:#fff;border-radius:14px 14px 0 0;padding:10px 16px;font-size:.85rem}
+code{font-family:var(--vi-font-mono);font-size:.85em}
+@media(max-width:760px){.bb{padding:20px 16px 60px}.voice{grid-template-columns:1fr}.type-row{grid-template-columns:1fr;gap:4px}.scale{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><a href="/"><picture><source srcset="/brand/logo/vioi-wordmark-paper.svg" media="(prefers-color-scheme: dark)"><img class="brand" src="/brand/logo/vioi-wordmark-forest.svg" alt="Vioi"></picture></a><nav><a href="/">Trang chủ</a><a href="/app" class="btn small">Dùng thử</a></nav></header>
+<main class="bb">
+  <p class="label">Brand system · v1.0 · Nov 2026</p>
+  <h1>Hiểu tiền, vui sống.</h1>
+  <p class="lead">Hệ thống nhận diện thương hiệu Vioi: logo, màu sắc, chữ, giọng nói và thành phần giao diện cho website, ứng dụng web, admin, iOS và Android. Nguồn chuẩn: <code>brand/BRAND.md</code> và <code>brand/tokens.json</code>.</p>
+  <p class="notice" style="max-width:720px">Logo và Vivi đang là bản vector nguyên mẫu. Cần tra cứu nhãn hiệu và hoàn thiện bản sản xuất trước khi đăng ký hoặc in số lượng lớn.</p>
+  <nav class="toc" aria-label="Mục lục"><a href="#core">Cốt lõi</a><a href="#logo">Logo</a><a href="#vivi">Vivi</a><a href="#color">Màu sắc</a><a href="#type">Chữ</a><a href="#voice">Giọng nói</a><a href="#ui">Giao diện</a><a href="#viz">Biểu đồ</a><a href="#icon">App icon</a></nav>
+
+  <section id="core">
+    <h2>Cốt lõi thương hiệu</h2>
+    <div class="tiles">
+      <div class="tile"><p class="label">Mục đích</p><p>Giúp người Việt hiểu tiền của mình một cách bình tĩnh, để tự tin với quyết định lớn và tận hưởng chuyện thường ngày.</p></div>
+      <div class="tile"><p class="label">Lời hứa</p><p>Con số rõ ràng, thành thật với điều chưa biết, không bao giờ làm bạn thấy tội lỗi.</p></div>
+      <div class="tile"><p class="label">Tính cách</p><p>Bình tĩnh · Rõ ràng · Ấm áp · Trung thực · Khéo léo một cách lặng lẽ</p></div>
+      <div class="tile"><p class="label">Trụ cột</p><p><strong>Rõ ràng</strong>, <strong>Trung thực</strong>, <strong>Ấm áp</strong>, <strong>Riêng tư</strong>.</p></div>
+    </div>
+  </section>
+
+  <section id="logo">
+    <h2>Logo</h2>
+    <p>Luôn viết thường và có dấu chấm: <strong>vioi.</strong> Trong câu văn viết <strong>Vioi</strong>. Khoảng trống tối thiểu bằng chiều cao dấu chấm chữ i. Rộng tối thiểu 72 px, dưới mức này dùng monogram <strong>v.</strong></p>
+    <div class="tiles" style="margin-top:20px">
+      <div><div class="logo-box" style="background:var(--vi-neutral-100);border:1px solid var(--vi-neutral-300)"><img src="/brand/logo/vioi-wordmark-forest.svg" alt="Logo Vioi màu forest trên nền paper"></div><small>Chính · forest trên paper</small></div>
+      <div><div class="logo-box" style="background:var(--vi-forest-800)"><img src="/brand/logo/vioi-wordmark-paper.svg" alt="Logo Vioi màu paper trên nền forest"></div><small>Đảo màu · paper trên forest</small></div>
+      <div><div class="logo-box" style="background:var(--vi-lime-200)"><img src="/brand/logo/vioi-wordmark-on-lime.svg" alt="Logo Vioi trên nền lime"></div><small>Forest trên lime</small></div>
+      <div><div class="logo-box" style="background:#fff;border:1px solid var(--vi-neutral-300)"><img src="/brand/logo/vioi-mark-forest.svg" alt="Monogram v." style="max-width:90px"></div><small>Monogram · không gian nhỏ</small></div>
+    </div>
+    <div class="voice" style="margin-top:16px">
+      <div class="tile do"><p class="label">Nên</p><p>Dùng file SVG gốc · forest trên nền sáng · paper trên nền forest · giữ khoảng trống.</p></div>
+      <div class="tile dont"><p class="label">Không nên</p><p>Kéo giãn, xoay, đổ bóng, gradient · viết hoa · bỏ dấu chấm · chữ lime trên nền sáng · đặt trên ảnh rối.</p></div>
+    </div>
+  </section>
+
+  <section id="vivi">
+    <h2>Vivi</h2>
+    <div class="grid">
+      <div class="logo-box" style="background:var(--vi-lime-200)"><img src="/brand/vivi.svg" alt="Vivi trên nền lime" style="max-width:160px"></div>
+      <div class="logo-box" style="background:var(--vi-forest-800)"><img src="/brand/logo/vivi-on-dark.svg" alt="Vivi trên nền forest" style="max-width:160px"></div>
+    </div>
+    <p style="margin-top:14px">Vivi xưng <strong>mình</strong>, gọi người dùng là <strong>bạn</strong>. Xuất hiện ở trạng thái trống, onboarding, khoảnh khắc thành công và Hỏi Vioi. <strong>Không</strong> dùng cho cảnh báo bảo mật, thanh toán lỗi, nhắc nợ hay trang pháp lý.</p>
+  </section>
+
+  <section id="color">
+    <h2>Màu sắc</h2>
+    <p>Tỷ lệ 60 / 30 / 10: paper và trắng, forest, lime và màu nhấn. Code sản phẩm dùng token ngữ nghĩa (<code>--vi-primary</code>, <code>--vi-text-muted</code>…), không dùng mã màu trực tiếp.</p>
+    <div class="tiles" style="margin-top:20px">
+      <div class="sw" style="background:#193C32;color:#F5F3EA">Forest #193C32</div>
+      <div class="sw" style="background:#F5F3EA;color:#193C32;border:1px solid #D9DED3">Paper #F5F3EA</div>
+      <div class="sw" style="background:#DDF4A7;color:#193C32">Lime #DDF4A7</div>
+      <div class="sw" style="background:#252925;color:#F5F3EA">Ink #252925</div>
+      <div class="sw" style="background:#C87559;color:#fff">Terracotta #C87559</div>
+      <div class="sw" style="background:#F2D88D;color:#3F321B">Butter #F2D88D</div>
+      <div class="sw" style="background:#B9D3E5;color:#193C32">Sky #B9D3E5</div>
+      <div class="sw" style="background:#9EB6A4;color:#193C32">Sage #9EB6A4</div>
+    </div>
+    <h3 style="margin-top:28px">Forest</h3>
+    <div class="scale"><div style="background:#EEF3F0">50</div><div style="background:#D8E4DD">100</div><div style="background:#B3C9BC">200</div><div style="background:#86A795">300</div><div style="background:#5A836F;color:#fff">400</div><div style="background:#3A6553;color:#fff">500</div><div style="background:#2A5043;color:#fff">600</div><div style="background:#1F4539;color:#fff">700</div><div style="background:#193C32;color:#fff">800</div><div style="background:#10291F;color:#fff">900</div><div style="background:#0A1A14;color:#fff">950</div></div>
+    <h3 style="margin-top:20px">Lime</h3>
+    <div class="scale" style="grid-template-columns:repeat(10,minmax(0,1fr))"><div style="background:#F7FCEB">50</div><div style="background:#EEF9D2">100</div><div style="background:#DDF4A7">200</div><div style="background:#C8EA7C">300</div><div style="background:#ADD955">400</div><div style="background:#8DBE36">500</div><div style="background:#6E9A26;color:#fff">600</div><div style="background:#54761F;color:#fff">700</div><div style="background:#405A1B;color:#fff">800</div><div style="background:#2F4216;color:#fff">900</div></div>
+    <h3 style="margin-top:28px">Ngữ nghĩa</h3>
+    <div class="tiles">
+      <div class="tile" style="background:var(--vi-positive-bg)"><strong style="color:var(--vi-positive)">+ 35.000.000 ₫</strong><br><small>positive · thu nhập, dư</small></div>
+      <div class="tile" style="background:var(--vi-negative-bg)"><strong style="color:var(--vi-negative)">− 300.000 ₫ vượt ngân sách</strong><br><small>negative · cần chú ý</small></div>
+      <div class="tile" style="background:var(--vi-warning-bg)"><strong style="color:var(--vi-warning)">Thiếu giá trị 2 tài sản</strong><br><small>warning</small></div>
+      <div class="tile" style="background:var(--vi-info-bg)"><strong style="color:var(--vi-info)">Nguồn: bạn nhập · 30/11</strong><br><small>info</small></div>
+    </div>
+    <p style="margin-top:12px"><small>Mọi cặp chữ/nền đạt WCAG AA ≥ 4.5:1 ở cả chế độ sáng và tối (kiểm thử tự động trong <code>tests/brand.test.mjs</code>). Chi tiêu thường ngày không tô đỏ; luôn kèm dấu + / − chứ không chỉ dùng màu.</small></p>
+  </section>
+
+  <section id="type">
+    <h2>Chữ</h2>
+    <p>Be Vietnam Pro cho thương hiệu và web (tự host), SF Pro + Dynamic Type trên iOS. Số tiền luôn dùng <code>tabular-nums</code>. Dòng tối thiểu 1.1 để dấu tiếng Việt chồng (ễ, ỗ, ặ) không bị cắt.</p>
+    <div style="margin-top:16px">
+      <div class="type-row"><small>Display 72/1.1</small><span style="font-size:clamp(2.4rem,6vw,4.5rem);font-weight:800;letter-spacing:-.045em;line-height:1.1;color:var(--vi-text-strong)">Hiểu tiền, vui sống.</span></div>
+      <div class="type-row"><small>H1 48/1.12</small><span style="font-size:clamp(2rem,4vw,3rem);font-weight:780;letter-spacing:-.04em;line-height:1.12;color:var(--vi-text-strong)">Tiền của bạn, hôm nay.</span></div>
+      <div class="type-row"><small>H2 36/1.16</small><span style="font-size:clamp(1.6rem,3vw,2.25rem);font-weight:700;letter-spacing:-.03em;color:var(--vi-text-strong)">Kế hoạch mua nhà đầu tiên</span></div>
+      <div class="type-row"><small>H3 24/1.25</small><span style="font-size:1.5rem;font-weight:700;color:var(--vi-text-strong)">Chi tiêu theo nhóm</span></div>
+      <div class="type-row"><small>Body 16/1.6</small><span>Vioi giúp bạn nhìn lại những khoản tiền, quản lý tài sản và cân nhắc các quyết định lớn một cách bình tĩnh.</span></div>
+      <div class="type-row"><small>Amount 40 tabular</small><span class="amt">6.930.000.000 ₫</span></div>
+      <div class="type-row"><small>Eyebrow 12 caps</small><span class="label">Tài sản ròng ước tính</span></div>
+    </div>
+  </section>
+
+  <section id="voice">
+    <h2>Giọng nói</h2>
+    <p>Như một người bạn bình tĩnh và giỏi chuyện tiền. Gọi <strong>bạn</strong>, tự xưng <strong>Vioi</strong>. Cụ thể, có nguồn, không phán xét, không khen gượng.</p>
+    <div class="voice" style="margin-top:16px">
+      <div class="tile do"><p class="label">Nên</p><p>“Tháng này bạn đã chi 7,4 triệu, ít hơn tháng trước 600 nghìn.”</p><p>“Vioi chưa có giá trị hiện tại của căn hộ này, nên chưa tính vào tổng tài sản.”</p><p>“Khoản này có vẻ trùng với giao dịch hôm qua. Bạn xem lại giúp Vioi nhé?”</p></div>
+      <div class="tile dont"><p class="label">Không nên</p><p>“Chúc mừng!!! Bạn tiết kiệm siêu đỉnh 🎉🎉”</p><p>“Tổng tài sản: 0 ₫” (khi thiếu dữ liệu)</p><p>“Lỗi: giao dịch trùng lặp.” · “Bạn tiêu hoang quá rồi!”</p></div>
+    </div>
+  </section>
+
+  <section id="ui">
+    <h2>Giao diện mẫu</h2>
+    <div class="grid">
+      <div class="mock">
+        <p class="label">Tài sản ròng ước tính · Minh họa</p>
+        <div class="amt">6.930.000.000 ₫</div>
+        <p><span class="pill" style="background:var(--vi-positive-bg);color:var(--vi-positive)">↑ 2,1% so với tháng trước</span> <span class="pill" style="background:var(--vi-warning-bg);color:var(--vi-warning)">2 tài sản chưa có giá</span></p>
+        <div class="actions"><a class="btn" href="/app">Thêm khoản chi</a><a class="btn secondary" href="/app?tab=property">Tìm hiểu nhà đất</a></div>
+      </div>
+      <div class="mock" style="padding:0;overflow:hidden">
+        <div class="bar-env"><img src="/brand/logo/vioi-wordmark-paper.svg" alt="Vioi" style="width:64px"><span class="pill" style="background:#F2D88D;color:#3F321B">STAGING</span></div>
+        <div style="padding:18px"><p class="label">Admin console</p><p style="font-size:.88rem">Mật độ cao hơn, chữ 14 px, nền trung tính, huy hiệu môi trường. Không dùng Vivi trong admin.</p><span class="pill" style="background:#9C4F36;color:#fff">PRODUCTION</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viz">
+    <h2>Biểu đồ</h2>
+    <div class="tile">
+      <div class="viz" role="img" aria-label="Biểu đồ cột mẫu, cột cuối chưa có dữ liệu">
+        <div style="height:60%;background:var(--vi-viz-1)"></div><div style="height:80%;background:var(--vi-viz-2)"></div><div style="height:45%;background:var(--vi-viz-3)"></div><div style="height:70%;background:var(--vi-viz-4)"></div><div style="height:55%;background:var(--vi-viz-5)"></div><div style="height:35%;background:var(--vi-viz-6)"></div><div class="miss" style="height:100%"></div>
+      </div>
+      <p style="margin-top:10px"><small>Thứ tự màu: forest → terracotta → sky → butter → sage → plum. Dữ liệu thiếu dùng vân chéo và nhãn “Chưa có dữ liệu”, không bao giờ vẽ thành 0. Luôn ghi nguồn và thời điểm.</small></p>
+    </div>
+  </section>
+
+  <section id="icon">
+    <h2>App icon & favicon</h2>
+    <div class="tiles">
+      <div class="tile" style="text-align:center"><img src="/brand/icons/app-icon-rounded.svg" alt="App icon Vioi" style="width:120px"><br><small>iOS / Android · 1024</small></div>
+      <div class="tile" style="text-align:center"><img src="/brand/icons/favicon.svg" alt="Favicon Vioi" style="width:48px;margin:36px 0"><br><small>Favicon · 32 / 16</small></div>
+      <div class="tile" style="text-align:center"><img src="/brand/png/og-image-1200x630.png" alt="Ảnh chia sẻ mạng xã hội" style="width:100%;border-radius:12px"><br><small>OG image · 1200×630</small></div>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="inner"><p>Vioi được phát triển bởi Clever Academy, thành viên của VNIS Group.</p></div></footer>
+</body>
+</html>
