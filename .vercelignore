@@ -1,0 +1,7 @@
+apps
+packages
+node_modules
+docs
+tests
+contracts
+.github

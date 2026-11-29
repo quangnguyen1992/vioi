@@ -1,0 +1,9 @@
+{
+  "name": "@vioi/tokens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Generated from brand/tokens.json. Run `pnpm --filter @vioi/tokens build`.",
+  "exports": { ".": "../../brand/dist/tokens.ts", "./tokens.css": "../../brand/dist/tokens.css" },
+  "scripts": { "build": "node ../../brand/build-tokens.mjs", "test": "node --test ../../tests/brand.test.mjs" }
+}
