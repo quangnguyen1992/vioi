@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Generated from brand/tokens.json. Run `pnpm --filter @vioi/tokens build`.",
-  "exports": { ".": "../../brand/dist/tokens.ts", "./tokens.css": "../../brand/dist/tokens.css" },
-  "scripts": { "build": "node ../../brand/build-tokens.mjs", "test": "node --test ../../tests/brand.test.mjs" }
+  "description": "Generated from brand/tokens.json by brand/build-tokens.mjs (dist/ is committed; CI checks drift).",
+  "exports": { ".": "./dist/tokens.ts", "./tokens.css": "./dist/tokens.css" },
+  "scripts": { "build": "node ../../brand/build-tokens.mjs", "test": "node --test ../../tests/brand.test.mjs test/*.test.mjs" }
 }

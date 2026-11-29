@@ -23,6 +23,8 @@ importers:
 
   packages/finance-core: {}
 
+  packages/tokens: {}
+
 packages:
 
   '@electric-sql/pglite@0.6.1':

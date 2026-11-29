@@ -8,14 +8,14 @@ const db = new PGlite();
 for (const m of await migrations()) await db.exec(m.sql);
 
 // Fixtures (synthetic): Alice & Bob share household H1; Bob has a private account. Mallory owns H2.
-const ids = { alice: '00000000-0000-4000-8000-00000000000a', bob: '00000000-0000-4000-8000-00000000000b', mallory: '00000000-0000-4000-8000-00000000000c', h1: '10000000-0000-4000-8000-000000000001', h2: '10000000-0000-4000-8000-000000000002', cash: '20000000-0000-4000-8000-000000000001', food: '20000000-0000-4000-8000-000000000002', bobPrivate: '20000000-0000-4000-8000-000000000003', mCash: '20000000-0000-4000-8000-000000000004', usd: '20000000-0000-4000-8000-000000000005' };
+const ids = { alice: '00000000-0000-4000-8000-00000000000a', bob: '00000000-0000-4000-8000-00000000000b', mallory: '00000000-0000-4000-8000-00000000000c', h1: '10000000-0000-4000-8000-000000000001', h2: '10000000-0000-4000-8000-000000000002', cash: '20000000-0000-4000-8000-000000000001', food: '20000000-0000-4000-8000-000000000002', bobPrivate: '20000000-0000-4000-8000-000000000003', bobPrivate2: '20000000-0000-4000-8000-000000000006', mCash: '20000000-0000-4000-8000-000000000004', usd: '20000000-0000-4000-8000-000000000005' };
 await db.exec(`
   insert into users(id) values ('${ids.alice}'),('${ids.bob}'),('${ids.mallory}');
   insert into households(id,name,kind) values ('${ids.h1}','Nhà A','family'),('${ids.h2}','Nhà M','personal');
   insert into memberships values ('${ids.h1}','${ids.alice}','owner',now()),('${ids.h1}','${ids.bob}','member',now()),('${ids.h2}','${ids.mallory}','owner',now());
   insert into accounts(id,household_id,name,type) values ('${ids.cash}','${ids.h1}','Tiền mặt','asset'),('${ids.food}','${ids.h1}','Ăn uống','expense'),('${ids.mCash}','${ids.h2}','Ví M','asset');
   insert into accounts(id,household_id,name,type,currency) values ('${ids.usd}','${ids.h1}','USD','asset','USD');
-  insert into accounts(id,household_id,owner_user_id,visibility,name,type) values ('${ids.bobPrivate}','${ids.h1}','${ids.bob}','private','Ví riêng Bob','asset');
+  insert into accounts(id,household_id,owner_user_id,visibility,name,type) values ('${ids.bobPrivate}','${ids.h1}','${ids.bob}','private','Ví riêng Bob','asset'),('${ids.bobPrivate2}','${ids.h1}','${ids.bob}','private','Tiết kiệm riêng Bob','asset');
 `);
 
 /** Run fn as the app role with app.user_id set, inside a transaction (like the API will). */
@@ -27,8 +27,8 @@ async function as<T>(user: string, fn: (tx: any) => Promise<T>): Promise<T> {
 }
 let k = 0;
 const key = () => `idem-key-${++k}-xxxx`;
-async function post(tx: any, h: string, by: string, lines: [string, number, number][], opts: { key?: string; currency?: string; reverses?: string } = {}) {
-  const r = await tx.query(`insert into journal_entries(household_id,created_by,occurred_on,idempotency_key,currency,reverses_entry_id) values ($1,$2,'2026-11-30',$3,$4,$5) returning id`, [h, by, opts.key ?? key(), opts.currency ?? 'VND', opts.reverses ?? null]);
+async function post(tx: any, h: string, by: string, lines: [string, number, number][], opts: { key?: string; currency?: string; reverses?: string; visibility?: 'shared' | 'private'; memo?: string } = {}) {
+  const r = await tx.query(`insert into journal_entries(household_id,created_by,occurred_on,idempotency_key,currency,reverses_entry_id,visibility,memo) values ($1,$2,'2026-11-30',$3,$4,$5,$6,$7) returning id`, [h, by, opts.key ?? key(), opts.currency ?? 'VND', opts.reverses ?? null, opts.visibility ?? 'shared', opts.memo ?? null]);
   const id = r.rows[0].id;
   for (const [acct, d, c] of lines) await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit,credit) values ($1,$2,$3,$4,$5,$6)`, [id, h, acct, opts.currency ?? 'VND', d, c]);
   return id as string;
@@ -84,7 +84,7 @@ test('cross-tenant write: Mallory cannot post into H1 or use H1 accounts', async
 });
 test('impersonation: cannot post with created_by = someone else', () => rejects(as(ids.bob, tx => post(tx, ids.h1, ids.alice, [[ids.food, 1, 0], [ids.cash, 0, 1]])), /row-level security/));
 test('household private scope: Alice cannot see Bob private account or its lines', async () => {
-  await as(ids.bob, tx => post(tx, ids.h1, ids.bob, [[ids.food, 50000, 0], [ids.bobPrivate, 0, 50000]]));
+  await as(ids.bob, tx => post(tx, ids.h1, ids.bob, [[ids.food, 50000, 0], [ids.bobPrivate, 0, 50000]], { visibility: 'private' }));
   const alice = await as(ids.alice, async tx => ({
     acct: (await tx.query(`select * from accounts where id=$1`, [ids.bobPrivate])).rows.length,
     lines: (await tx.query(`select * from journal_lines where account_id=$1`, [ids.bobPrivate])).rows.length,
@@ -104,4 +104,73 @@ test('no app.user_id set: fail closed (sees nothing, writes nothing)', async () 
 test('app role cannot update or delete anything (grants)', async () => {
   await rejects(as(ids.alice, tx => tx.exec(`delete from accounts`)), /permission denied/);
   await rejects(as(ids.alice, tx => tx.exec(`insert into memberships values ('${ids.h2}','${ids.alice}','owner',now())`)), /permission denied/);
+});
+
+// ---- Codex review m0-1 regressions ----
+const visible = (user: string, entry: string) => as(user, async tx => ({
+  header: (await tx.query(`select memo from journal_entries where id=$1`, [entry])).rows.length,
+  lines: (await tx.query(`select account_id from journal_lines where entry_id=$1 order by id`, [entry])).rows.map((r: any) => r.account_id),
+}));
+
+test('H1: wholly private posting: Bob sees all, Alice sees neither header nor lines', async () => {
+  const id = await as(ids.bob, tx => post(tx, ids.h1, ids.bob, [[ids.bobPrivate2, 7000, 0], [ids.bobPrivate, 0, 7000]], { visibility: 'private', memo: 'Synthetic personal memo' }));
+  assert.deepEqual(await visible(ids.bob, id), { header: 1, lines: [ids.bobPrivate2, ids.bobPrivate] });
+  assert.deepEqual(await visible(ids.alice, id), { header: 0, lines: [] });
+});
+test('H1: mixed private posting: household sees only the shared-side line, never the header', async () => {
+  const id = await as(ids.bob, tx => post(tx, ids.h1, ids.bob, [[ids.food, 9000, 0], [ids.bobPrivate, 0, 9000]], { visibility: 'private', memo: 'Synthetic memo' }));
+  assert.deepEqual(await visible(ids.alice, id), { header: 0, lines: [ids.food] });
+});
+test('H1: an entry touching a private account must be private; a private entry must touch one', async () => {
+  await rejects(as(ids.bob, tx => post(tx, ids.h1, ids.bob, [[ids.food, 1, 0], [ids.bobPrivate, 0, 1]])), /must be private/);
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 1, 0], [ids.cash, 0, 1]], { visibility: 'private' })), /must touch a private account/);
+});
+
+test('H2: reversal must exactly negate the original per account; rejects leave the slot free', async () => {
+  const id = await as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 3000, 0], [ids.cash, 0, 3000]]));
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 1, 0], [ids.food, 0, 1]], { reverses: id })), /exactly negate/);       // wrong amount
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 3000, 0], [ids.cash, 0, 3000]], { reverses: id })), /exactly negate/); // same direction
+  const other = '20000000-0000-4000-8000-0000000000aa';
+  await db.exec(`insert into accounts(id,household_id,name,type) values ('${other}','${ids.h1}','Khác','expense')`);
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 3000, 0], [other, 0, 3000]], { reverses: id })), /exactly negate/);     // wrong account
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.usd, 3000, 0], [ids.usd, 0, 3000]], { reverses: id, currency: 'USD' })), /match currency|exactly negate/);
+  await as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 3000, 0], [ids.food, 0, 3000]], { reverses: id }));                         // valid one still possible
+});
+test('H2: self-link, cross-household and invisible targets are rejected', async () => {
+  const selfId = '30000000-0000-4000-8000-000000000001';
+  await rejects(as(ids.alice, async tx => {
+    await tx.query(`insert into journal_entries(id,household_id,created_by,occurred_on,idempotency_key,reverses_entry_id) values ($1,$2,$3,'2026-11-30',$4,$1)`, [selfId, ids.h1, ids.alice, key()]);
+  }), /check constraint|foreign key|not found/);
+  const h1Entry = await as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 500, 0], [ids.cash, 0, 500]]));
+  await rejects(as(ids.mallory, tx => post(tx, ids.h2, ids.mallory, [[ids.mCash, 500, 0], [ids.mCash, 0, 500]], { reverses: h1Entry })), /not found|foreign key/);
+  const bobPriv = await as(ids.bob, tx => post(tx, ids.h1, ids.bob, [[ids.food, 800, 0], [ids.bobPrivate, 0, 800]], { visibility: 'private' }));
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.cash, 800, 0], [ids.food, 0, 800]], { reverses: bobPriv })), /not found/);
+});
+
+test('M: posting inside a savepoint works; rolling back the savepoint leaves nothing', async () => {
+  const before = (await db.query(`select count(*)::int n from journal_entries`)).rows[0] as { n: number };
+  await as(ids.alice, async tx => {
+    await tx.exec('savepoint s1');
+    await post(tx, ids.h1, ids.alice, [[ids.food, 100, 0], [ids.cash, 0, 100]]);
+    await tx.exec('release savepoint s1');
+    await tx.exec('savepoint s2');
+    await post(tx, ids.h1, ids.alice, [[ids.food, 200, 0], [ids.cash, 0, 200]]);
+    await tx.exec('rollback to savepoint s2');
+  });
+  const after = (await db.query(`select count(*)::int n from journal_entries`)).rows[0] as { n: number };
+  assert.equal(after.n, before.n + 1);
+});
+test('M: created_txid cannot be forged by the client', async () => {
+  const id = await as(ids.alice, async tx => {
+    const r = await tx.query(`insert into journal_entries(household_id,created_by,occurred_on,idempotency_key,created_txid) values ($1,$2,'2026-11-30',$3,'1') returning id`, [ids.h1, ids.alice, key()]);
+    const e = r.rows[0].id;
+    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit) values ($1,$2,$3,'VND',5)`, [e, ids.h1, ids.food]);
+    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,credit) values ($1,$2,$3,'VND',5)`, [e, ids.h1, ids.cash]);
+    return e;
+  });
+  assert.ok(id);
+});
+test('M: amounts above Number.MAX_SAFE_INTEGER are rejected by the database', async () => {
+  await rejects(as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 9007199254740992, 0], [ids.cash, 0, 9007199254740992]])), /money_minor|check constraint/);
+  await as(ids.alice, tx => post(tx, ids.h1, ids.alice, [[ids.food, 9007199254740991, 0], [ids.cash, 0, 9007199254740991]]));
 });

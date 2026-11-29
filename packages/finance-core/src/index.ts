@@ -21,6 +21,16 @@ export function num(v: unknown, min: number, max: number, name = 'Giá trị'): 
   return n;
 }
 
+/** round(a * n / d) half-up, exact (BigInt), for non-negative safe integers a, n and positive d. */
+export function mulDivRound(a: number, n: number, d: number): Money {
+  const A = BigInt(a), N = BigInt(n), D = BigInt(d);
+  const v = Number((2n * A * N + D) / (2n * D));
+  if (!Number.isSafeInteger(v)) fail('Vượt giới hạn số tiền');
+  return v;
+}
+/** A decimal input (e.g. '64.60', 10.2) as an integer count of 10^-places units, without binary drift. */
+const scaled = (v: number, places: number): number => Math.round(Number(v.toFixed(places)) * 10 ** places);
+
 export const sum = (xs: readonly number[]): Money => xs.reduce((a, b) => {
   const v = a + b;
   if (!Number.isSafeInteger(v)) fail('Vượt giới hạn số tiền');
@@ -31,9 +41,12 @@ export interface JournalLine { debit?: number | string | null; credit?: number |
 export function journalBalance(lines: readonly JournalLine[]) {
   let d = 0, c = 0;
   for (const l of lines) {
-    d = sum([d, amount(l.debit ?? 0, 'Nợ', { zero: true })]);
-    c = sum([c, amount(l.credit ?? 0, 'Có', { zero: true })]);
-    if (l.debit && l.credit) fail('Một dòng không thể ghi Nợ và Có đồng thời');
+    // Same rule as the database (journal_lines check): exactly one positive side per line.
+    const ld = amount(l.debit ?? 0, 'Nợ', { zero: true }), lc = amount(l.credit ?? 0, 'Có', { zero: true });
+    if (ld > 0 && lc > 0) fail('Một dòng không thể ghi Nợ và Có đồng thời');
+    if (ld === 0 && lc === 0) fail('Mỗi dòng phải ghi Nợ hoặc Có một số tiền dương');
+    d = sum([d, ld]);
+    c = sum([c, lc]);
   }
   return { debit: d, credit: c, balanced: d === c && d > 0 };
 }
@@ -84,7 +97,8 @@ export function netWorth(assets: readonly AssetInput[], loans: readonly LoanInpu
   let missing = 0;
   const values = assets.filter(a => a.status === 'owned').map(a => {
     if (a.value == null || a.value === '') { missing++; return 0; }
-    return Math.round(amount(a.value, 'Giá trị', { zero: true }) * num(a.ownership, 0, 100, 'Tỷ lệ sở hữu') / 100);
+    // ownership in hundredths of a percent, exact integer arithmetic, half-up
+    return mulDivRound(amount(a.value, 'Giá trị', { zero: true }), scaled(num(a.ownership, 0, 100, 'Tỷ lệ sở hữu'), 2), 10000);
   });
   const debt = sum(loans.map(l => {
     if (l.balance == null || l.balance === '') { missing++; return 0; }
@@ -96,21 +110,35 @@ export function netWorth(assets: readonly AssetInput[], loans: readonly LoanInpu
 
 export type LoanMethod = 'annuity' | 'equal-principal';
 export interface ScheduleRow { month: number; principal: Money; interest: Money; payment: Money; balance: Money }
+/**
+ * Amortization schedule in whole đồng. The exact (real-valued) schedule decides how principal is allocated;
+ * cumulative principal is rounded so rounding never piles up into a final balloon and principal is conserved.
+ * Interest is charged on the integer outstanding balance, rounded half-up with exact arithmetic.
+ */
 export function loanSchedule(principalIn: number | string, annualRate: number | string, monthsIn: number | string, method: LoanMethod | string = 'annuity') {
   const principal = amount(principalIn, 'Khoản vay', { zero: true });
-  const r = num(annualRate, 0, 100, 'Lãi suất') / 1200;
+  const rate = num(annualRate, 0, 100, 'Lãi suất');
+  const r = rate / 1200;
   const months = num(monthsIn, 1, 600, 'Kỳ hạn');
   if (!Number.isInteger(months) || !['annuity', 'equal-principal'].includes(method)) fail('Kỳ hạn/phương thức không hợp lệ');
-  const payment = r === 0 ? principal / months : principal * r / (-Math.expm1(-months * Math.log1p(r)));
-  let balance = principal;
+  const rate4 = scaled(rate, 4);                       // annual % in 1/10000 units; monthly divisor 1200 * 10000
+  const exactPayment = r === 0 ? principal / months : principal * r / (-Math.expm1(-months * Math.log1p(r)));
+  let exactBalance = principal, exactPaid = 0, paid = 0;
   const rows: ScheduleRow[] = [];
   for (let i = 1; i <= months; i++) {
-    const interest = amount(Math.round(balance * r), 'Lãi vay', { zero: true });
-    const principalPaid = i === months ? balance : Math.min(balance, Math.max(0, Math.round(method === 'equal-principal' ? principal / months : payment - interest)));
-    balance -= principalPaid;
-    rows.push({ month: i, principal: principalPaid, interest, payment: sum([principalPaid, interest]), balance });
+    const balanceBefore = principal - paid;
+    const interest = mulDivRound(balanceBefore, rate4, 12_000_000);
+    const exactPrincipal = i === months ? exactBalance
+      : Math.min(exactBalance, Math.max(0, method === 'equal-principal' ? principal / months : exactPayment - exactBalance * r));
+    exactBalance -= exactPrincipal;
+    exactPaid += exactPrincipal;
+    const target = i === months ? principal : Math.min(principal, Math.max(paid, Math.round(exactPaid)));
+    const principalPaid = target - paid;
+    paid = target;
+    rows.push({ month: i, principal: principalPaid, interest, payment: sum([principalPaid, interest]), balance: principal - paid });
   }
-  return { rows, totalInterest: sum(rows.map(x => x.interest)), totalPayment: sum(rows.map(x => x.payment)), first: rows[0]!.payment };
+  const payments = rows.map(x => x.payment);
+  return { rows, totalInterest: sum(rows.map(x => x.interest)), totalPayment: sum(payments), first: rows[0]!.payment, max: Math.max(...payments) };
 }
 
 export interface AffordabilityInput { price: number | string; cash: number | string; reserve: number | string; income: number | string; living: number | string; other: number | string; feePct: number | string; rate: number | string; months: number | string }
@@ -122,21 +150,32 @@ export function affordability(x: AffordabilityInput) {
   const down = Math.min(price, Math.max(0, sum([cash, -reserve, -fees])));
   const principal = price - down;
   const shortfall = Math.max(0, sum([reserve, fees, -cash]));
-  const monthly = loanSchedule(principal, x.rate, x.months).first;
-  const stressed = loanSchedule(principal, Number(x.rate) + 3, x.months).first;
+  const base = loanSchedule(principal, x.rate, x.months), stress = loanSchedule(principal, Number(x.rate) + 3, x.months);
+  const monthly = base.first, stressed = stress.first;
   const remaining = sum([income, -living, -other, -monthly]);
   const stressRemaining = sum([income, -living, -other, -stressed]);
-  const dti = (monthly + other) / income;
-  const status: AffordabilityStatus = shortfall > 0 || remaining < 0 || stressRemaining < 0 || dti > .5 ? 'pressure' : dti > .35 ? 'caution' : 'cashflow-possible';
-  return { fees, down, principal, shortfall, monthly, stressed, remaining, stressRemaining, dti, status };
+  // Status is judged against the largest scheduled payment in each scenario, not only month one.
+  const maxMonthly = base.max, maxStressed = stress.max;
+  const worstRemaining = sum([income, -living, -other, -maxMonthly]);
+  const worstStressRemaining = sum([income, -living, -other, -maxStressed]);
+  const dti = (maxMonthly + other) / income;
+  const status: AffordabilityStatus = shortfall > 0 || worstRemaining < 0 || worstStressRemaining < 0 || dti > .5 ? 'pressure' : dti > .35 ? 'caution' : 'cashflow-possible';
+  return { fees, down, principal, shortfall, monthly, stressed, maxMonthly, maxStressed, remaining, stressRemaining, worstRemaining, worstStressRemaining, dti, status };
 }
 
+const finitePositive = (v: unknown) => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(Number(v)) && Number(v) > 0;
+/** YYYY-MM-DD that is a real calendar date (Date.parse alone accepts 2026-02-31). */
+const validDate = (v: unknown) => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
 export interface Comparable { source?: string; date?: string; area: number | string; price: number | string }
 export function valuation({ area, comparables = [], manualPrice = null, adjustment = 0 }: { area: number | string; comparables?: readonly Comparable[]; manualPrice?: number | string | null; adjustment?: number | string }) {
   const a = num(area, 1, 100000, 'Diện tích');
   const adj = num(adjustment, -30, 30);
   const rows = comparables
-    .filter(x => x.source?.trim() && x.date && Number.isFinite(Date.parse(x.date)) && Number(x.area) > 0 && Number(x.price) > 0)
+    .filter(x => x.source?.trim() && validDate(x.date) && finitePositive(x.area) && finitePositive(x.price))
     .map(x => ({ ...x, unit: Number(x.price) / Number(x.area) }))
     .sort((p, q) => p.unit - q.unit);
   if (!rows.length && manualPrice == null) return { status: 'insufficient' as const, count: 0 };
@@ -160,8 +199,9 @@ export function parseVietnamese(text: unknown): ParsedEntry | null {
   if (typeof text !== 'string' || text.length > 1000) return null;
   const s = text.toLowerCase().normalize('NFC');
   if (/(?:^|\s)[-−]\s*\d/u.test(s)) return null;
-  const matches = [...s.matchAll(/(?:^|\s)\d+(?:[.,]\d+)?\s*(?:triệu|củ|tr|nghìn|ngàn|k|cành)(?![\p{L}])/gu)];
-  if (matches.length !== 1) return null;
+  // Any amount-like token counts, even glued to punctuation ("50k+60k", "65k/70k"): more than one is ambiguous.
+  const candidates = [...s.matchAll(/\d+(?:[.,]\d+)?\s*(?:triệu|củ|tr|nghìn|ngàn|k|cành)(?![\p{L}])/gu)];
+  if (candidates.length !== 1) return null;
   const m = s.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(triệu|củ|tr|nghìn|ngàn|k|cành)(?![\p{L}])/u);
   if (!m || m.index === undefined) return null;
   let v = Number(m[1]!.replace(',', '.'));

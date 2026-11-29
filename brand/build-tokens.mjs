@@ -1,6 +1,6 @@
 // Generates platform token files from brand/tokens.json. Zero dependencies.
 // Usage: node brand/build-tokens.mjs   (outputs into brand/dist/)
-import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, copyFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -53,4 +53,9 @@ kt.push('}\n');
 for (const m of ['light', 'dark']) { kt.push(`object VioiSemantic${m[0].toUpperCase() + m.slice(1)} {`); for (const [k, v] of Object.entries(t.semantic[m])) kt.push(`    val ${k} = Color(0xFF${v.slice(1)})`); kt.push('}\n'); }
 await writeFile(path.join(out, 'VioiTokens.kt'), kt.join('\n'));
 
-console.log('Generated brand/dist/{tokens.css,tokens.ts,Tokens.swift,VioiTokens.kt}');
+// ---- workspace package copy: package exports must point inside the package (Node rejects ../ targets)
+const pkgDist = path.join(dir, '..', 'packages', 'tokens', 'dist');
+await mkdir(pkgDist, { recursive: true });
+for (const f of ['tokens.css', 'tokens.ts']) await copyFile(path.join(out, f), path.join(pkgDist, f));
+
+console.log('Generated brand/dist/{tokens.css,tokens.ts,Tokens.swift,VioiTokens.kt} and packages/tokens/dist/');

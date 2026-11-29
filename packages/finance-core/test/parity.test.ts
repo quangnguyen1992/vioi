@@ -1,4 +1,8 @@
 // Property-style parity: the TS port must match the alpha oracle on random inputs, including error behaviour.
+// Intentional divergences (Codex review m0-1), checked by tolerance/invariants instead of equality:
+//  - loanSchedule: cumulative-rounded principal (oracle can leave a final balloon) and exact half-up interest
+//  - affordability: status judged on the largest scheduled payment; extra worst-case fields
+//  - journalBalance: zero-only lines rejected like the database (generator uses positive sides only)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as port from '../src/index.ts';
@@ -28,7 +32,7 @@ test('parity: spending, journal, netWorth (500 cases)', () => {
   for (let i = 0; i < 500; i++) {
     const txs = Array.from({ length: int(0, 12) }, () => ({ amount: rnd() < .05 ? pick(junk) : int(1, 5e7), kind: pick(['income', 'expense', 'refund', 'transfer']), category: pick(['Ăn uống', '__proto__', 'constructor', 'Khác']) }));
     same('spending', m => m.spending(txs));
-    const lines = Array.from({ length: int(1, 6) }, () => rnd() < .5 ? { debit: int(0, 1e6) } : { credit: int(0, 1e6) });
+    const lines = Array.from({ length: int(1, 6) }, () => rnd() < .5 ? { debit: int(1, 1e6) } : { credit: int(1, 1e6) });
     same('journal', m => m.journalBalance(lines));
     const assets = Array.from({ length: int(0, 6) }, () => ({ status: pick(['owned', 'watchlist']), value: rnd() < .2 ? pick([null, '']) : int(0, 1e10), ownership: int(0, 100) }));
     const loans = Array.from({ length: int(0, 3) }, () => ({ balance: rnd() < .2 ? null : int(0, 5e9) }));
@@ -38,9 +42,25 @@ test('parity: spending, journal, netWorth (500 cases)', () => {
 test('parity: loanSchedule and affordability (300 cases)', () => {
   for (let i = 0; i < 300; i++) {
     const p = int(0, 1e10), r = pick([0, 0.5, 7.9, 12, 24, 101, -1]), mo = pick([1, 12, 120, 300, 601, 0, 1.5]), meth = pick(['annuity', 'equal-principal', 'bogus']);
-    same(`loan ${p} ${r} ${mo} ${meth}`, m => { const s = m.loanSchedule(p, r, mo, meth); return { first: s.first, ti: s.totalInterest, tp: s.totalPayment, n: s.rows.length, last: s.rows.at(-1) }; });
+    const run = (m: any) => { try { return { v: m.loanSchedule(p, r, mo, meth) }; } catch (e) { return { e: (e as Error).message }; } };
+    const a = run(oracle), b = run(port);
+    assert.equal(b.e, a.e, `loan ${p} ${r} ${mo} ${meth}: error mismatch`);
+    if (a.v && b.v) {
+      assert.equal(b.v.rows.length, a.v.rows.length);
+      assert.equal(b.v.rows.at(-1).balance, 0);
+      assert.equal(b.v.rows.reduce((s: number, x: any) => s + x.principal, 0), p, 'principal conserved');
+      assert.ok(Math.abs(b.v.first - a.v.first) <= 1, `first ${b.v.first} vs ${a.v.first}`);
+      assert.ok(Math.abs(b.v.totalInterest - a.v.totalInterest) <= Math.max(b.v.rows.length, a.v.totalInterest * 1e-5), `interest ${b.v.totalInterest} vs ${a.v.totalInterest}`);
+    }
     const x = { price: int(1e8, 2e10), cash: int(0, 5e9), reserve: int(0, 5e8), income: int(1, 2e8), living: int(0, 5e7), other: int(0, 3e7), feePct: int(0, 31), rate: pick([6, 9.5, 12]), months: pick([120, 240, 300]) };
-    same('afford', m => m.affordability(x));
+    const fa = (m: any) => { try { return { v: m.affordability(x) }; } catch (e) { return { e: (e as Error).message }; } };
+    const oa = fa(oracle), pa = fa(port);
+    assert.equal(pa.e, oa.e, 'afford: error mismatch');
+    if (oa.v && pa.v) {
+      for (const k of ['fees', 'down', 'principal', 'shortfall']) assert.equal(pa.v[k], oa.v[k], `afford ${k}`);
+      for (const k of ['monthly', 'stressed']) assert.ok(Math.abs(pa.v[k] - oa.v[k]) <= 1, `afford ${k}`);
+      if (Math.abs(pa.v.dti - .35) > .001 && Math.abs(pa.v.dti - .5) > .001) assert.equal(pa.v.status, oa.v.status, 'afford status');
+    }
   }
 });
 test('parity: valuation, pnl, parseVietnamese', () => {
