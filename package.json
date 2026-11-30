@@ -11,8 +11,9 @@
     "test": "node scripts/run-tests.mjs tests",
     "build": "node scripts/build-static.mjs",
     "test:alpha": "node scripts/run-tests.mjs tests",
-    "test:all": "node scripts/run-tests.mjs tests && pnpm -r --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "test:all": "node scripts/run-tests.mjs tests && node scripts/run-tests.mjs scripts/test && pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:tooling": "node scripts/run-tests.mjs scripts/test"
   },
   "packageManager": "pnpm@10.28.0",
   "devDependencies": {

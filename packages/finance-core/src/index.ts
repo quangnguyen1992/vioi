@@ -22,6 +22,16 @@ export function num(v: unknown, min: number, max: number, name = 'Giá trị'): 
 }
 
 const roundDiv = (num: bigint, den: bigint): bigint => (2n * num + den) / (2n * den); // half-up, num >= 0, den > 0
+/** A finite decimal (number or string, optional sign and exponent) as an exact fraction [numerator, denominator]. */
+function frac(v: unknown): [bigint, bigint] | null {
+  const t = typeof v === 'number' ? (Number.isFinite(v) ? String(v) : '') : typeof v === 'string' ? v.trim() : '';
+  const m = /^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d{1,3}))?$/i.exec(t);
+  if (!m) return null;
+  const f = m[3] ?? '', e = Number(m[4] ?? 0) - f.length;
+  let n = BigInt(m[2]! + f), d = 1n;
+  if (e >= 0) n *= 10n ** BigInt(e); else d = 10n ** BigInt(-e);
+  return [m[1] === '-' ? -n : n, d];
+}
 
 /** round(a * n / d) half-up, exact (BigInt). a, n: non-negative safe integers; d: positive safe integer. */
 export function mulDivRound(a: number, n: number, d: number): Money {
@@ -38,6 +48,7 @@ const PCT = 10 ** PERCENT_PLACES; // 1% = 1_000_000 units
  * A non-negative decimal percentage ('12.345', 9.5) as an exact integer count of 10^-6 percent, parsed from its
  * decimal digits (no binary floating-point drift). More than 6 significant decimal places fails closed.
  */
+const fracOf = (x: number): [bigint, bigint] => frac(x) ?? fail('Giới hạn không hợp lệ');
 export function percentUnits(v: unknown, min: number, max: number, name = 'Tỷ lệ'): number {
   const text = typeof v === 'number' ? (Number.isFinite(v) ? String(v) : '') : typeof v === 'string' ? v.trim() : '';
   const m = /^(\d+)(?:\.(\d*))?$/.exec(text);
@@ -45,7 +56,10 @@ export function percentUnits(v: unknown, min: number, max: number, name = 'Tỷ 
   const frac = (m[2] ?? '').replace(/0+$/, '');
   if (frac.length > PERCENT_PLACES) fail(`${name}: tối đa ${PERCENT_PLACES} chữ số thập phân`);
   const units = BigInt(m[1]!) * BigInt(PCT) + BigInt(frac.padEnd(PERCENT_PLACES, '0') || '0');
-  if (units < BigInt(Math.round(min * PCT)) || units > BigInt(Math.round(max * PCT))) fail(`${name} không hợp lệ`);
+  // bounds compared exactly as fractions (no rounding of min/max to the 10^-6 grid)
+  const lo = fracOf(min), hi = fracOf(max);
+  if (units * lo[1] < lo[0] * BigInt(PCT) || units * hi[1] > hi[0] * BigInt(PCT)) fail(`${name} không hợp lệ`);
+  if (units > BigInt(Number.MAX_SAFE_INTEGER)) fail(`${name} vượt giới hạn`);
   return Number(units);
 }
 
@@ -213,14 +227,26 @@ export function valuation({ area, comparables = [], manualPrice = null, adjustme
   const rows = comparables
     .filter(x => x.source?.trim() && validDate(x.date) && finitePositive(x.area) && Number(x.area) >= 1 && Number(x.area) <= 100000
       && (typeof x.price === 'number' || /^\d+$/.test(String(x.price).trim())) && Number.isSafeInteger(Number(x.price)) && Number(x.price) > 0)
-    .map(x => ({ ...x, unit: Number(x.price) / Number(x.area) }))
-    .filter(x => Number.isFinite(x.unit) && x.unit > 0)
-    .sort((p, q) => p.unit - q.unit);
+    .map(x => { const [an, ad] = frac(x.area)!; return { ...x, un: BigInt(Number(x.price)) * ad, ud: an }; })   // unit = price / area, exact
+    .sort((p, q) => (p.un * q.ud < q.un * p.ud ? -1 : p.un * q.ud > q.un * p.ud ? 1 : 0));
   if (!rows.length && manualPrice == null) return { status: 'insufficient' as const, count: 0 };
-  const median = rows.length ? (rows[Math.floor((rows.length - 1) / 2)]!.unit + rows[Math.ceil((rows.length - 1) / 2)]!.unit) / 2 : num(manualPrice, 1, 1e12, 'Giá/m2');
-  const value = amount(Math.round(a * median * (1 + adj / 100)), 'Giá trị ước tính', { zero: true });
-  if (!Number.isSafeInteger(Math.round(value * 1.1))) fail('Giá trị ước tính vượt giới hạn');
-  return { status: rows.length ? 'user-comparables' as const : 'scenario' as const, count: rows.length, value, unit: median, low: Math.round(value * .9), high: Math.round(value * 1.1), rangeType: 'assumed +/-10%, not statistical' as const, sources: rows };
+  let mn: bigint, md: bigint;
+  if (rows.length) {
+    const p = rows[Math.floor((rows.length - 1) / 2)]!, q = rows[Math.ceil((rows.length - 1) / 2)]!;
+    mn = p.un * q.ud + q.un * p.ud; md = 2n * p.ud * q.ud;                     // (p + q) / 2
+  } else {
+    [mn, md] = frac(num(manualPrice, 1, 1e12, 'Giá/m2'))!;
+  }
+  const [an, ad] = frac(a)!, [jn, jd] = frac(adj)!;
+  // value = area * median * (100 + adj) / 100, rounded half-up once at the end
+  const vn = an * mn * (100n * jd + jn), vd = ad * md * 100n * jd;
+  if (vn * 2n < vd) return { status: 'insufficient' as const, count: rows.length, reason: 'below-resolution' as const };
+  const exact = roundDiv(vn, vd);
+  if (exact * 11n > BigInt(Number.MAX_SAFE_INTEGER) * 10n) fail('Giá trị ước tính vượt giới hạn');
+  const value = Number(exact);
+  return { status: rows.length ? 'user-comparables' as const : 'scenario' as const, count: rows.length, value, unit: Number(mn) / Number(md),
+    low: Number(roundDiv(exact * 9n, 10n)), high: Number(roundDiv(exact * 11n, 10n)), rangeType: 'assumed +/-10%, not statistical' as const,
+    sources: rows.map(({ un: _u, ud: _d, ...x }) => ({ ...x, unit: Number(x.price) / Number(x.area) })) };
 }
 
 export interface PnlInput { revenue: number | string; refunds: number | string; fees: number | string; ai: number | string; infra: number | string; email: number | string; affiliate: number | string; marketing: number | string; payroll: number | string; other: number | string }
@@ -237,28 +263,43 @@ export function parseVietnamese(text: unknown): ParsedEntry | null {
   if (typeof text !== 'string' || text.length > 1000) return null;
   const s = text.toLowerCase().normalize('NFC');
   if (/(?:^|\s)[-−]\s*\d/u.test(s)) return null;
-  // Any amount-like token counts, even glued to punctuation ("50k+60k", "65k/70k", "50k + 60.000đ"),
-  // including explicit đồng amounts: more than one is ambiguous.
-  const candidates = [...s.matchAll(/\d+(?:[.,]\d+)*\s*(?:(?:triệu|củ|tr|nghìn|ngàn|k|cành)(?:\s*(?:đồng|đ))?|đồng|vnđ|vnd|đ)(?![\p{L}])/gu)];
+  if (/[+*×=]/u.test(s) || /\d\s*[/x]\s*\d/u.test(s)) return null;                    // arithmetic is never guessed
+  // Amount-like tokens. Large units may carry a colloquial digit suffix ("5tr5"); small units and đồng may not
+  // be followed by a digit ("50đ50" is malformed). More than one candidate is ambiguous.
+  const LARGE = '(?:triệu|củ|tr)(?![\\p{L}])', SMALL = '(?:nghìn|ngàn|k|cành)(?:\\s*(?:đồng|đ))?(?![\\p{L}\\d])', DONG = '(?:đồng|vnđ|vnd|đ)(?![\\p{L}\\d])';
+  const candidates = [...s.matchAll(new RegExp(`\\d+(?:[.,]\\d+)*\\s*(?:${LARGE}|${SMALL}|${DONG})`, 'gu'))];
   if (candidates.length !== 1) return null;
+  const c = candidates[0]!;
+  let span = c[0].length, value: [bigint, bigint] | null = null;
   // A plain đồng amount: "60.000đ", "60,000 đồng", "60000đ".
-  const plain = s.match(/(?:^|\s)(\d{1,3}(?:([.,])\d{3})(?:\2\d{3})*|\d+)\s*(?:đồng|vnđ|vnd|đ)(?![\p{L}])/u);
-  if (plain) {
-    const a = Number(plain[1]!.replace(/[.,]/g, ''));
-    return Number.isSafeInteger(a) && a > 0 ? entry(a, s, text) : null;
+  const plain = new RegExp(`^(\\d{1,3}(?:([.,])\\d{3})(?:\\2\\d{3})*|\\d+)\\s*${DONG}`, 'u').exec(c[0]);
+  if (plain) value = [BigInt(plain[1]!.replace(/[.,]/g, '')), 1n];
+  else {
+    const m = new RegExp(`^(\\d+)(?:[.,](\\d+))?\\s*(triệu|củ|tr|nghìn|ngàn|k|cành)`, 'u').exec(c[0]);
+    if (!m) return null;
+    const f = m[2] ?? '', large = ['triệu', 'củ', 'tr'].includes(m[3]!);
+    let n = BigInt(m[1]! + f), d = 10n ** BigInt(f.length);
+    if (large) {
+      const tail = s.slice(c.index! + span);
+      const t = /^\s*(rưỡi|\d{1,3})(?!\d)/u.exec(tail);
+      if (t) {
+        const after = tail.slice(t[0].length);
+        // "1 triệu 2 người": the digit is a quantity, not a fraction → ambiguous
+        if (t[1] !== 'rưỡi' && /^\s*(?:người|cái|chiếc|ly|cốc|chai|lon|phần|suất|lần|tháng|ngày|năm|tuần|kg|gói|hộp|vé|bữa)(?![\p{L}])/u.test(after)) return null;
+        if (f) return null;                                                    // "1.5 triệu 2" is not a valid form
+        if (t[1] === 'rưỡi') { n = n * 2n + 1n; d = 2n; }
+        else { const k = 10n ** BigInt(t[1]!.length); n = n * k + BigInt(t[1]!); d = k; }
+        span += t[0].length;
+      }
+    }
+    value = [n * (large ? 1_000_000n : 1_000n), d];
   }
-  const m = s.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(triệu|củ|tr|nghìn|ngàn|k|cành)(?:\s*(?:đồng|đ))?(?![\p{L}])/u);
-  if (!m || m.index === undefined) return null;
-  let v = Number(m[1]!.replace(',', '.'));
-  const large = ['triệu', 'củ', 'tr'].includes(m[2]!);
-  if (large) {
-    const tail = s.slice(m.index + m[0].length);
-    const f = tail.match(/^\s*(rưỡi|\d{1,3})(?!\d)/u);
-    if (f) { if (f[1] === 'rưỡi') v += .5; else v += Number(f[1]) / 10 ** f[1]!.length; }
-  }
-  const a = Math.round(v * (large ? 1e6 : 1e3));
-  if (!Number.isSafeInteger(a) || a <= 0) return null;
-  return entry(a, s, text);
+  // Any other bare number that could be an amount (4+ digits or grouped digits) makes the text ambiguous.
+  const rest = s.slice(0, c.index!) + ' ' + s.slice(c.index! + span);
+  if (/\d{4,}|\d[.,]\d{3}(?!\d)/u.test(rest)) return null;
+  const a = roundDiv(value[0], value[1]);
+  if (a <= 0n || a > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return entry(Number(a), s, text);
 }
 function entry(a: Money, s: string, text: string): ParsedEntry {
   return {

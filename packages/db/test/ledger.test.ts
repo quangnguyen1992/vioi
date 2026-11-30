@@ -30,7 +30,11 @@ const key = () => `idem-key-${++k}-xxxx`;
 async function post(tx: any, h: string, by: string, lines: [string, number, number][], opts: { key?: string; currency?: string; reverses?: string; visibility?: 'shared' | 'private'; memo?: string } = {}) {
   const r = await tx.query(`insert into journal_entries(household_id,created_by,occurred_on,idempotency_key,currency,reverses_entry_id,visibility,memo) values ($1,$2,'2026-11-30',$3,$4,$5,$6,$7) returning id`, [h, by, opts.key ?? key(), opts.currency ?? 'VND', opts.reverses ?? null, opts.visibility ?? 'shared', opts.memo ?? null]);
   const id = r.rows[0].id;
-  for (const [acct, d, c] of lines) await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit,credit) values ($1,$2,$3,$4,$5,$6)`, [id, h, acct, opts.currency ?? 'VND', d, c]);
+  // contract: all lines of an entry in one INSERT statement (validated per statement)
+  if (lines.length) {
+    const values = lines.map((_, i) => `($1,$2,$${i * 3 + 4},$3,$${i * 3 + 5},$${i * 3 + 6})`).join(',');
+    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit,credit) values ${values}`, [id, h, opts.currency ?? 'VND', ...lines.flat()]);
+  }
   return id as string;
 }
 const rejects = (p: Promise<unknown>, re: RegExp) => assert.rejects(p, (e: any) => { assert.match(String(e.message), re); return true; });
@@ -164,8 +168,7 @@ test('M: created_txid cannot be forged by the client', async () => {
   const id = await as(ids.alice, async tx => {
     const r = await tx.query(`insert into journal_entries(household_id,created_by,occurred_on,idempotency_key,created_txid) values ($1,$2,'2026-11-30',$3,'1') returning id`, [ids.h1, ids.alice, key()]);
     const e = r.rows[0].id;
-    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit) values ($1,$2,$3,'VND',5)`, [e, ids.h1, ids.food]);
-    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,credit) values ($1,$2,$3,'VND',5)`, [e, ids.h1, ids.cash]);
+    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit,credit) values ($1,$2,$3,'VND',5,0),($1,$2,$4,'VND',0,5)`, [e, ids.h1, ids.food, ids.cash]);
     return e;
   });
   assert.ok(id);

@@ -7,9 +7,9 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkGenerated, GENERATED } from '../scripts/check-generated.mjs';
+import { checkGenerated, GENERATED } from '../check-generated.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // A child `node --test` inherits NODE_TEST_CONTEXT and would report to this runner instead of exiting non-zero.
 const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
 const git = (cwd, ...a) => assert.equal(spawnSync('git', a, { cwd }).status, 0, `git ${a.join(' ')}`);
@@ -50,4 +50,25 @@ test('run-tests fails on an empty or missing test directory', () => {
     writeFileSync(path.join(d, 'a.test.mjs'), "import test from 'node:test'; test('fails', () => { throw new Error('x'); });");
     assert.notEqual(spawnSync(process.execPath, [path.join(root, 'scripts/run-tests.mjs'), d], { env }).status, 0);
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// Codex m0-3: a failed git call must fail the check, and the CLI must run from a path containing a space.
+test('check-generated fails when git status exits non-zero', () => {
+  const run = (_cwd, cmd, args) => (cmd === 'git' && args[0] === 'status'
+    ? { status: 128, stdout: '', stderr: 'git failed' }
+    : cmd === 'git' ? { status: 0, stdout: GENERATED.join('\n'), stderr: '' } : { status: 0, stdout: '', stderr: '' });
+  assert.match(checkGenerated(root, run) ?? '', /git status failed/);
+});
+test('check-generated CLI runs (and fails on a missing export) from a checkout path with a space', () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'vioi review-'));
+  const d = fixture('packages/tokens/dist/tokens.ts');
+  try {
+    const spaced = path.join(base, 'vioi review');
+    cpSync(d, spaced, { recursive: true });
+    mkdirSync(path.join(spaced, 'scripts'), { recursive: true });
+    cpSync(path.join(root, 'scripts/check-generated.mjs'), path.join(spaced, 'scripts/check-generated.mjs'));
+    const r = spawnSync(process.execPath, [path.join(spaced, 'scripts/check-generated.mjs')], { cwd: spaced, encoding: 'utf8', env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /not committed/);
+  } finally { rmSync(base, { recursive: true, force: true }); rmSync(d, { recursive: true, force: true }); }
 });

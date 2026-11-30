@@ -39,8 +39,7 @@ test('authorized reads work with a non-superuser owner', async () => {
 test('authorized write and denied cross-tenant read with a non-superuser owner', async () => {
   await as(u, async tx => {
     const e = (await tx.query(`insert into journal_entries(household_id,created_by,occurred_on,idempotency_key) values ($1,$2,'2026-11-30','owner-test-0001') returning id`, [h, u])).rows[0].id;
-    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit) values ($1,$2,$3,'VND',10)`, [e, h, food]);
-    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,credit) values ($1,$2,$3,'VND',10)`, [e, h, cash]);
+    await tx.query(`insert into journal_lines(entry_id,household_id,account_id,currency,debit,credit) values ($1,$2,$3,'VND',10,0),($1,$2,$4,'VND',0,10)`, [e, h, food, cash]);
   });
   const seen = await as(other, async tx => (await tx.query('select * from journal_entries')).rows.length + (await tx.query('select * from accounts')).rows.length);
   assert.equal(seen, 0);
