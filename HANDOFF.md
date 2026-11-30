@@ -2,20 +2,35 @@
 
 > Cho chủ dự án: file này giúp một tài khoản Claude Code khác (cùng máy) tiếp tục ngay mà không cần hỏi lại. Phần tóm tắt tiếng Việt ở đầu, chi tiết kỹ thuật tiếng Anh ở dưới.
 
-## Trạng thái mới nhất (30/11/2026), đọc phần này trước
-- **Worktree làm việc:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups` (chưa merge `main`, chưa push). Commit gần nhất: `cb79654` (website), `750293a` (đa tiền tệ).
-- **Production:** https://vioi.app chạy bản web mới (Next 16, API Fastify nhúng ở `/v1`), vẫn `noindex`. Deploy: `vercel deploy --prod --scope vnis-group -y -A apps/web/vercel.json` từ thư mục gốc repo; build tự chạy migration (đến 0010).
+## Trạng thái mới nhất (30/11/2026, tối), đọc phần này trước
+- **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups` (chưa push, chưa merge `main`). Email (0011) đã merge vào nhánh này (`2cca492`).
+- **Production web:** https://vioi.app, deploy `vioi-8sqjdld64`. Build tự áp migration và hiện đã đủ **0001–0014**: 0012 AI, 0013 Plus, 0014 thông báo App Store. Lệnh deploy, chạy từ gốc repo: `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json`. `api.vioi.app` cũng phục vụ API. Route sức khoẻ là `/health`, không phải `/v1/health`.
+- **iOS:** đã upload TestFlight build **263341514** (Plus, xoá tài khoản trong app, gợi ý AI). Chạy fastlane phải có `LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8`, nếu không thì lane `connect` lỗi encoding.
 - **Đã xong phiên này:**
-  - Đa tiền tệ: migration 0010, ví ngoại tệ (15 loại), ghi giao dịch có quy đổi theo tỷ giá tự nhập, trang Tỷ giá, Đối soát với sao kê kèm bút toán điều chỉnh tuỳ chọn. Test API 134, web 29 đều qua.
-  - Website: trang chủ mới (hero rừng, 5 hàng tính năng có hình minh hoạ HTML), `/tinh-nang`, `/gioi-thieu`, cập nhật nav, sitemap, bảng giá. Đã kiểm tra desktop, điện thoại 375px, chế độ tối.
-  - Email: agent khác làm ở nhánh `refs/heads/worktree-agent-a91b623bf60845128` (commit cb67701, worktree `/Users/alexnguyen/Code/vioi/vioi-build/.claude/worktrees/agent-a91b623bf60845128`): migration 0011 hàng đợi email, 15 mẫu, huỷ đăng ký, `docs/EMAIL-SETUP.md`. **Chưa merge, cần chủ dự án đồng ý.**
-- **Chưa làm / việc tiếp theo:**
-  1. Review độc lập diff website (agent review bị dừng do hết hạn mức). Chạy lại: review claim trên `app/(site)/*.tsx` so với code thật.
-  2. Merge nhánh email (sau khi chủ dự án OK), áp 0011 lên Neon, đặt `VIOI_UNSUBSCRIBE_SECRET`.
-  3. Hạn chế đa tiền tệ: tiền gốc cố định VND; ví ngoại tệ riêng tư chưa chuyển hai vế; tỷ giá nhập tay; xuất dữ liệu chưa có fx/tỷ giá/đối soát; vai trò "chỉ xem" vẫn thấy nút ghi; số tiền trong form Ghi chưa bị che khi bật ẩn số.
-  4. `/v1/health` trả 404 trên production (route `/households/.../fx` hoạt động). Kiểm tra cách mount health.
-- **Việc chỉ chủ dự án làm:** alias Workspace (hello, accounts, security, digest, support, billing), xác minh domain Resend, DMARC `_dmarc`, MX inbound `inbox.vioi.app`, quyết định webhook bounce, duyệt bỏ `noindex`.
-- **Quy tắc giữ nguyên:** không ghi/echo secret; không `git stash` trần; không sửa migration đã áp; không push/merge `main` khi chưa review; dữ liệu giả lập; OTP lấy từ `api.log` của API local; dùng agent Claude làm reviewer (Codex hết credit). Mọi báo cáo cho chủ dự án bằng tiếng Việt.
+  - Tự động phân loại danh mục và icon (`7782dfb`).
+  - Gợi ý AI bằng Claude Haiku 5.5, người dùng phải bật (`eb6403a`). Hạn mức: miễn phí 30, Plus 300 mỗi tháng. AI không ghi sổ.
+  - Vioi Plus qua StoreKit 2 (`61fefce`, `1c7bf71`). Hai gói trên ASC, chỉ bán ở Việt Nam: `app.vioi.ios.plus.monthly` 29.000đ và `.yearly` 249.000đ. API xác minh JWS của Apple (`apple-store.ts`, `billing.ts`). Endpoint thông báo V2: `https://vioi.app/v1/billing/apple/notifications`. Sandbox chỉ được tối đa 1 ngày Plus.
+  - Xoá tài khoản ngay trong app (guideline 5.1.1(v)).
+  - Website: /pricing mới, Điều khoản và Quyền riêng tư bản chính thức (`LEGAL_VERSIONS 2026-11-30.1`), bỏ hết chữ "dùng thử".
+  - `docs/PRICING.md`: mô hình giá theo giai đoạn (đề xuất, chủ dự án chưa duyệt).
+  - `docs/HUONG-DAN-EMAIL.md`: hướng dẫn tiếng Việt về alias, Resend, DMARC và biến môi trường.
+  - Test: API 177 (174 qua, 3 bỏ qua), web 29 qua, tsc sạch.
+- **Chủ dự án phải tự làm (chặn việc nộp App Review):**
+  1. Ký **Paid Apps Agreement** và khai thuế, ngân hàng trên ASC. Hai gói Plus vẫn ở trạng thái MISSING_METADATA, nhiều khả năng vì việc này.
+  2. Khai **App Privacy** trên web ASC: thêm Purchases, và nói rõ AI chỉ chạy khi người dùng bật.
+  3. Đặt **App Store Server Notifications V2** (Production và Sandbox) về URL ở trên.
+  4. Cho số điện thoại liên hệ App Review, rồi chạy `fastlane ios metadata`. Không được bịa số.
+  5. Thêm `ANTHROPIC_API_KEY` và `VIOI_UNSUBSCRIBE_SECRET` vào Vercel, rồi deploy lại. Thêm DMARC và alias Workspace theo `docs/HUONG-DAN-EMAIL.md`.
+  6. Sau đó: gắn hai gói Plus vào phiên bản 1.0, chọn build 263341514, rồi nộp review.
+- **Chưa làm hoặc còn nợ (từ review):**
+  - Ngày hết hạn chưa tính grace period và billing retry.
+  - Hạn mức AI đếm cả lượt gọi lỗi.
+  - `billing_apple_notify` chưa tách vai trò DB riêng.
+  - Các mục cũ còn nợ: hạn chế đa tiền tệ; email mới chỉ gửi thật mã đăng nhập; chưa có webhook bounce.
+- **Quy tắc giữ nguyên:**
+  - Không ghi, không echo secret. Không `git stash` trần. Không sửa migration đã áp. Không push.
+  - Chỉ dùng dữ liệu giả lập. Reviewer là agent Claude.
+  - Không nêu tính năng chưa làm. Báo cáo bằng tiếng Việt.
 
 ---
 
