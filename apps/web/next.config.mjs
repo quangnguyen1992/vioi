@@ -23,9 +23,14 @@ export default {
   async rewrites() {
     return embeddedApi ? [] : { beforeFiles: [{ source: '/v1/:path*', destination: `${api}/v1/:path*` }], afterFiles: [], fallback: [] };
   },
+  // api.vioi.app (used by the iOS app) serves only the API; anything else goes to the website
+  async redirects() {
+    return [{ source: '/:path((?!v1/).*)', has: [{ type: 'host', value: 'api.vioi.app' }], destination: 'https://vioi.app/:path', permanent: false }];
+  },
   async headers() {
+    const apiHost = { source: '/:path*', has: [{ type: 'host', value: 'api.vioi.app' }], headers: noindex };
     return indexable
-      ? [{ source: '/:path*', headers: security }, { source: '/app/:path*', headers: noindex }]
+      ? [{ source: '/:path*', headers: security }, { source: '/app/:path*', headers: noindex }, apiHost]
       : [{ source: '/:path*', headers: [...security, ...noindex] }];
   },
 };
