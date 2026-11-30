@@ -1,2 +1,11 @@
-Vioi.xcodeproj/
+*.xcodeproj/
 build/
+DerivedData/
+fastlane/report.xml
+fastlane/test_output/
+fastlane/README.md
+*.ipa
+*.dSYM.zip
+*.mobileprovision
+*.p8
+*.p12

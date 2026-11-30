@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>vi</string>
 	<key>CFBundleDisplayName</key>
 	<string>Vioi</string>
 	<key>CFBundleExecutable</key>
@@ -34,7 +34,10 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Vioi dùng Face ID để mở khoá ứng dụng, giữ số liệu tài chính của bạn riêng tư.</string>
 	<key>UILaunchScreen</key>
-	<dict/>
+	<dict>
+		<key>UIColorName</key>
+		<string>AccentColor</string>
+	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

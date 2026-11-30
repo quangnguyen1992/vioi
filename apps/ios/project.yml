@@ -1,6 +1,7 @@
 # Xcode project definition. The .xcodeproj is generated, never committed:
 #   brew install xcodegen && xcodegen generate
-# Same Apple Developer team as the other Clever Academy apps; automatic signing.
+# Same Apple Developer team and signing as Nominute and the Clever Academy apps
+# (CLEVER ACADEMY JOINT STOCK COMPANY, team VPM3U5P9HY). Release builds: fastlane, see docs/ios-release.md.
 name: Vioi
 options:
   bundleIdPrefix: app.vioi
@@ -37,8 +38,9 @@ targets:
         CFBundleDisplayName: Vioi
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: vi
         CFBundleLocalizations: [vi]
-        UILaunchScreen: {}
+        UILaunchScreen: { UIColorName: AccentColor }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         VioiAPIBaseURL: $(VIOI_API_BASE_URL)
         NSFaceIDUsageDescription: Vioi dùng Face ID để mở khoá ứng dụng, giữ số liệu tài chính của bạn riêng tư.
@@ -49,6 +51,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.vioi.ios
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   VioiTests:
     type: bundle.unit-test
     platform: iOS
@@ -58,6 +61,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.vioi.ios.tests
 schemes:
   Vioi:
     build:

@@ -1,0 +1,1 @@
+Log a spend in one line, like “coffee 65k”. See your income, spending, assets and loans in one place.

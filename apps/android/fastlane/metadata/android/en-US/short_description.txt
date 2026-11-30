@@ -1,0 +1,1 @@
+Log spending in one line. See assets, loans and shared bills in one place.
