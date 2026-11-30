@@ -2,11 +2,20 @@
 
 > Cho chủ dự án: file này giúp một tài khoản Claude Code khác (cùng máy) tiếp tục ngay mà không cần hỏi lại. Phần tóm tắt tiếng Việt ở đầu, chi tiết kỹ thuật tiếng Anh ở dưới.
 
-## Tóm tắt (tiếng Việt)
-- **Đang chạy:** https://vioi.app là bản alpha (dữ liệu mẫu, không đăng nhập), để `noindex`. Brand book xem tại https://vioi.app/brand.
-- **Đã xong (nhánh `feat/m3-assets-groups`, chưa merge `main`):** đăng nhập bằng mã email + TOTP, sổ cái kép, console web (thu chi, chia tiền, kế hoạch, tài sản và khoản vay), app iOS native với ghi offline. Bản TestFlight 1.0.0 (263340645) đã lên App Store Connect. Website mới trong `apps/web` (trang chủ, bảng giá, tuyển dụng, hỗ trợ, quyền riêng tư, điều khoản, công cụ tính lịch trả nợ, form nhận tin và liên hệ).
-- **Đang làm / chưa xong:** công cụ admin và P&L (M5), xuất/xoá dữ liệu và email thật (M6), kiểm thử hoàn thiện (M7), Android, deploy API lên `api.vioi.app`. Website mới chưa deploy lên vioi.app (cần chủ dự án duyệt). Việc **chỉ chủ dự án làm được**: chọn nhà cung cấp hạ tầng (B1), pháp lý (B6), thiết bị thật (B9), duyệt phát hành (B10).
-- **Quy trình:** Claude viết code, rồi Codex review độc lập theo `docs/codex/REVIEW-BRIEF.md`. Lỗi nghiêm trọng/cao phải sửa trước khi merge.
+## Trạng thái mới nhất (30/11/2026), đọc phần này trước
+- **Worktree làm việc:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups` (chưa merge `main`, chưa push). Commit gần nhất: `cb79654` (website), `750293a` (đa tiền tệ).
+- **Production:** https://vioi.app chạy bản web mới (Next 16, API Fastify nhúng ở `/v1`), vẫn `noindex`. Deploy: `vercel deploy --prod --scope vnis-group -y -A apps/web/vercel.json` từ thư mục gốc repo; build tự chạy migration (đến 0010).
+- **Đã xong phiên này:**
+  - Đa tiền tệ: migration 0010, ví ngoại tệ (15 loại), ghi giao dịch có quy đổi theo tỷ giá tự nhập, trang Tỷ giá, Đối soát với sao kê kèm bút toán điều chỉnh tuỳ chọn. Test API 134, web 29 đều qua.
+  - Website: trang chủ mới (hero rừng, 5 hàng tính năng có hình minh hoạ HTML), `/tinh-nang`, `/gioi-thieu`, cập nhật nav, sitemap, bảng giá. Đã kiểm tra desktop, điện thoại 375px, chế độ tối.
+  - Email: agent khác làm ở nhánh `refs/heads/worktree-agent-a91b623bf60845128` (commit cb67701, worktree `/Users/alexnguyen/Code/vioi/vioi-build/.claude/worktrees/agent-a91b623bf60845128`): migration 0011 hàng đợi email, 15 mẫu, huỷ đăng ký, `docs/EMAIL-SETUP.md`. **Chưa merge, cần chủ dự án đồng ý.**
+- **Chưa làm / việc tiếp theo:**
+  1. Review độc lập diff website (agent review bị dừng do hết hạn mức). Chạy lại: review claim trên `app/(site)/*.tsx` so với code thật.
+  2. Merge nhánh email (sau khi chủ dự án OK), áp 0011 lên Neon, đặt `VIOI_UNSUBSCRIBE_SECRET`.
+  3. Hạn chế đa tiền tệ: tiền gốc cố định VND; ví ngoại tệ riêng tư chưa chuyển hai vế; tỷ giá nhập tay; xuất dữ liệu chưa có fx/tỷ giá/đối soát; vai trò "chỉ xem" vẫn thấy nút ghi; số tiền trong form Ghi chưa bị che khi bật ẩn số.
+  4. `/v1/health` trả 404 trên production (route `/households/.../fx` hoạt động). Kiểm tra cách mount health.
+- **Việc chỉ chủ dự án làm:** alias Workspace (hello, accounts, security, digest, support, billing), xác minh domain Resend, DMARC `_dmarc`, MX inbound `inbox.vioi.app`, quyết định webhook bounce, duyệt bỏ `noindex`.
+- **Quy tắc giữ nguyên:** không ghi/echo secret; không `git stash` trần; không sửa migration đã áp; không push/merge `main` khi chưa review; dữ liệu giả lập; OTP lấy từ `api.log` của API local; dùng agent Claude làm reviewer (Codex hết credit). Mọi báo cáo cho chủ dự án bằng tiếng Việt.
 
 ---
 
