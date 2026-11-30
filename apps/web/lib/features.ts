@@ -4,7 +4,7 @@
 // presented as available.
 export type FeatureStatus = 'live' | 'later';
 export type IconName = 'overview' | 'wallet' | 'users' | 'target' | 'layers' | 'home' | 'car' | 'chart'
-  | 'landmark' | 'inbox' | 'message' | 'lock' | 'link' | 'book';
+  | 'landmark' | 'inbox' | 'message' | 'lock' | 'link' | 'book' | 'settings';
 
 export type Feature = {
   key: string; name: string; subtitle: string; icon: IconName; status: FeatureStatus;
@@ -39,6 +39,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/app', label: 'Tổng quan', icon: 'overview' },
   ...FEATURES.filter(f => f.status === 'live' && f.href && f.nav !== false).map(f => ({ href: f.href!, label: shortName(f), hint: f.subtitle, icon: f.icon })),
   { href: '/app/gia-dinh', label: 'Sổ & thành viên', short: 'Sổ', icon: 'book' },
+  { href: '/app/cai-dat', label: 'Cài đặt & dữ liệu', short: 'Cài đặt', icon: 'settings' },
 ];
 
 /** Mobile apps keep five tabs; settings and books open from the profile button. */
@@ -60,6 +61,7 @@ export const PLATFORM_ICONS: Record<IconName, { sf: string; material: string }> 
   lock: { sf: 'lock', material: 'lock' },
   link: { sf: 'link', material: 'link' },
   book: { sf: 'book.closed', material: 'menu_book' },
+  settings: { sf: 'slider.horizontal.3', material: 'tune' },
 };
 
 /** Which nav item is current: exact match for the overview, prefix match for the rest. */

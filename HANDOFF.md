@@ -61,7 +61,7 @@ All of M1–M5 so far lives on branch `feat/m3-assets-groups` (worktree `vioi-m2
 | M5 admin tools / P&L CSV | ✅ API + migration 0006 (no admin UI yet) |
 | Deploy | ✅ vioi.app serves apps/web + embedded API on Vercel, Neon Singapore (noindex kept) |
 | M5 Payload CMS | ⏸ deferred: content stays in `content/*.json`; jobs are drafts and are never auto-published |
-| M6 email, export/delete, consents | 🟡 real sign-in email via Resend live (owner approved 2026-11-30); export/delete and consents not started |
+| M6 email, export/delete, consents | 🟡 real sign-in email via Resend live (owner approved 2026-11-30). Self-service done in code, not deployed: migration 0007 (consent events, `me_export`, `me_account_delete` with tombstone user + erasure bypass for the append-only ledger), API `GET/POST /v1/me/consents`, `GET /v1/me/export`, `POST /v1/me/delete`, console page `/app/cai-dat`, privacy/support copy updated (still drafts, B6). Decisions to confirm: 30-minute reauth window, sole-owner rule, kept-vs-deleted rules (see the M6 report). Not done: iOS UI for these, consent checkbox on the sign-in screen, edge rate limit |
 | M7 hardening | 🔴 not started |
 
 ## 5. Next steps (in order)

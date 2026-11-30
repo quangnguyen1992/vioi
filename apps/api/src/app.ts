@@ -16,6 +16,7 @@ import { splitRoutes } from './routes/splits.ts';
 import { calcRoutes } from './routes/calc.ts';
 import { planningRoutes } from './routes/planning.ts';
 import { siteRoutes } from './routes/site.ts';
+import { accountRoutes } from './routes/account.ts';
 
 // OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
@@ -145,15 +146,22 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   app.post('/v1/auth/email/verify', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['challengeId', 'email', 'code'], properties: {
       challengeId: { type: 'string', format: 'uuid' }, email: { type: 'string', maxLength: 254, pattern: EMAIL },
-      code: { type: 'string', pattern: '^\\d{6}$' }, device: { type: 'string', maxLength: 120 }, client: { enum: ['web', 'app'] } } } },
+      code: { type: 'string', pattern: '^\\d{6}$' }, device: { type: 'string', maxLength: 120 }, client: { enum: ['web', 'app'] },
+      // optional: document versions the user accepted on the sign-in screen (recorded as consent events)
+      consent: { type: 'object', additionalProperties: false, properties: { terms: { type: 'string', pattern: '^[A-Za-z0-9._-]{1,40}$' }, privacy: { type: 'string', pattern: '^[A-Za-z0-9._-]{1,40}$' } } } } } },
   }, async (req, reply) => {
     rate(req);
-    const b = req.body as { challengeId: string; email: string; code: string; device?: string; client?: 'web' | 'app' };
+    const b = req.body as { challengeId: string; email: string; code: string; device?: string; client?: 'web' | 'app'; consent?: { terms?: string; privacy?: string } };
     const email = b.email.trim().toLowerCase(), token = newToken();
     const rows = await db.tx(null, q => q.query<{ user_id: string; session_id: string; created: boolean }>(
       'select * from auth_email_sign_in($1,$2,$3,$4,$5,$6)',
       [b.challengeId, email, b.code, sha256(token), config.sessionTtlSeconds, b.device ?? '']));
     if (!rows[0]) throw new ApiError(401, 'invalid_code');
+    if (b.consent) {
+      await db.tx(rows[0].user_id, async q => {
+        for (const kind of ['terms', 'privacy'] as const) if (b.consent![kind]) await q.query('select me_consent_record($1,$2,true,$3)', [kind, b.consent![kind], b.client === 'web' ? 'web' : 'app']);
+      });
+    }
     if (b.client === 'web') {
       reply.header('set-cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${config.sessionTtlSeconds}${config.cookieSecure ? '; Secure' : ''}`);
       return { userId: rows[0].user_id, created: rows[0].created };
@@ -196,6 +204,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   splitRoutes(app, { asUser });
   calcRoutes(app, { rate: req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); } });
   siteRoutes(app, { db, email: EMAIL, rate: (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); } });
+  accountRoutes(app, { asUser, now, clearCookie: () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.cookieSecure ? '; Secure' : ''}` });
   adminRoutes(app, { db, config, rate });
   adminToolsRoutes(app, { db, asUser });
   return app;

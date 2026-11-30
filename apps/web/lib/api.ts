@@ -22,6 +22,9 @@ const MESSAGES: Record<string, string> = {
   invalid_csv: 'Tệp CSV có dòng chưa đúng định dạng.',
   conflict: 'Thao tác này đã được thực hiện trước đó.',
   not_found: 'Không tìm thấy mục này.',
+  reauth_required: 'Để bảo vệ tài khoản, bạn cần đăng nhập lại trước khi xoá. Bạn đăng nhập lại rồi quay về trang này nhé.',
+  transfer_required: 'Bạn đang là chủ duy nhất của một sổ chung còn thành viên khác. Hãy chuyển quyền chủ sổ cho người khác (hoặc mời các thành viên rời sổ) rồi thử lại nhé.',
+  email_mismatch: 'Email bạn nhập chưa khớp với email của tài khoản.',
   invalid_request: 'Thông tin nhập chưa hợp lệ.',
 };
 export function messageFor(code: string, status: number): string {
@@ -42,6 +45,19 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   if (!res.ok) { const code = data.error ?? 'error'; throw new ApiFailure(res.status, code, messageFor(code, res.status)); }
   return data as T;
 }
+
+/** Downloads the caller's data export (JSON attachment) through the browser. The file name comes from the server. */
+export async function downloadExport(f: typeof fetch = fetch): Promise<string> {
+  const res = await f('/v1/me/export', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
+  if (!res.ok) { const data = await res.json().catch(() => ({})) as { error?: string }; const code = data.error ?? 'error'; throw new ApiFailure(res.status, code, messageFor(code, res.status)); }
+  const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'vioi-export.json';
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return name;
+}
+
+export interface Consent { kind: 'terms' | 'privacy' | 'marketing_email'; version: string | null; granted: boolean; at: string | null; source: string | null; recorded: boolean }
 
 export const newKey = () => crypto.randomUUID();
 

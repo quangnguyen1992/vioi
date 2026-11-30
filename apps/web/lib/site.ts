@@ -22,3 +22,6 @@ export const PAGES = [
   { href: '/privacy', label: 'Quyền riêng tư' },
   { href: '/terms', label: 'Điều khoản' },
 ] as const;
+
+/** Versions of the legal drafts a user can record as accepted (the "Cập nhật ngày" stamp on each page). */
+export const LEGAL_VERSIONS = { terms: '2026-11-30', privacy: '2026-11-30' } as const;

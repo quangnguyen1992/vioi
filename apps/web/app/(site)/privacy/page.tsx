@@ -48,7 +48,13 @@ export default function Privacy() {
       </ul>
 
       <h2>Quyền của bạn</h2>
-      <p>Bạn có quyền xem, sửa, xuất và xoá dữ liệu của mình, rút lại sự đồng ý, và phản đối hoặc hạn chế việc xử lý. Trong giai đoạn thử nghiệm, bạn gửi yêu cầu qua <Link href="/support" className="textlink">trang hỗ trợ</Link> (chọn chủ đề Dữ liệu cá nhân và quyền riêng tư) hoặc email {CONTACT_EMAIL}. Vioi sẽ xác minh bạn là chủ tài khoản trước khi xử lý.</p>
+      <p>Bạn có quyền xem, sửa, xuất và xoá dữ liệu của mình, rút lại sự đồng ý, và phản đối hoặc hạn chế việc xử lý.</p>
+      <ul>
+        <li><strong>Xuất dữ liệu:</strong> bạn tự tải một tệp JSON chứa dữ liệu của mình trong phần Cài đặt & dữ liệu của ứng dụng web (đăng nhập tại vioi.app/app).</li>
+        <li><strong>Xoá tài khoản:</strong> bạn tự xoá trong cùng trang đó. Các sổ chỉ có mình bạn bị xoá hoàn toàn. Trong sổ chung còn người khác, các mục riêng tư của bạn bị xoá, còn các giao dịch và ghi chú chung được giữ lại để sổ của họ không sai lệch, và không còn gắn với email hay tên của bạn. Nếu bạn là chủ duy nhất của một sổ chung, bạn cần chuyển quyền chủ sổ trước.</li>
+        <li><strong>Email giới thiệu:</strong> mặc định tắt, bạn bật hoặc tắt trong cùng trang.</li>
+      </ul>
+      <p>Với các quyền còn lại, hoặc nếu bạn không dùng được các nút trên, hãy gửi yêu cầu qua <Link href="/support" className="textlink">trang hỗ trợ</Link> (chọn chủ đề Dữ liệu cá nhân và quyền riêng tư) hoặc email {CONTACT_EMAIL}. Vioi sẽ xác minh bạn là chủ tài khoản trước khi xử lý.</p>
 
       <h2>Bảo mật</h2>
       <p>Kết nối được mã hoá, phiên đăng nhập dùng cookie chỉ máy chủ đọc được, mỗi sổ được tách biệt ở tầng cơ sở dữ liệu. Ứng dụng iPhone lưu bản sao tạm trên máy với chế độ bảo vệ tệp của iOS và có thể khoá bằng Face ID.</p>

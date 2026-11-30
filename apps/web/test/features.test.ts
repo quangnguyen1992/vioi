@@ -14,7 +14,7 @@ test('every feature has a name, subtitle, icon and platform mapping; keys are un
 test('nav shows only live features, never roadmap ones', () => {
   const later = FEATURES.filter(f => f.status === 'later').map(shortName);
   for (const n of NAV) assert.ok(!later.includes(n.label), `${n.label} is not shipped`);
-  assert.deepEqual(NAV.map(n => n.label), ['Tổng quan', 'Money', 'Together', 'Plan', 'Assets', 'Sổ & thành viên']);
+  assert.deepEqual(NAV.map(n => n.label), ['Tổng quan', 'Money', 'Together', 'Plan', 'Assets', 'Sổ & thành viên', 'Cài đặt & dữ liệu']);
 });
 
 test('mobile keeps five tabs, all of them live', () => {

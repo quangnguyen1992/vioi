@@ -8,6 +8,9 @@ export class ApiError extends Error {
 
 const PG: Record<string, [number, string]> = {
   P0429: [429, 'rate_limited'],
+  P0401: [403, 'reauth_required'],      // account deletion needs a session created in the last 30 minutes
+  P0409: [409, 'transfer_required'],    // sole owner of a household that still has other members
+  P0400: [400, 'email_mismatch'],       // confirmation email does not match the account
   '42501': [403, 'forbidden'],          // RLS / privilege / guard
   '23514': [422, 'invariant_violation'],// ledger invariants, check constraints
   '23505': [409, 'conflict'],           // unique (idempotency key, reversal slot)

@@ -35,6 +35,8 @@ label { display: grid; gap: 4px; font-size: 14px; color: var(--vi-text-muted); }
 input, select, textarea { font: inherit; color: var(--vi-text); background: var(--vi-bg); border: 1px solid var(--vi-border-strong); border-radius: var(--vi-radius-xs); padding: 10px 12px; min-height: 44px; }
 textarea { min-height: 120px; font-family: var(--vi-font-mono); font-size: 13px; }
 button { font: inherit; font-weight: 600; border: 0; border-radius: var(--vi-radius-pill); padding: 10px 18px; min-height: 44px; cursor: pointer; background: var(--vi-primary); color: var(--vi-on-primary); }
+main .textlink { text-decoration: underline; text-underline-offset: 3px; }
+button.danger { background: var(--vi-negative); color: #fff; }
 button.ghost { background: transparent; color: var(--vi-text); border: 1px solid var(--vi-border-strong); }
 button:disabled { opacity: .55; cursor: progress; }
 .alert { border-radius: var(--vi-radius-sm); padding: 12px 14px; background: var(--vi-negative-bg); color: var(--vi-negative); }

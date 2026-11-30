@@ -8,7 +8,7 @@ const FAQ = [
   ['Vioi có kết nối với tài khoản ngân hàng của tôi không?', 'Không. Bạn tự ghi khoản chi hoặc nhập tệp CSV tải từ ngân hàng. Vioi không hỏi và không lưu mật khẩu ngân hàng.'],
   ['Tôi đăng nhập bằng gì?', 'Bằng email. Vioi gửi một mã dùng một lần, bạn nhập mã là vào. Bạn có thể bật thêm ứng dụng xác thực (TOTP) cho chắc.'],
   ['Người khác trong sổ chung có thấy hết không?', 'Không. Mục bạn đánh dấu riêng tư chỉ mình bạn thấy, kể cả với chủ sổ.'],
-  ['Tôi muốn xuất hoặc xoá dữ liệu của mình?', 'Gửi yêu cầu qua biểu mẫu bên dưới, chọn chủ đề Dữ liệu cá nhân và quyền riêng tư. Vioi xác nhận lại qua email trước khi xử lý. Nút tự xuất và tự xoá trong ứng dụng sẽ có trước khi ra mắt chính thức.'],
+  ['Tôi muốn xuất hoặc xoá dữ liệu của mình?', 'Bạn tự làm được trong ứng dụng web: đăng nhập tại vioi.app/app, mở Cài đặt & dữ liệu, rồi chọn Tải dữ liệu của tôi hoặc Xoá tài khoản. Xoá tài khoản không hoàn tác được, và nếu bạn là chủ duy nhất của một sổ chung thì cần chuyển quyền chủ sổ trước. Nếu không tự làm được, bạn gửi yêu cầu qua biểu mẫu bên dưới, chọn chủ đề Dữ liệu cá nhân và quyền riêng tư; Vioi sẽ xác nhận lại qua email trước khi xử lý.'],
   ['Lịch trả nợ trong Vioi có chính xác không?', 'Vioi tính theo đúng công thức dư nợ giảm dần hoặc trả đều, làm tròn đến đồng. Ngân hàng có thể tính khác một chút do phí, ngày trả hay lãi thả nổi, nên bạn dùng để tham khảo và đối chiếu với hợp đồng vay.'],
 ] as const;
 
