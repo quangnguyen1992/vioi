@@ -14,6 +14,7 @@ import { assetRoutes } from './routes/assets.ts';
 import { splitRoutes } from './routes/splits.ts';
 import { calcRoutes } from './routes/calc.ts';
 import { planningRoutes } from './routes/planning.ts';
+import { siteRoutes } from './routes/site.ts';
 
 // OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
@@ -71,6 +72,9 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   const allow = limiter(config.authRatePerMinute, now);
   // public calculators get their own bucket so calculator traffic can never lock anyone out of sign-in (M3 review #7)
   const allowCalc = limiter(config.authRatePerMinute, now);
+
+  // public site forms: their own bucket too, so form spam cannot lock anyone out of sign-in or the calculators
+  const allowSite = limiter(config.authRatePerMinute, now);
 
   app.decorateRequest('auth', null);
   app.setErrorHandler((err, _req, reply) => { const { status, body } = toHttp(err); reply.code(status).send(body); });
@@ -190,6 +194,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   assetRoutes(app, { asUser });
   splitRoutes(app, { asUser });
   calcRoutes(app, { rate: req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); } });
+  siteRoutes(app, { db, email: EMAIL, rate: (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); } });
   adminRoutes(app, { db, config, rate });
   return app;
 }
