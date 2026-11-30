@@ -1,0 +1,162 @@
+// Vioi API (ADR-005: Fastify modular monolith). Trust boundaries:
+//   client → API: untrusted JSON, validated by schema; auth by bearer token (mobile) or HttpOnly cookie (web,
+//                 plus a custom CSRF header on unsafe methods and no CORS).
+//   API → DB:     runtime login only; tenant isolation by RLS with app.user_id set per transaction.
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import type { Database, Q } from './db.ts';
+import type { Mailer } from './mailer.ts';
+import { newOtp, newToken, otpHash, sha256 } from './crypto.ts';
+import { ApiError, toHttp } from './errors.ts';
+import { adminRoutes } from './routes/admin.ts';
+import { ledgerRoutes } from './routes/ledger.ts';
+
+export interface Config {
+  pepper: Buffer;                 // OTP HMAC key (32+ bytes)
+  totpKey: Buffer;                // AES-256-GCM key for admin TOTP seeds (32 bytes)
+  sessionTtlSeconds: number;      // consumer sessions
+  adminSessionTtlSeconds: number;
+  otpTtlSeconds: number;
+  cookieSecure: boolean;
+  /** Per-IP limit for unauthenticated auth endpoints (requests per minute). */
+  authRatePerMinute: number;
+  now?: () => number;
+}
+export interface Deps { db: Database; mailer: Mailer; config: Config }
+
+export interface Auth { userId: string; sessionId: string; via: 'bearer' | 'cookie' }
+declare module 'fastify' {
+  interface FastifyRequest { auth: Auth | null }
+}
+
+export const COOKIE = 'vioi_session';
+export const CSRF_HEADER = 'x-vioi-csrf';
+const EMAIL = '^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$';
+
+function cookieValue(req: FastifyRequest, name: string) {
+  const raw = req.headers.cookie;
+  if (!raw) return null;
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+/** Fixed-window per-key limiter (in-process; the edge limiter in M7 is the real defence). */
+function limiter(perMinute: number, now: () => number) {
+  const hits = new Map<string, { at: number; n: number }>();
+  return (key: string) => {
+    const t = now(), w = hits.get(key);
+    if (!w || t - w.at >= 60_000) { hits.set(key, { at: t, n: 1 }); if (hits.size > 50_000) hits.clear(); return true; }
+    return ++w.n <= perMinute;
+  };
+}
+
+export function buildApp({ db, mailer, config }: Deps): FastifyInstance {
+  const now = config.now ?? Date.now;
+  const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
+  const allow = limiter(config.authRatePerMinute, now);
+
+  app.decorateRequest('auth', null);
+  app.setErrorHandler((err, _req, reply) => { const { status, body } = toHttp(err); reply.code(status).send(body); });
+  app.setNotFoundHandler((_req, reply) => { reply.code(404).send({ error: 'not_found' }); });
+  app.addHook('onSend', async (_req, reply, payload) => {
+    reply.header('cache-control', 'no-store');
+    reply.header('x-content-type-options', 'nosniff');
+    return payload;
+  });
+
+  // Resolve the caller. A cookie session must carry the CSRF header on unsafe methods.
+  app.addHook('preHandler', async req => {
+    const h = req.headers.authorization;
+    let token: string | null = null, via: Auth['via'] = 'bearer';
+    if (h) {
+      const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(h);
+      if (!m) throw new ApiError(401, 'invalid_token');
+      token = m[1]!;
+    } else {
+      const c = cookieValue(req, COOKIE);
+      if (c) { token = c; via = 'cookie'; }
+    }
+    if (!token) return;
+    if (via === 'cookie' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers[CSRF_HEADER] !== '1') {
+      throw new ApiError(403, 'csrf');
+    }
+    const rows = await db.tx(null, q => q.query<{ user_id: string; session_id: string }>('select * from auth_session_resolve($1)', [sha256(token!)]));
+    if (!rows[0]) { if (via === 'bearer') throw new ApiError(401, 'invalid_token'); return; }
+    req.auth = { userId: rows[0].user_id, sessionId: rows[0].session_id, via };
+  });
+
+  const requireUser = (req: FastifyRequest): Auth => { if (!req.auth) throw new ApiError(401, 'unauthenticated'); return req.auth; };
+  /** Runs fn as the signed-in user (RLS bound). */
+  const asUser = <T>(req: FastifyRequest, fn: (q: Q, a: Auth) => Promise<T>) => { const a = requireUser(req); return db.tx(a.userId, q => fn(q, a)); };
+  const rate = (req: FastifyRequest) => { if (!allow(req.ip)) throw new ApiError(429, 'rate_limited'); };
+
+  app.get('/health', async () => ({ ok: true }));
+
+  // ---------- consumer email OTP ----------
+  app.post('/v1/auth/email/start', {
+    schema: { body: { type: 'object', additionalProperties: false, required: ['email'], properties: { email: { type: 'string', maxLength: 254, pattern: EMAIL } } } },
+  }, async req => {
+    rate(req);
+    const email = (req.body as { email: string }).email.trim().toLowerCase();
+    const code = newOtp();
+    const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3,$4) id',
+      ['consumer', email, otpHash(config.pepper, 'consumer', email, code), config.otpTtlSeconds]))[0]!.id);
+    await mailer.send({ to: email, template: 'otp', vars: { code } });
+    return { challengeId: id, expiresIn: config.otpTtlSeconds };
+  });
+
+  app.post('/v1/auth/email/verify', {
+    schema: { body: { type: 'object', additionalProperties: false, required: ['challengeId', 'email', 'code'], properties: {
+      challengeId: { type: 'string', format: 'uuid' }, email: { type: 'string', maxLength: 254, pattern: EMAIL },
+      code: { type: 'string', pattern: '^\\d{6}$' }, device: { type: 'string', maxLength: 120 }, client: { enum: ['web', 'app'] } } } },
+  }, async (req, reply) => {
+    rate(req);
+    const b = req.body as { challengeId: string; email: string; code: string; device?: string; client?: 'web' | 'app' };
+    const email = b.email.trim().toLowerCase(), token = newToken();
+    const rows = await db.tx(null, q => q.query<{ user_id: string; session_id: string; created: boolean }>(
+      'select * from auth_email_sign_in($1,$2,$3,$4,$5)',
+      [b.challengeId, otpHash(config.pepper, 'consumer', email, b.code), sha256(token), config.sessionTtlSeconds, b.device ?? '']));
+    if (!rows[0]) throw new ApiError(401, 'invalid_code');
+    if (b.client === 'web') {
+      reply.header('set-cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${config.sessionTtlSeconds}${config.cookieSecure ? '; Secure' : ''}`);
+      return { userId: rows[0].user_id, created: rows[0].created };
+    }
+    return { token, userId: rows[0].user_id, created: rows[0].created, expiresIn: config.sessionTtlSeconds };
+  });
+
+  app.post('/v1/auth/logout', async (req, reply) => {
+    await asUser(req, (q, a) => q.query('select auth_session_revoke($1, null)', [a.sessionId]));
+    reply.header('set-cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.cookieSecure ? '; Secure' : ''}`);
+    return { ok: true };
+  });
+
+  // ---------- me, sessions ----------
+  app.get('/v1/me', async req => asUser(req, async (q, a) => {
+    const [user] = await q.query<{ id: string; locale: string; timezone: string }>('select id, locale, timezone from users');
+    const households = await q.query(`select h.id, h.name, h.kind, m.role from households h join memberships m on m.household_id = h.id and m.user_id = $1 order by h.created_at`, [a.userId]);
+    return { user, households };
+  }));
+
+  app.get('/v1/sessions', async req => asUser(req, async (q, a) => {
+    const rows = await q.query<{ id: string }>('select * from auth_sessions_mine()');
+    return { sessions: rows.map(r => ({ ...r, current: r.id === a.sessionId })) };
+  }));
+  app.delete('/v1/sessions/:id', { schema: { params: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } } } }, async req => asUser(req, async q => {
+    const [r] = await q.query<{ n: number }>('select auth_session_revoke($1, null) n', [(req.params as { id: string }).id]);
+    if (!r || r.n === 0) throw new ApiError(404, 'not_found');
+    return { revoked: r.n };
+  }));
+  app.post('/v1/sessions/revoke-others', async req => asUser(req, async (q, a) => {
+    const [r] = await q.query<{ n: number }>('select auth_session_revoke(null, $1) n', [a.sessionId]);
+    return { revoked: r!.n };
+  }));
+
+  ledgerRoutes(app, { db, asUser, requireUser });
+  adminRoutes(app, { db, mailer, config, rate, now });
+  return app;
+}
+
+export type AsUser = <T>(req: FastifyRequest, fn: (q: Q, a: Auth) => Promise<T>) => Promise<T>;
+export type { FastifyReply };

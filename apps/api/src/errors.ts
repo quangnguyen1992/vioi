@@ -1,0 +1,32 @@
+// Maps errors to HTTP without leaking SQL, stack traces or other tenants' identifiers.
+import { FinanceError } from '@vioi/finance-core';
+
+export class ApiError extends Error {
+  readonly status: number; readonly code: string; readonly detail?: string;
+  constructor(status: number, code: string, detail?: string) { super(code); this.status = status; this.code = code; this.detail = detail; }
+}
+
+const PG: Record<string, [number, string]> = {
+  P0429: [429, 'rate_limited'],
+  '42501': [403, 'forbidden'],          // RLS / privilege / guard
+  '23514': [422, 'invariant_violation'],// ledger invariants, check constraints
+  '23505': [409, 'conflict'],           // unique (idempotency key, reversal slot)
+  '23503': [422, 'invalid_reference'],  // FK: unknown or cross-tenant account
+  '22023': [400, 'invalid_parameter'],
+  '22P02': [400, 'invalid_parameter'],
+  '23502': [400, 'invalid_parameter'],
+};
+
+export function toHttp(err: unknown): { status: number; body: Record<string, unknown> } {
+  if (err instanceof ApiError) return { status: err.status, body: { error: err.code, ...(err.detail ? { detail: err.detail } : {}) } };
+  if (err instanceof FinanceError) return { status: 422, body: { error: 'invalid_amount', detail: err.message } };
+  const e = err as { code?: string; statusCode?: number; validation?: unknown; message?: string };
+  if (e?.validation) return { status: 400, body: { error: 'invalid_request' } };
+  if (e?.code && PG[e.code]) {
+    const [status, code] = PG[e.code]!;
+    // RLS insert denials surface as 42501 "new row violates row-level security policy"
+    return { status, body: { error: code } };
+  }
+  if (e?.statusCode && e.statusCode >= 400 && e.statusCode < 500) return { status: e.statusCode, body: { error: 'invalid_request' } };
+  return { status: 500, body: { error: 'internal' } };
+}
