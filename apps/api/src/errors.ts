@@ -2,8 +2,8 @@
 import { FinanceError } from '@vioi/finance-core';
 
 export class ApiError extends Error {
-  readonly status: number; readonly code: string; readonly detail?: string;
-  constructor(status: number, code: string, detail?: string) { super(code); this.status = status; this.code = code; this.detail = detail; }
+  readonly status: number; readonly code: string; readonly detail?: string; readonly retryAfter?: number;
+  constructor(status: number, code: string, detail?: string, retryAfter?: number) { super(code); this.status = status; this.code = code; this.detail = detail; this.retryAfter = retryAfter; }
 }
 
 const PG: Record<string, [number, string]> = {
@@ -22,8 +22,8 @@ const PG: Record<string, [number, string]> = {
   '23502': [400, 'invalid_parameter'],
 };
 
-export function toHttp(err: unknown): { status: number; body: Record<string, unknown> } {
-  if (err instanceof ApiError) return { status: err.status, body: { error: err.code, ...(err.detail ? { detail: err.detail } : {}) } };
+export function toHttp(err: unknown): { status: number; body: Record<string, unknown>; headers?: Record<string, string> } {
+  if (err instanceof ApiError) return { status: err.status, body: { error: err.code, ...(err.detail ? { detail: err.detail } : {}) }, ...(err.retryAfter ? { headers: { 'retry-after': String(err.retryAfter) } } : {}) };
   if (err instanceof FinanceError) return { status: 422, body: { error: 'invalid_amount', detail: err.message } };
   const e = err as { code?: string; statusCode?: number; validation?: unknown; message?: string };
   if (e?.validation) return { status: 400, body: { error: 'invalid_request' } };

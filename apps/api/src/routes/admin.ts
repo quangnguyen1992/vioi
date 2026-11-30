@@ -3,7 +3,7 @@
 // Responses never reveal whether an address is an admin.
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database } from '../db.ts';
-import type { Config } from '../app.ts';
+import type { Config, RateCheck } from '../app.ts';
 import { CSRF_HEADER } from '../app.ts';
 import { newToken, sha256 } from '../crypto.ts';
 import { ApiError } from '../errors.ts';
@@ -35,8 +35,8 @@ export function adminAuth(db: Database) {
   };
 }
 
-export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest, email?: string) => void }) {
-  const { db, config, rate } = d;
+export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest, email?: string) => void; dbRate: (c: RateCheck[]) => Promise<void> }) {
+  const { db, config, rate, dbRate } = d;
   const cookie = (v: string, maxAge: number) => `${ADMIN_COOKIE}=${v}; Path=/v1/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
   const requireAdmin = adminAuth(db);
 
@@ -45,6 +45,7 @@ export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Con
   }, async req => {
     const email = (req.body as { email: string }).email.trim().toLowerCase();
     rate(req, email);
+    await dbRate([['admin.start.ip', req.ip], ['admin.start.email', email]]);
     // admins and non-admins get the same response and the same rate limit (a decoy challenge is recorded)
     const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3) id',
       ['admin', email, config.otpTtlSeconds]))[0]!.id);
@@ -59,6 +60,7 @@ export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Con
     rate(req);
     const b = req.body as { challengeId: string; email: string; code: string; totp: string };
     const email = b.email.trim().toLowerCase();
+    await dbRate([['admin.verify.ip', req.ip], ['admin.verify.email', email], ['admin.verify.chal', b.challengeId]]);
     const token = newToken();
     // one transaction: a correct email code is consumed even if the TOTP is wrong (the function returns no row)
     const [r] = await db.tx(null, q => q.query<{ session_id: string; role: string }>('select * from admin_sign_in($1,$2,$3,$4,$5,$6)',

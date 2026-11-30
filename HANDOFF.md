@@ -41,7 +41,7 @@ Toolchain on this machine: Node 26, pnpm 10.28, Xcode 27.2, Android SDK, Gradle,
 - Database: Neon `vioi-db` (Vercel Marketplace, Free plan, Singapore), Production only. The build runs `apps/web/scripts/migrate.mjs` as the owner (advisory lock, checksums) and creates/rotates the runtime logins `vioi_api` and `vioi_mail_login` from `VIOI_DB_APP_PASSWORD` / `VIOI_DB_MAILER_PASSWORD` (Vercel Secrets). Preview deployments have no database: pages work, `/v1` does not.
 - Email: Resend, `Vioi <no-reply@vioi.app>`, reply-to `hello@vioi.app`. Sign-in codes are sent right after `/v1/auth/email/start`; `/cron/mail` (every minute, `CRON_SECRET`) is the backstop. Resend DNS records for vioi.app were already on Vercel DNS.
 - Rollback to the static alpha: `vercel rollback https://vioi-gu48ivmkr-vnis-group.vercel.app --scope vnis-group` (project settings would also need the old root/build settings for a fresh alpha build).
-- Known gap (M7): the Neon integration also exposes the owner URL to the runtime env; the app never uses it, but a code-execution bug could. Rate limits are per function instance until the edge limiter lands.
+- Known gap (M7): the Neon integration also exposes the owner URL to the runtime env; the app never uses it, but a code-execution bug could. Rate limits are now shared across instances (migration 0008, `rate_limit_hit()` in Postgres; limit table in `apps/api/src/app.ts`); the in-process limiter stays as a cheap first line. Not deployed yet.
 - **Do not** remove noindex or announce publicly until the owner approves (G10). The owner explicitly authorised deploying the alpha to vioi.app on 2026-11-30.
 - `.env.local` holds a Vercel OIDC token: gitignored, never commit it.
 
@@ -61,8 +61,8 @@ All of M1–M5 so far lives on branch `feat/m3-assets-groups` (worktree `vioi-m2
 | M5 admin tools / P&L CSV | ✅ API + migration 0006 (no admin UI yet) |
 | Deploy | ✅ vioi.app serves apps/web + embedded API on Vercel, Neon Singapore (noindex kept) |
 | M5 Payload CMS | ⏸ deferred: content stays in `content/*.json`; jobs are drafts and are never auto-published |
-| M6 email, export/delete, consents | 🟡 real sign-in email via Resend live (owner approved 2026-11-30). Self-service done in code, not deployed: migration 0007 (consent events, `me_export`, `me_account_delete` with tombstone user + erasure bypass for the append-only ledger), API `GET/POST /v1/me/consents`, `GET /v1/me/export`, `POST /v1/me/delete`, console page `/app/cai-dat`, privacy/support copy updated (still drafts, B6). Decisions to confirm: 30-minute reauth window, sole-owner rule, kept-vs-deleted rules (see the M6 report). Not done: iOS UI for these, consent checkbox on the sign-in screen, edge rate limit |
-| M7 hardening | 🔴 not started |
+| M6 email, export/delete, consents | 🟡 real sign-in email via Resend live (owner approved 2026-11-30). Self-service done in code, not deployed: migration 0007 (consent events, `me_export`, `me_account_delete` with tombstone user + erasure bypass for the append-only ledger), API `GET/POST /v1/me/consents`, `GET /v1/me/export`, `POST /v1/me/delete`, console page `/app/cai-dat`, privacy/support copy updated (still drafts, B6). Decisions to confirm: 30-minute reauth window, sole-owner rule, kept-vs-deleted rules (see the M6 report). Not done: iOS UI for these, consent checkbox on the sign-in screen |
+| M7 hardening | 🟡 started: shared Postgres rate limits (0008) on auth start/verify (consumer and admin), site forms, calculators, `/v1/me/delete`, `/v1/me/export`, invite accept; 429 carries `Retry-After`. Raw IPs/addresses are never stored (sha256 only). Remaining: a11y/Lighthouse, load test, restore drill, independent review |
 
 ## 5. Next steps (in order)
 1. Confirm a real sign-in email arrives (owner test at vioi.app/app/dang-nhap).

@@ -10,7 +10,7 @@ const LOCALE = { enum: ['vi', 'en'] } as const;
 const CONSENT = { const: true } as const;
 const HONEYPOT = { type: 'string', maxLength: 200 } as const;
 
-export function siteRoutes(app: FastifyInstance, { db, email: EMAIL, rate }: { db: Database; email: string; rate: (req: FastifyRequest, email: string) => void }) {
+export function siteRoutes(app: FastifyInstance, { db, email: EMAIL, rate }: { db: Database; email: string; rate: (req: FastifyRequest, email: string) => void | Promise<void> }) {
   const emailSchema = { type: 'string', maxLength: 254, pattern: EMAIL } as const;
   const store = (kind: 'waitlist' | 'contact', b: { email: string; name?: string; topic?: string; message?: string; locale?: 'vi' | 'en' }) =>
     db.tx(null, q => q.query('select site_submit($1,$2,$3,$4,$5,$6,$7,$8)',
@@ -22,7 +22,7 @@ export function siteRoutes(app: FastifyInstance, { db, email: EMAIL, rate }: { d
   }, async req => {
     const b = req.body as { email: string; locale?: 'vi' | 'en'; website?: string };
     if (b.website) return { ok: true };   // bots fill the hidden field: pretend success, store nothing
-    rate(req, b.email.trim().toLowerCase());
+    await rate(req, b.email.trim().toLowerCase());
     await store('waitlist', b);
     return { ok: true };
   });
@@ -34,7 +34,7 @@ export function siteRoutes(app: FastifyInstance, { db, email: EMAIL, rate }: { d
   }, async req => {
     const b = req.body as { name: string; email: string; topic: string; message: string; locale?: 'vi' | 'en'; website?: string };
     if (b.website) return { ok: true };
-    rate(req, b.email.trim().toLowerCase());
+    await rate(req, b.email.trim().toLowerCase());
     await store('contact', b);
     return { ok: true };
   });

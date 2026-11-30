@@ -28,6 +28,8 @@ export interface Config {
   authRatePerMinute: number;
   /** Number of trusted reverse-proxy hops in front of the API (0 = use the socket address). */
   trustProxyHops?: number;
+  /** Multiplier on every shared (Postgres) rate limit below. 1 in production; tests raise it. */
+  rateScale?: number;
   now?: () => number;
 }
 export interface Deps { db: Database; config: Config }
@@ -53,7 +55,44 @@ function cookieValue(req: FastifyRequest, name: string) {
   return null;
 }
 
-/** Fixed-window per-key limiter (in-process; the edge limiter in M7 is the real defence). */
+/**
+ * Shared rate limits (M7), enforced in Postgres by rate_limit_hit() (0008) so they hold across all instances.
+ * Fixed windows; key = sha256 is taken in the database. This table is the authority; the in-process limiter
+ * below is only a cheap first line. Limits are per window, multiplied by config.rateScale.
+ *
+ *   bucket              key            limit  window   used by
+ *   auth.start.ip       client IP        30   15 min   POST /v1/auth/email/start
+ *   auth.start.email    address          10   1 hour   (same; 0002 also caps codes at 5 per 15 min)
+ *   auth.verify.ip      client IP        30   15 min   POST /v1/auth/email/verify
+ *   auth.verify.email   address          15   15 min   (same)
+ *   auth.verify.chal    challenge id     10   15 min   (same)
+ *   admin.start.ip      client IP        10   15 min   POST /v1/admin/auth/start
+ *   admin.start.email   address           5   1 hour   (same)
+ *   admin.verify.ip     client IP        10   15 min   POST /v1/admin/auth/verify
+ *   admin.verify.email  address          10   15 min   (same)
+ *   admin.verify.chal   challenge id      8   15 min   (same)
+ *   site.ip             client IP        10   1 hour   POST /v1/site/waitlist, /v1/site/contact
+ *   site.email          address           5   1 hour   (same)
+ *   calc.ip             client IP       300   10 min   public calculators
+ *   me.delete.user      user id           5   1 hour   POST /v1/me/delete
+ *   me.export.user      user id          10   1 hour   GET /v1/me/export (me_export() itself also caps at 5/hour)
+ *   invite.accept.user  user id          10   1 hour   POST /v1/invites/accept
+ *   invite.accept.ip    client IP        30   1 hour   (same)
+ */
+const LIMITS = {
+  'auth.start.ip': [30, 900], 'auth.start.email': [10, 3600],
+  'auth.verify.ip': [30, 900], 'auth.verify.email': [15, 900], 'auth.verify.chal': [10, 900],
+  'admin.start.ip': [10, 900], 'admin.start.email': [5, 3600],
+  'admin.verify.ip': [10, 900], 'admin.verify.email': [10, 900], 'admin.verify.chal': [8, 900],
+  'site.ip': [10, 3600], 'site.email': [5, 3600],
+  'calc.ip': [300, 600],
+  'me.delete.user': [5, 3600], 'me.export.user': [10, 3600],
+  'invite.accept.user': [10, 3600], 'invite.accept.ip': [30, 3600],
+} as const satisfies Record<string, readonly [limit: number, windowSeconds: number]>;
+export type RateBucket = keyof typeof LIMITS;
+export type RateCheck = readonly [bucket: RateBucket, key: string];
+
+/** Fixed-window per-key limiter (in-process, per instance: a cheap first line only; Postgres is the authority). */
 function limiter(perMinute: number, now: () => number) {
   const hits = new Map<string, { at: number; n: number }>();
   return (key: string) => {
@@ -71,6 +110,22 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   const now = config.now ?? Date.now;
   const hops = config.trustProxyHops ?? 0;   // trust exactly N reverse-proxy hops for the client IP
   const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: hops > 0 ? (_addr: string, hop: number) => hop < hops : false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
+  const scale = config.rateScale ?? 1;
+  /** Counts one hit per check in one short transaction of its own (so a later failure cannot roll the count back);
+   * throws 429 with Retry-After when any is over its limit. Fails closed: a database error is a 500. */
+  const dbRate = async (checks: RateCheck[]) => {
+    const waits = await db.tx(null, async q => {
+      const out: number[] = [];
+      for (const [bucket, key] of checks) {
+        const [limit, win] = LIMITS[bucket];
+        const [r] = await q.query<{ w: number }>('select rate_limit_hit($1,$2,$3,$4) w', [bucket, key, limit * scale, win]);
+        out.push(Number(r!.w));
+      }
+      return out;
+    });
+    const wait = Math.max(...waits);
+    if (wait > 0) throw new ApiError(429, 'rate_limited', undefined, wait);
+  };
   const allow = limiter(config.authRatePerMinute, now);
   // public calculators get their own bucket so calculator traffic can never lock anyone out of sign-in (M3 review #7)
   const allowCalc = limiter(config.authRatePerMinute, now);
@@ -79,7 +134,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   const allowSite = limiter(config.authRatePerMinute, now);
 
   app.decorateRequest('auth', null);
-  app.setErrorHandler((err, _req, reply) => { const { status, body } = toHttp(err); reply.code(status).send(body); });
+  app.setErrorHandler((err, _req, reply) => { const { status, body, headers } = toHttp(err); if (headers) reply.headers(headers); reply.code(status).send(body); });
   app.setNotFoundHandler((_req, reply) => { reply.code(404).send({ error: 'not_found' }); });
   app.addHook('onSend', async (_req, reply, payload) => {
     reply.header('cache-control', 'no-store');
@@ -128,6 +183,8 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   const rate = (req: FastifyRequest, email?: string) => {
     if (!allow(req.ip) || (email !== undefined && !allow(`email:${email}`))) throw new ApiError(429, 'rate_limited');
   };
+  /** In-process first line, then the shared Postgres limit for the given checks. */
+  const limit = async (req: FastifyRequest, checks: RateCheck[], email?: string) => { rate(req, email); await dbRate(checks); };
 
   app.get('/health', async () => ({ ok: true }));
 
@@ -136,7 +193,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
     schema: { body: { type: 'object', additionalProperties: false, required: ['email'], properties: { email: { type: 'string', maxLength: 254, pattern: EMAIL } } } },
   }, async req => {
     const email = (req.body as { email: string }).email.trim().toLowerCase();
-    rate(req, email);
+    await limit(req, [['auth.start.ip', req.ip], ['auth.start.email', email]], email);
     // the database generates the code and queues it for the mailer worker; the API never sees it
     const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3) id',
       ['consumer', email, config.otpTtlSeconds]))[0]!.id);
@@ -150,9 +207,9 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
       // optional: document versions the user accepted on the sign-in screen (recorded as consent events)
       consent: { type: 'object', additionalProperties: false, properties: { terms: { type: 'string', pattern: '^[A-Za-z0-9._-]{1,40}$' }, privacy: { type: 'string', pattern: '^[A-Za-z0-9._-]{1,40}$' } } } } } },
   }, async (req, reply) => {
-    rate(req);
     const b = req.body as { challengeId: string; email: string; code: string; device?: string; client?: 'web' | 'app'; consent?: { terms?: string; privacy?: string } };
     const email = b.email.trim().toLowerCase(), token = newToken();
+    await limit(req, [['auth.verify.ip', req.ip], ['auth.verify.email', email], ['auth.verify.chal', b.challengeId]]);
     const rows = await db.tx(null, q => q.query<{ user_id: string; session_id: string; created: boolean }>(
       'select * from auth_email_sign_in($1,$2,$3,$4,$5,$6)',
       [b.challengeId, email, b.code, sha256(token), config.sessionTtlSeconds, b.device ?? '']));
@@ -199,13 +256,13 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   ledgerRoutes(app, { db, asUser, requireUser });
   moneyRoutes(app, { asUser });
   planningRoutes(app, { asUser, now });
-  householdRoutes(app, { asUser });
+  householdRoutes(app, { asUser, dbRate, requireUser });
   assetRoutes(app, { asUser });
   splitRoutes(app, { asUser });
-  calcRoutes(app, { rate: req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); } });
-  siteRoutes(app, { db, email: EMAIL, rate: (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); } });
-  accountRoutes(app, { asUser, now, clearCookie: () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.cookieSecure ? '; Secure' : ''}` });
-  adminRoutes(app, { db, config, rate });
+  calcRoutes(app, { rate: async req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); await dbRate([['calc.ip', req.ip]]); } });
+  siteRoutes(app, { db, email: EMAIL, rate: async (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); await dbRate([['site.ip', req.ip], ['site.email', email]]); } });
+  accountRoutes(app, { asUser, requireUser, now, dbRate, clearCookie: () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.cookieSecure ? '; Secure' : ''}` });
+  adminRoutes(app, { db, config, rate, dbRate });
   adminToolsRoutes(app, { db, asUser });
   return app;
 }

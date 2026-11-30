@@ -1,8 +1,8 @@
 // M3 households: create family/group households, members (by display name, never email), single-use invite
 // links, roles and leaving. All membership changes go through the security-definer functions in 0004; this
 // file only shapes requests. Invite tokens are 256-bit, returned once, stored as SHA-256.
-import type { FastifyInstance } from 'fastify';
-import type { AsUser } from '../app.ts';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { Auth, AsUser, RateCheck } from '../app.ts';
 import { newToken, sha256 } from '../crypto.ts';
 import { ApiError } from '../errors.ts';
 
@@ -11,7 +11,7 @@ const HID = { type: 'object', required: ['hid'], properties: { hid: UUID } } as 
 const NAME = { type: 'string', minLength: 1, maxLength: 80, pattern: '\\S' } as const;
 const TOKEN = { type: 'string', pattern: '^[A-Za-z0-9_-]{43}$' } as const;
 
-export function householdRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }) {
+export function householdRoutes(app: FastifyInstance, { asUser, dbRate, requireUser }: { asUser: AsUser; dbRate: (c: RateCheck[]) => Promise<void>; requireUser: (req: FastifyRequest) => Auth }) {
   app.post('/v1/households', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['name', 'kind'], properties: { name: NAME, kind: { enum: ['family', 'group'] } } } },
   }, async (req, reply) => asUser(req, async q => {
@@ -94,9 +94,9 @@ export function householdRoutes(app: FastifyInstance, { asUser }: { asUser: AsUs
   // Unknown, expired, used and revoked tokens all answer the same 404.
   app.post('/v1/invites/accept', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['token'], properties: { token: TOKEN } } },
-  }, async req => asUser(req, async q => {
+  }, async req => { await dbRate([['invite.accept.user', requireUser(req).userId], ['invite.accept.ip', req.ip]]); return asUser(req, async q => {
     const [r] = await q.query<{ h: string | null }>('select household_invite_accept($1) h', [sha256((req.body as { token: string }).token)]);
     if (!r?.h) throw new ApiError(404, 'invalid_invite');
     return { householdId: r.h };
-  }));
+  }); });
 }

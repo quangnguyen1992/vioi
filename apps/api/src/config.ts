@@ -44,6 +44,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
     cookieSecure: env.VIOI_COOKIE_INSECURE !== '1',
     authRatePerMinute: int(env, 'VIOI_AUTH_RATE', 20, 1, 10_000),
     trustProxyHops: int(env, 'VIOI_TRUST_PROXY_HOPS', 0, 0, 5),
+    rateScale: int(env, 'VIOI_RATE_SCALE', 1, 1, 1000),
   };
   return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: kind, resend };
 }

@@ -1,16 +1,16 @@
 // M6 self-service data rights: consents, export, account deletion. All the logic and authorisation live in the
 // database (0007: caller = app_user_id(), no user id is ever a parameter); this file only shapes requests, sets the
 // download headers and clears the cookie after deletion. Cookie sessions need the CSRF header on POST (app.ts).
-import type { FastifyInstance } from 'fastify';
-import type { AsUser } from '../app.ts';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { Auth, AsUser, RateCheck } from '../app.ts';
 
 const VERSION = '^[A-Za-z0-9._-]{1,40}$';
 type Row = { kind: string; version: string | null; granted: boolean; at: Date | string | null; source: string | null; recorded: boolean };
 const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : v === null || v === undefined ? null : String(v));
 const shape = (r: Row) => ({ kind: r.kind, version: r.version, granted: r.granted, at: iso(r.at), source: r.source, recorded: r.recorded });
 
-export function accountRoutes(app: FastifyInstance, d: { asUser: AsUser; now: () => number; clearCookie: () => string }) {
-  const { asUser } = d;
+export function accountRoutes(app: FastifyInstance, d: { asUser: AsUser; requireUser: (req: FastifyRequest) => Auth; dbRate: (c: RateCheck[]) => Promise<void>; now: () => number; clearCookie: () => string }) {
+  const { asUser, requireUser } = d;
 
   app.get('/v1/me/consents', async req => asUser(req, async q => ({ consents: (await q.query<Row>('select * from me_consents()')).map(shape) })));
 
@@ -24,6 +24,7 @@ export function accountRoutes(app: FastifyInstance, d: { asUser: AsUser; now: ()
   }));
 
   app.get('/v1/me/export', async (req, reply) => {
+    await d.dbRate([['me.export.user', requireUser(req).userId]]);
     const doc = await asUser(req, async q => (await q.query<{ j: unknown }>('select me_export() j'))[0]!.j);
     const day = new Date(d.now()).toISOString().slice(0, 10);
     reply.header('content-disposition', `attachment; filename="vioi-export-${day}.json"`);
@@ -34,6 +35,7 @@ export function accountRoutes(app: FastifyInstance, d: { asUser: AsUser; now: ()
   app.post('/v1/me/delete', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['confirmEmail'], properties: { confirmEmail: { type: 'string', minLength: 3, maxLength: 254 } } } },
   }, async (req, reply) => {
+    await d.dbRate([['me.delete.user', requireUser(req).userId]]);
     const out = await asUser(req, async (q, a) => (await q.query<{ r: { householdsDeleted: number; householdsLeft: number } }>(
       'select me_account_delete($1,$2) r', [(req.body as { confirmEmail: string }).confirmEmail, a.sessionId]))[0]!.r);
     reply.header('set-cookie', d.clearCookie());

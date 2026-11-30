@@ -19,7 +19,7 @@ export async function harness(over: Partial<Config> = {}) {
   /** Runs the outbox worker (as the vioi_mailer login), then returns the newest mail to that address. */
   const lastMail = async (to: string) => { await drainOutbox(mailDb, mailer); return mailer.last(to); };
   const config: Config = { sessionTtlSeconds: 3600, adminSessionTtlSeconds: 3600,
-    otpTtlSeconds: 600, cookieSecure: true, authRatePerMinute: 1000, ...over };
+    otpTtlSeconds: 600, cookieSecure: true, authRatePerMinute: 1000, rateScale: 1000, ...over };
   const app = buildApp({ db: pgliteDatabase(pg), config });
   await app.ready();
 
