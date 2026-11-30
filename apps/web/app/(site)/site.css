@@ -2,7 +2,7 @@
    either direction. Quiet chrome: paper neutrals, forest text, one lime dot as the signature. */
 .site { --site-max: 1120px; min-height: 100vh; display: flex; flex-direction: column; }
 .site main { padding: 0; max-width: none; flex: 1; }
-.site .wrap { max-width: var(--site-max); margin: 0 auto; padding: 0 var(--vi-space-5); }
+.site .wrap { max-width: var(--site-max); margin: 0 auto; padding-inline: var(--vi-space-5); }
 .site .muted { color: var(--vi-text-muted); }
 .site .wordmark { display: block; color: var(--vi-text-strong); width: auto; }
 .site .wordmark .dot { fill: var(--vi-lime-500); }
@@ -65,7 +65,7 @@
 .site textarea { font-family: inherit; font-size: 16px; }
 
 /* long-form documents */
-.doc { max-width: 720px; padding: var(--vi-space-8) 0; }
+.doc { max-width: 720px; padding-block: var(--vi-space-8); }
 .doc h1 { font-size: 40px; }
 .doc h2 { font-size: 22px; margin-top: var(--vi-space-7); }
 .doc p, .doc li { line-height: 1.65; }
@@ -102,5 +102,5 @@
 }
 @media (max-width: 520px) {
   .head-nav a:not(:first-child) { display: none; }
-  .site .wrap { padding: 0 var(--vi-space-4); }
+  .site .wrap { padding-inline: var(--vi-space-4); }
 }
