@@ -25,7 +25,13 @@ struct Screen<Content: View>: View {
     NavigationStack {
       content
         .safeAreaInset(edge: .top) {
-          if let note = model.syncNote {
+          if model.demo {
+            Button { profile = true } label: {
+              Label("Đang xem thử với số liệu mẫu", systemImage: "eye").font(.footnote.weight(.medium)).foregroundStyle(Theme.primary)
+                .padding(.horizontal, 12).padding(.vertical, 6).background(Theme.accent.opacity(0.35), in: Capsule())
+                .frame(maxWidth: .infinity).padding(.bottom, 4)
+            }.buttonStyle(.plain)
+          } else if let note = model.syncNote {
             Text(note).font(.footnote).foregroundStyle(Theme.textMuted).frame(maxWidth: .infinity).padding(8).background(Theme.accent.opacity(0.6))
           }
         }
@@ -61,9 +67,11 @@ struct ProfileSheet: View {
           if BiometricLock.available { Toggle("Khoá bằng \(BiometricLock.label)", isOn: $model.lockEnabled) }
         }
         Section {
-          Button("Đăng xuất", role: .destructive) { confirmSignOut = true }
+          if model.demo { Button("Thoát chế độ xem thử") { Task { await model.signOut() } } }
+          else { Button("Đăng xuất", role: .destructive) { confirmSignOut = true } }
         } footer: {
-          if !model.pending.isEmpty { Text("Còn \(model.pending.count) giao dịch chưa gửi. Đăng xuất sẽ xoá chúng khỏi máy.") }
+          if model.demo { Text("Số liệu mẫu chỉ nằm trên máy này và mất khi thoát. Đăng nhập bằng email để có sổ thật.") }
+          else if !model.pending.isEmpty { Text("Còn \(model.pending.count) giao dịch chưa gửi. Đăng xuất sẽ xoá chúng khỏi máy.") }
         }
       }
       .navigationTitle(model.me?.user.displayName ?? "Tài khoản")

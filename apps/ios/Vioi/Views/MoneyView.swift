@@ -121,7 +121,7 @@ struct QuickAddSheet: View {
         // drop remembered ids the book no longer has, then preselect the only wallet
         if !wallets.contains(where: { $0.id == accountId }) { accountId = "" }
         if !categories.contains(where: { $0.id == categoryId }) { categoryId = "" }
-        if accountId.isEmpty, wallets.count == 1 { accountId = wallets[0].id }
+        if accountId.isEmpty, wallets.count == 1 || model.demo, let w = wallets.first { accountId = w.id }
       }
     }
   }

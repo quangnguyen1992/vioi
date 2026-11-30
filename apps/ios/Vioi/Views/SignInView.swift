@@ -23,7 +23,13 @@ struct SignInView: View {
               .textInputAutocapitalization(.never).autocorrectionDisabled()
               .submitLabel(.send).onSubmit { if email.contains("@") { Task { await send() } } }
           } footer: { Text("Vioi gửi mã 6 số vào email của bạn. Không cần mật khẩu.") }
-          Section { PrimaryButton(title: "Gửi mã", busy: busy) { Task { await send() } }.disabled(busy || !email.contains("@")) }
+          Section {
+            PrimaryButton(title: "Gửi mã", busy: busy) { Task { await send() } }.disabled(busy || !email.contains("@"))
+              .listRowSeparator(.hidden)
+            Button("Xem thử không cần tài khoản") { Task { await model.startDemo() } }
+              .frame(maxWidth: .infinity).padding(.top, 12).foregroundStyle(Theme.primary).disabled(busy)
+              .listRowSeparator(.hidden)
+          } footer: { Text("Chế độ xem thử dùng số liệu mẫu ngay trên máy, không gửi gì lên máy chủ.").padding(.top, 8) }
             .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
         } else {
           Section {

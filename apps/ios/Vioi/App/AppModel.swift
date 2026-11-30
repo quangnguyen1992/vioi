@@ -8,7 +8,9 @@ import SwiftUI
 final class AppModel {
   enum Phase: Equatable { case signedOut, loading, ready, failed(String) }
 
-  let api: APIClient
+  private(set) var api: APIClient
+  /// "Xem thử không cần tài khoản": answered on the device by DemoServer, never the network or the keychain.
+  private(set) var demo = UserDefaults.standard.bool(forKey: "vioi.demo") { didSet { UserDefaults.standard.set(demo, forKey: "vioi.demo") } }
   let outbox: Outbox
   let cache: LocalCache
   var phase: Phase = .signedOut
@@ -27,7 +29,17 @@ final class AppModel {
 
   init(api: APIClient = APIClient(base: APIClient.configuredBase), outbox: Outbox = .shared, cache: LocalCache = LocalCache()) {
     self.api = api; self.outbox = outbox; self.cache = cache
-    if Keychain.get() != nil { phase = .loading; locked = lockEnabled }
+    if demo { self.api = AppModel.demoClient; phase = .loading }
+    else if Keychain.get() != nil { phase = .loading; locked = lockEnabled }
+  }
+
+  private static var demoClient: APIClient { APIClient(base: DemoServer.base, session: DemoServer.session, token: { nil }) }
+
+  /// Opens the synthetic book. Nothing is sent to a server and nothing is kept after leaving it.
+  func startDemo() async {
+    DemoServer.reset()
+    api = AppModel.demoClient; demo = true; phase = .loading
+    await start()
   }
 
   var household: Household? { me?.households.first { $0.id == householdId } ?? me?.households.first }
@@ -39,7 +51,7 @@ final class AppModel {
   // MARK: session
 
   func start() async {
-    guard Keychain.get() != nil else { phase = .signedOut; return }
+    guard demo || Keychain.get() != nil else { phase = .signedOut; return }
     do {
       let m: Me = try await api.send("GET", "/v1/me")
       cache.save(m, as: "me")
@@ -112,6 +124,7 @@ final class AppModel {
     QuickAddDefaults.clear()
     cache.clear()
     UserDefaults.standard.removeObject(forKey: "vioi.household")
+    if demo { demo = false; DemoServer.reset(); api = APIClient(base: APIClient.configuredBase) }
     me = nil; householdId = nil; pending = []; accounts = []; phase = .signedOut
   }
 
