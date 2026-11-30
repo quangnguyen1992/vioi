@@ -86,7 +86,7 @@ Each track is an independent Claude Code session/branch. Codex reviews each PR w
 |---|---|---|---|
 | B1 | Sign off ADR-005/006/007/009 vendors (Supabase, Clerk, Fly/Cloud Run, Expo EAS), including cost and data-region review | M1 | ⏳ open |
 | B2 | GitHub org/repo for vioi (push target plus CI) | M0 CI | ⏳ open: repo is local-only |
-| B3 | Apple Developer Program (Clever Academy entity, D-U-N-S), bundle ID `app.vioi.ios`, App Store Connect | M4, G10 | ⏳ open |
+| B3 | Apple Developer Program (Clever Academy entity, D-U-N-S), bundle ID `app.vioi.ios`, App Store Connect | M4, G10 | ✅ 30/11/2026: team VPM3U5P9HY, cert L4Y826ACAJ, bundle ID registered, ASC app 6840869820 (SKU vioi-ios). TestFlight group and APNs key still to do |
 | B4 | Google Play Console (organization), package `app.vioi.android` | M4, G10 | ⏳ open |
 | B5 | Google Workspace on vioi.app (MX, SPF, DKIM, DMARC), send-as addresses | M6 | ⏳ open |
 | B6 | Vietnam legal review: Decree 13/2023 personal data (now PDP Law), cross-border transfer, finance and valuation boundaries, T&C, privacy policy | G9 | ⏳ open |
