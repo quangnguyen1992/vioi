@@ -12,6 +12,7 @@ const PG: Record<string, [number, string]> = {
   '23514': [422, 'invariant_violation'],// ledger invariants, check constraints
   '23505': [409, 'conflict'],           // unique (idempotency key, reversal slot)
   '23503': [422, 'invalid_reference'],  // FK: unknown or cross-tenant account
+  '54000': [422, 'limit_reached'],      // too many households / open invites
   '22023': [400, 'invalid_parameter'],
   '22P02': [400, 'invalid_parameter'],
   '23502': [400, 'invalid_parameter'],

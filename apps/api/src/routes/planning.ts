@@ -91,7 +91,7 @@ export function planningRoutes(app: FastifyInstance, { asUser, now = Date.now }:
 
   app.patch('/v1/households/:hid/goals/:id', {
     schema: { params: HID_ID, body: { type: 'object', additionalProperties: false, minProperties: 1, properties: {
-      name: { type: 'string', minLength: 1, maxLength: 80 }, target: POSITIVE, dueOn: { anyOf: [DATE, { type: 'null' }] }, closed: { type: 'boolean' } } } },
+      name: { type: 'string', minLength: 1, maxLength: 80 }, target: POSITIVE, dueOn: { anyOf: [{ type: 'null' }, DATE] }, closed: { type: 'boolean' } } } },
   }, async req => asUser(req, async q => {
     const { hid, id } = req.params as { hid: string; id: string };
     const b = req.body as { name?: string; target?: number; dueOn?: string | null; closed?: boolean };

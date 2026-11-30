@@ -112,6 +112,18 @@ declare me uuid := public.app_user_id(); my text; their text; begin
   return true;
 end $$;
 
+-- Members see each other by a display name the user chose, never by email (identities stay self-only).
+alter table users add column display_name text check (length(display_name) between 1 and 60);
+create function profile_set_name(p_name text) returns void language plpgsql volatile security definer
+set search_path = pg_catalog, pg_temp as $$ begin
+  if public.app_user_id() is null then raise exception 'no user' using errcode = '42501'; end if;
+  update public.users set display_name = nullif(btrim(p_name), '') where id = public.app_user_id();
+end $$;
+create function household_members(p_household uuid) returns table(user_id uuid, role text, display_name text, joined_at timestamptz)
+language sql stable security definer set search_path = pg_catalog, pg_temp as $$
+  select m.user_id, m.role, u.display_name, m.created_at from public.memberships m join public.users u on u.id = m.user_id
+   where m.household_id = p_household and public.is_member(p_household) order by m.created_at $$;
+
 -- ---------- assets and loans ----------
 -- Scope (shared/private) and owner never change after creation, so a co-member cannot take a shared item
 -- private or re-home someone's private item.
@@ -261,7 +273,7 @@ create index on split_settlements (group_id);
 -- Shares of an expense must add up to exactly what was paid, checked at commit (deferred) so the expense
 -- and its shares can be inserted in one transaction. Definer rights: the check must see every share.
 create function check_split_expense() returns trigger language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
-declare e uuid := coalesce(new.expense_id, new.id); amt bigint; total numeric; n int; begin
+declare e uuid; amt bigint; total numeric; n int; begin
   if tg_table_name = 'split_shares' then e := new.expense_id; else e := new.id; end if;
   select amount_minor into amt from public.split_expenses where id = e;
   if amt is null then return null; end if;                       -- expense deleted later in the same transaction
@@ -304,7 +316,8 @@ create policy se_insert on split_expenses for insert with check (can_write(house
 create policy se_delete on split_expenses for delete using (can_write(household_id));
 create policy ss_read on split_shares for select using (is_member(household_id));
 create policy ss_insert on split_shares for insert with check (can_write(household_id));
-create policy ss_delete on split_shares for delete using (can_write(household_id));
+-- no share-level delete: removing one share would unbalance its expense (the trigger runs on insert only);
+-- shares go away only with their expense (FK cascade).
 create policy st_read on split_settlements for select using (is_member(household_id));
 create policy st_insert on split_settlements for insert with check (can_write(household_id) and created_by = app_user_id());
 create policy st_delete on split_settlements for delete using (can_write(household_id));
@@ -315,13 +328,15 @@ create policy hi_read on household_invites for select using (can_admin(household
 -- ---------- privileges ----------
 revoke execute on function can_admin(uuid), household_create(text, text), household_invite_create(uuid, text, bytea, int),
   household_invite_accept(bytea), household_invite_revoke(uuid), household_member_set_role(uuid, uuid, text),
-  household_member_remove(uuid, uuid), keep_scope(), loan_asset_ok(uuid, text), check_split_expense(), keep_participant() from public;
+  household_member_remove(uuid, uuid), keep_scope(), loan_asset_ok(uuid, text), check_split_expense(), keep_participant(),
+  profile_set_name(text), household_members(uuid) from public;
 grant execute on function can_admin(uuid), household_create(text, text), household_invite_create(uuid, text, bytea, int),
   household_invite_accept(bytea), household_invite_revoke(uuid), household_member_set_role(uuid, uuid, text),
-  household_member_remove(uuid, uuid), loan_asset_ok(uuid, text) to vioi_app;
+  household_member_remove(uuid, uuid), loan_asset_ok(uuid, text), profile_set_name(text), household_members(uuid) to vioi_app;
 grant select (id, household_id, role, created_by, created_at, expires_at, accepted_by, accepted_at, revoked_at) on household_invites to vioi_app;
 grant select, insert, update, delete on assets, loans, split_groups, split_participants to vioi_app;
-grant select, insert, delete on split_expenses, split_shares, split_settlements to vioi_app;
+grant select, insert, delete on split_expenses, split_settlements to vioi_app;
+grant select, insert on split_shares to vioi_app;
 insert into runtime_grants(table_name, privilege) values
   ('household_invites','SELECT'),
   ('assets','SELECT'), ('assets','INSERT'), ('assets','UPDATE'), ('assets','DELETE'),
@@ -329,7 +344,7 @@ insert into runtime_grants(table_name, privilege) values
   ('split_groups','SELECT'), ('split_groups','INSERT'), ('split_groups','UPDATE'), ('split_groups','DELETE'),
   ('split_participants','SELECT'), ('split_participants','INSERT'), ('split_participants','UPDATE'), ('split_participants','DELETE'),
   ('split_expenses','SELECT'), ('split_expenses','INSERT'), ('split_expenses','DELETE'),
-  ('split_shares','SELECT'), ('split_shares','INSERT'), ('split_shares','DELETE'),
+  ('split_shares','SELECT'), ('split_shares','INSERT'),
   ('split_settlements','SELECT'), ('split_settlements','INSERT'), ('split_settlements','DELETE');
 
 do $$ declare why text := public.runtime_role_violation('vioi_app'); begin

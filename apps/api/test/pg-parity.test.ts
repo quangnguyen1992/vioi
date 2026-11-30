@@ -55,3 +55,32 @@ test('HTTP flow on Postgres: sign in, accounts, expense, entries date, summary n
     assert.equal(sum.netWorth.accounts.find((a: any) => a.accountId === wallet).balance, -65_000);
   } finally { await app.close(); await pool.end(); await mailPool.end(); }
 });
+
+test('M3 on Postgres: unknown asset value stays null, split expense commits through the deferred share check', { skip }, async () => {
+  const pool = new pg.Pool({ connectionString: url, max: 4 }), mailPool = new pg.Pool({ connectionString: mailUrl, max: 1 });
+  const app = buildApp({ db: pgDatabase(pool), config: { sessionTtlSeconds: 3600, adminSessionTtlSeconds: 3600, otpTtlSeconds: 600, cookieSecure: true, authRatePerMinute: 1000 } });
+  const mailer = new MemoryMailer();
+  try {
+    const email = `parity-m3-${Date.now()}@example.test`;
+    const s = await app.inject({ method: 'POST', url: '/v1/auth/email/start', payload: { email } });
+    await drainOutbox(pgMailerDatabase(mailPool), mailer);
+    const v = await app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload: { challengeId: s.json().challengeId, email, code: mailer.last(email)!.vars.code!, client: 'app' } });
+    const headers = { authorization: `Bearer ${v.json().token}` };
+    const fam = await app.inject({ method: 'POST', url: '/v1/households', headers, payload: { name: 'Parity', kind: 'family' } });
+    assert.equal(fam.statusCode, 201, fam.body);
+    const H = `/v1/households/${fam.json().id}`;
+    assert.equal((await app.inject({ method: 'POST', url: `${H}/assets`, headers, payload: { name: 'Xe', kind: 'vehicle', value: null } })).statusCode, 201);
+    assert.equal((await app.inject({ method: 'POST', url: `${H}/assets`, headers, payload: { name: 'Nhà', kind: 'property', value: 2_000_000_001, ownership: '50' } })).statusCode, 201);
+    const nw = (await app.inject({ url: `${H}/assets`, headers })).json().netWorth;
+    assert.deepEqual(nw, { gross: 1_000_000_001, debt: 0, net: 1_000_000_001, missing: 1 });   // 2,000,000,001 x 50% = 1,000,000,000.5 → half-up
+    const g = (await app.inject({ method: 'POST', url: `${H}/splits`, headers, payload: { name: 'Trip' } })).json().id;
+    const G = `${H}/splits/${g}`;
+    const me = (await app.inject({ url: G, headers })).json().participants[0].id;
+    const other = (await app.inject({ method: 'POST', url: `${G}/participants`, headers, payload: { displayName: 'Bạn' } })).json().id;
+    const e = await app.inject({ method: 'POST', url: `${G}/expenses`, headers, payload: { payerId: me, amount: 100_001, description: 'Ăn', occurredOn: '2026-11-30', split: { mode: 'equal', participantIds: [me, other] } } });
+    assert.equal(e.statusCode, 201, e.body);
+    const d = (await app.inject({ url: G, headers })).json();
+    assert.deepEqual(d.balances, { [me]: 50_000, [other]: -50_000 });
+    assert.equal(d.expenses[0].occurredOn, '2026-11-30');
+  } finally { await app.close(); await pool.end(); await mailPool.end(); }
+});
