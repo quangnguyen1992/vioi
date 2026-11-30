@@ -8,3 +8,4 @@ export { TEMPLATE_IDS, type TemplateId } from './email/templates.ts';
 export { enqueueEmail } from './email/queue.ts';
 export { loadConfig, ConfigError, type MailerKind, type ResendSettings } from './config.ts';
 export { drainOutbox, pgliteMailerDatabase, pgMailerDatabase, createPgliteMailerLogin, type MailerDatabase } from './mail-worker.ts';
+export { AnthropicCategorizer, scrubForAi, AI_MODEL, AI_FREE_MONTHLY, type Categorizer, type CategoryOption } from './ai.ts';

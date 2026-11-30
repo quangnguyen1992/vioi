@@ -14,10 +14,15 @@ test('consents: auth required, defaults, record from app and web, validation, CS
   const s = await signIn('cons-app@example.test');
   const g = await app.inject({ url: '/v1/me/consents', headers: bearer(s.token!) });
   assert.equal(g.statusCode, 200);
-  assert.deepEqual(g.json().consents.map((c: any) => [c.kind, c.granted, c.recorded]), [['terms', false, false], ['privacy', false, false], ['marketing_email', false, false]]);
+  assert.deepEqual(g.json().consents.map((c: any) => [c.kind, c.granted, c.recorded]), [['terms', false, false], ['privacy', false, false], ['marketing_email', false, false], ['ai_assist', false, false]]);
   let r = await app.inject({ method: 'POST', url: '/v1/me/consents', headers: bearer(s.token!), payload: { kind: 'marketing_email', version: 'v1', granted: true } });
   assert.equal(r.statusCode, 200);
   assert.deepEqual(r.json().consents[2], { kind: 'marketing_email', version: 'v1', granted: true, at: r.json().consents[2].at, source: 'app', recorded: true });
+  // AI suggestions are opt-in and can be withdrawn like marketing email
+  r = await app.inject({ method: 'POST', url: '/v1/me/consents', headers: bearer(s.token!), payload: { kind: 'ai_assist', version: 'v1', granted: true } });
+  assert.equal(r.json().consents[3].granted, true);
+  r = await app.inject({ method: 'POST', url: '/v1/me/consents', headers: bearer(s.token!), payload: { kind: 'ai_assist', version: 'v1', granted: false } });
+  assert.deepEqual([r.statusCode, r.json().consents[3].granted, r.json().consents[3].recorded], [200, false, true]);
   r = await app.inject({ method: 'POST', url: '/v1/me/consents', headers: bearer(s.token!), payload: { kind: 'terms', version: '2026-11-30', granted: true } });
   assert.equal(r.json().consents[0].granted, true);
   for (const payload of [{ kind: 'terms', version: 'v1', granted: false }, { kind: 'bogus', version: 'v1', granted: true }, { kind: 'terms', version: 'bad version', granted: true }, { kind: 'terms', version: 'v1' }, { kind: 'terms', version: 'v1', granted: true, extra: 1 }])
@@ -39,7 +44,7 @@ test('sign-in accepts optional consent versions and records them; old clients ar
   const v = await app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload: { challengeId: st.json().challengeId, email, code, consent: { terms: '2026-11-30', privacy: '2026-11-30' } } });
   assert.equal(v.statusCode, 200);
   const c = await app.inject({ url: '/v1/me/consents', headers: bearer(v.json().token) });
-  assert.deepEqual(c.json().consents.map((x: any) => x.granted), [true, true, false]);
+  assert.deepEqual(c.json().consents.map((x: any) => x.granted), [true, true, false, false]);
   const bad = await app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload: { challengeId: st.json().challengeId, email, code, consent: { marketing_email: 'v1' } } });
   assert.equal(bad.statusCode, 400);
 });

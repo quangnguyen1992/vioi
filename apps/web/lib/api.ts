@@ -57,7 +57,7 @@ export async function downloadExport(f: typeof fetch = fetch): Promise<string> {
   return name;
 }
 
-export interface Consent { kind: 'terms' | 'privacy' | 'marketing_email'; version: string | null; granted: boolean; at: string | null; source: string | null; recorded: boolean }
+export interface Consent { kind: 'terms' | 'privacy' | 'marketing_email' | 'ai_assist'; version: string | null; granted: boolean; at: string | null; source: string | null; recorded: boolean }
 
 export const newKey = () => crypto.randomUUID();
 

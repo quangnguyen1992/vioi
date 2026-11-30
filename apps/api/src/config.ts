@@ -15,7 +15,7 @@ export interface ResendSettings { apiKey: string; from: string; replyTo: string 
 export type MailerKind = 'memory' | 'console' | 'resend';
 const SENDER = /^([^<>@\s][^<>]{0,60} <)?[a-z0-9._-]{1,64}@[a-z0-9.-]+\.[a-z]{2,}>?$/i;
 
-export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: MailerKind; resend: ResendSettings | null } {
+export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: MailerKind; resend: ResendSettings | null; anthropicApiKey: string | null } {
   const production = env.NODE_ENV === 'production';
   const databaseUrl = env.DATABASE_URL;
   if (!databaseUrl) throw new ConfigError('DATABASE_URL is required');
@@ -39,6 +39,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
   if (env.VIOI_MAILER === 'console' && env.VIOI_ALLOW_DEV_MAILER !== '1') throw new ConfigError('VIOI_MAILER=console requires VIOI_ALLOW_DEV_MAILER=1');
   const unsub = env.VIOI_UNSUBSCRIBE_SECRET;
   if (unsub !== undefined && unsub.length < 32) throw new ConfigError('VIOI_UNSUBSCRIBE_SECRET must be at least 32 characters');
+  // AI category suggestions are optional: no key means the feature is off (fail closed), a malformed key stops startup
+  const anthropicApiKey = env.ANTHROPIC_API_KEY || null;
+  if (anthropicApiKey !== null && !/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(anthropicApiKey)) throw new ConfigError('ANTHROPIC_API_KEY is malformed');   // value never echoed
   const config: Config = {
     ...(unsub ? { unsubscribeSecret: unsub } : {}),
     sessionTtlSeconds: int(env, 'VIOI_SESSION_TTL', 30 * 86400, 300, 7_776_000),
@@ -49,5 +52,5 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
     trustProxyHops: int(env, 'VIOI_TRUST_PROXY_HOPS', 0, 0, 5),
     rateScale: int(env, 'VIOI_RATE_SCALE', 1, 1, 1000),
   };
-  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: kind, resend };
+  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: kind, resend, anthropicApiKey };
 }

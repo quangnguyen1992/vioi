@@ -51,6 +51,22 @@ struct ProfileSheet: View {
   @Environment(AppModel.self) private var model
   @Environment(\.dismiss) private var dismiss
   @State private var confirmSignOut = false
+  @State private var aiOn: Bool? = nil
+  @State private var aiBusy = false
+  private struct Consent: Decodable { let kind: String; let granted: Bool }
+  private struct Consents: Decodable { let consents: [Consent] }
+  private struct ConsentBody: Encodable { let kind = "ai_assist"; let version = "v1"; let granted: Bool }
+
+  private func loadAI() async {
+    guard !model.demo else { return }
+    aiOn = (try? await model.api.send("GET", "/v1/me/consents", as: Consents.self))?.consents.first { $0.kind == "ai_assist" }?.granted
+  }
+  private func setAI(_ on: Bool) async {
+    aiBusy = true; defer { aiBusy = false }
+    let r = try? await model.api.send("POST", "/v1/me/consents", body: ConsentBody(granted: on), as: Consents.self)
+    aiOn = r?.consents.first { $0.kind == "ai_assist" }?.granted ?? aiOn
+  }
+
   var body: some View {
     @Bindable var model = model
     NavigationStack {
@@ -66,6 +82,13 @@ struct ProfileSheet: View {
           Toggle("Ẩn số tiền", isOn: $model.hideAmounts)
           if BiometricLock.available { Toggle("Khoá bằng \(BiometricLock.label)", isOn: $model.lockEnabled) }
         }
+        if !model.demo, let on = aiOn {
+          Section {
+            Toggle("Gợi ý danh mục bằng AI", isOn: Binding(get: { on }, set: { v in Task { await setAI(v) } })).disabled(aiBusy)
+          } footer: {
+            Text("Khi Vioi không tự nhận ra danh mục, nội dung bạn gõ (đã bỏ số tiền) và tên các danh mục được gửi tới Anthropic để gợi ý. Bạn luôn là người chọn. Mặc định tắt.")
+          }
+        }
         Section {
           if model.demo { Button("Thoát chế độ xem thử") { Task { await model.signOut() } } }
           else { Button("Đăng xuất", role: .destructive) { confirmSignOut = true } }
@@ -77,6 +100,7 @@ struct ProfileSheet: View {
       .navigationTitle(model.me?.user.displayName ?? "Tài khoản")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+      .task { await loadAI() }
       .confirmationDialog("Đăng xuất khỏi Vioi trên máy này?", isPresented: $confirmSignOut, titleVisibility: .visible) {
         Button("Đăng xuất", role: .destructive) { Task { await model.signOut() } }
       }

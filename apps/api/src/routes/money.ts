@@ -1,12 +1,14 @@
 // M2 money routes: simple transactions, reversal, Vietnamese quick input, CSV import, monthly summary.
 // All queries run as the signed-in user (RLS). Arithmetic on amounts is integer only (SQL bigint/numeric,
-// converted with safeInt); nothing is estimated or delegated to AI. Quick input only
-// suggests a category (history, then keyword rules); amounts always come from the deterministic parser.
+// converted with safeInt); nothing is estimated or delegated to AI. Quick input only suggests a category: the
+// person's own history, then keyword rules, then (only with the ai_assist consent and within the monthly
+// allowance) an AI pick among the book's own categories. Amounts always come from the deterministic parser.
 import { createHash } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { memoKey, parseVietnamese, suggestCategory } from '@vioi/finance-core';
 import type { AsUser } from '../app.ts';
 import { ApiError } from '../errors.ts';
+import { AI_FREE_MONTHLY, scrubForAi, type Categorizer } from '../ai.ts';
 import { CLIENT_KEY, linesFor, postEntry, safeInt, visibleAccounts } from '../ledger/post.ts';
 import { CsvFormatError, readStatement } from '../ledger/csv.ts';
 import { FX_BODY, fxFor, fxPartner, postConverted, valuedBalances } from './fx.ts';
@@ -30,7 +32,7 @@ async function memberOr404(q: { query: <T>(sql: string, p?: unknown[]) => Promis
   if (!r?.m) throw new ApiError(404, 'not_found');
 }
 
-export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }) {
+export function moneyRoutes(app: FastifyInstance, { asUser, categorizer }: { asUser: AsUser; categorizer?: Categorizer | undefined }) {
   app.post('/v1/households/:hid/transactions', {
     schema: { params: HID, body: { type: 'object', additionalProperties: false, required: ['kind', 'amount', 'accountId', 'otherAccountId', 'occurredOn', 'idempotencyKey'], properties: {
       kind: { enum: ['income', 'expense', 'refund', 'transfer'] }, amount: POSITIVE, accountId: UUID, otherAccountId: UUID,
@@ -83,29 +85,42 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
   // person confirms the category before anything is posted. The amount always comes from the deterministic parser.
   app.post('/v1/households/:hid/quick-parse', {
     schema: { params: HID, body: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string', minLength: 1, maxLength: 500 } } } },
-  }, async req => asUser(req, async q => {
+  }, async req => {
     const { hid } = req.params as { hid: string };
     const text = (req.body as { text: string }).text;
     const parsed = parseVietnamese(text);
     if (!parsed) return { parsed: null };
     const type = parsed.kind === 'income' ? 'income' : 'expense';
-    const key = memoKey(text);
-    if (key) {
-      const recent = await q.query<{ memo: string; id: string; name: string }>(
-        `select e.memo, a.id, a.name from journal_entries e
-           join journal_lines l on l.entry_id = e.id join accounts a on a.id = l.account_id
-          where e.household_id = $1 and a.type = $2 and e.memo is not null and e.reverses_entry_id is null
-            and not exists (select 1 from journal_entries r where r.reverses_entry_id = e.id)
-          order by e.created_at desc limit 300`, [hid, type]);
-      const hit = recent.find(r => memoKey(r.memo) === key);
-      if (hit) return { parsed, suggestedAccount: { id: hit.id, name: hit.name }, source: 'history' };
+    const local = await asUser(req, async q => {
+      const key = memoKey(text);
+      if (key) {
+        const recent = await q.query<{ memo: string; id: string; name: string }>(
+          `select e.memo, a.id, a.name from journal_entries e
+             join journal_lines l on l.entry_id = e.id join accounts a on a.id = l.account_id
+            where e.household_id = $1 and a.type = $2 and e.memo is not null and e.reverses_entry_id is null
+              and not exists (select 1 from journal_entries r where r.reverses_entry_id = e.id)
+            order by e.created_at desc limit 300`, [hid, type]);
+        const hit = recent.find(r => memoKey(r.memo) === key);
+        if (hit) return { done: { parsed, suggestedAccount: { id: hit.id, name: hit.name }, source: 'history' as const } };
+      }
+      const accounts = await q.query<{ id: string; name: string; type: string }>(
+        `select id, name, type from accounts where household_id = $1 and type = $2 order by created_at`, [hid, type]);
+      const s = suggestCategory(text, type, accounts);
+      if (s) return { done: { parsed, suggestedAccount: { id: s.account.id, name: s.account.name }, source: 'rules' as const } };
+      // AI is asked only with consent and allowance; the take is committed before the call (it counts attempts)
+      if (!categorizer || accounts.length === 0) return { accounts, ai: false };
+      const [t] = await q.query<{ ok: boolean }>('select ai_assist_take($1) ok', [AI_FREE_MONTHLY]);
+      return { accounts, ai: t?.ok === true };
+    });
+    if ('done' in local) return local.done;
+    if (local.ai && categorizer) {
+      // outside the transaction: no database connection is held while the model answers
+      const id = await categorizer.pick(scrubForAi(text), type, local.accounts.map(a => ({ id: a.id, name: a.name })));
+      const acct = id ? local.accounts.find(a => a.id === id) : undefined;
+      if (acct) return { parsed, suggestedAccount: { id: acct.id, name: acct.name }, source: 'ai' };
     }
-    const accounts = await q.query<{ id: string; name: string; type: string }>(
-      `select id, name, type from accounts where household_id = $1 and type = $2 order by created_at`, [hid, type]);
-    const s = suggestCategory(text, type, accounts);
-    if (s) return { parsed, suggestedAccount: { id: s.account.id, name: s.account.name }, source: 'rules' };
     return { parsed, suggestedAccount: null, source: null };
-  }));
+  });
 
   // CSV import: preview (default) or commit. Each row gets a deterministic idempotency key, so importing the
   // same statement twice posts nothing new. Commit is all-or-nothing.

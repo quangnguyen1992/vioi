@@ -16,7 +16,7 @@ export function accountRoutes(app: FastifyInstance, d: { asUser: AsUser; require
 
   app.post('/v1/me/consents', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['kind', 'version', 'granted'], properties: {
-      kind: { enum: ['terms', 'privacy', 'marketing_email'] }, version: { type: 'string', pattern: VERSION }, granted: { type: 'boolean' } } } },
+      kind: { enum: ['terms', 'privacy', 'marketing_email', 'ai_assist'] }, version: { type: 'string', pattern: VERSION }, granted: { type: 'boolean' } } } },
   }, async req => asUser(req, async (q, a) => {
     const b = req.body as { kind: string; version: string; granted: boolean };
     await q.query('select me_consent_record($1,$2,$3,$4)', [b.kind, b.version, b.granted, a.via === 'cookie' ? 'web' : 'app']);

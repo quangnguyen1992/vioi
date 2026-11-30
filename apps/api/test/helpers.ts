@@ -3,13 +3,13 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { randomBytes } from 'node:crypto';
 import { migrations } from '@vioi/db';
-import { buildApp, type Config } from '../src/app.ts';
+import { buildApp, type Config, type Deps } from '../src/app.ts';
 import { pgliteDatabase, createPgliteRuntimeLogin } from '../src/db.ts';
 import { MemoryMailer } from '../src/mailer.ts';
 import { createPgliteMailerLogin, drainOutbox, pgliteMailerDatabase } from '../src/mail-worker.ts';
 import { base32, hotp } from '../src/crypto.ts';
 
-export async function harness(over: Partial<Config> = {}) {
+export async function harness(over: Partial<Config> = {}, extra: Pick<Deps, 'categorizer'> = {}) {
   const pg = new PGlite({ extensions: { pgcrypto } });
   for (const m of await migrations()) await pg.exec(m.sql);
   await createPgliteRuntimeLogin(pg);
@@ -20,7 +20,7 @@ export async function harness(over: Partial<Config> = {}) {
   const lastMail = async (to: string) => { await drainOutbox(mailDb, mailer); return mailer.last(to); };
   const config: Config = { sessionTtlSeconds: 3600, adminSessionTtlSeconds: 3600,
     otpTtlSeconds: 600, cookieSecure: true, authRatePerMinute: 1000, rateScale: 1000, ...over };
-  const app = buildApp({ db: pgliteDatabase(pg), config });
+  const app = buildApp({ db: pgliteDatabase(pg), config, ...extra });
   await app.ready();
 
   async function signIn(email: string, client: 'web' | 'app' = 'app') {

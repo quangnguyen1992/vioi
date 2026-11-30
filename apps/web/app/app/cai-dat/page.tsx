@@ -50,6 +50,7 @@ export default function SettingsPage() {
 
   const termsOk = (k: 'terms' | 'privacy') => by(k)?.recorded && by(k)?.version === LEGAL_VERSIONS[k];
   const marketing = by('marketing_email');
+  const ai = by('ai_assist');
 
   return (
     <>
@@ -67,6 +68,12 @@ export default function SettingsPage() {
               <label className="row"><input type="checkbox" role="switch" checked={!!marketing?.granted} disabled={busy}
                 onChange={e => void record('marketing_email', 'v1', e.target.checked, e.target.checked ? 'Vioi sẽ gửi email giới thiệu cho bạn.' : 'Đã tắt email giới thiệu.')} />
                 <span>{marketing?.granted ? 'Đang bật' : 'Đang tắt'}</span></label>
+            </li>
+            <li>
+              <span><strong>Gợi ý danh mục bằng AI</strong><br /><span className="muted">Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khoá quen thuộc, nội dung bạn gõ (đã bỏ số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để gợi ý một danh mục. AI không thấy số dư, không ghi gì vào sổ, bạn luôn là người chọn. Mặc định là tắt.</span></span>
+              <label className="row"><input type="checkbox" role="switch" checked={!!ai?.granted} disabled={busy}
+                onChange={e => void record('ai_assist', 'v1', e.target.checked, e.target.checked ? 'Đã bật gợi ý danh mục bằng AI.' : 'Đã tắt gợi ý bằng AI.')} />
+                <span>{ai?.granted ? 'Đang bật' : 'Đang tắt'}</span></label>
             </li>
             {(['terms', 'privacy'] as const).map(k => (
               <li key={k}>

@@ -19,6 +19,7 @@ import { planningRoutes } from './routes/planning.ts';
 import { siteRoutes } from './routes/site.ts';
 import { accountRoutes } from './routes/account.ts';
 import { emailRoutes } from './routes/email.ts';
+import type { Categorizer } from './ai.ts';
 
 // OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
@@ -36,7 +37,11 @@ export interface Config {
   unsubscribeSecret?: string;
   now?: () => number;
 }
-export interface Deps { db: Database; config: Config }
+export interface Deps {
+  db: Database; config: Config;
+  /** Opt-in AI category suggestions (ai.ts). Absent: quick input uses history and rules only. */
+  categorizer?: Categorizer;
+}
 
 export interface Auth { userId: string; sessionId: string; via: 'bearer' | 'cookie' }
 declare module 'fastify' {
@@ -110,7 +115,7 @@ function limiter(perMinute: number, now: () => number) {
   };
 }
 
-export function buildApp({ db, config }: Deps): FastifyInstance {
+export function buildApp({ db, config, categorizer }: Deps): FastifyInstance {
   const now = config.now ?? Date.now;
   const hops = config.trustProxyHops ?? 0;   // trust exactly N reverse-proxy hops for the client IP
   const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: hops > 0 ? (_addr: string, hop: number) => hop < hops : false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
@@ -260,7 +265,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   }));
 
   ledgerRoutes(app, { db, asUser, requireUser });
-  moneyRoutes(app, { asUser });
+  moneyRoutes(app, { asUser, categorizer });
   fxRoutes(app, { asUser });
   planningRoutes(app, { asUser, now });
   householdRoutes(app, { asUser, dbRate, requireUser });

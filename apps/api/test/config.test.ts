@@ -39,3 +39,11 @@ test('console mailer is accepted for local development only', () => {
   assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'resend' }));   // no key
   assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'smtp' }));
 });
+test('AI suggestions are off without ANTHROPIC_API_KEY, and a malformed key stops startup without being echoed', () => {
+  assert.equal(loadConfig(ok).anthropicApiKey, null);
+  assert.equal(loadConfig({ ...ok, ANTHROPIC_API_KEY: '' }).anthropicApiKey, null);
+  const key = 'sk-ant-api03-' + 'x'.repeat(40);
+  assert.equal(loadConfig({ ...ok, ANTHROPIC_API_KEY: key }).anthropicApiKey, key);
+  try { loadConfig({ ...ok, ANTHROPIC_API_KEY: 'sk-wrong-secretvalue' }); assert.fail('accepted'); }
+  catch (e) { assert.ok(e instanceof ConfigError); assert.ok(!String((e as Error).message).includes('secretvalue')); }
+});

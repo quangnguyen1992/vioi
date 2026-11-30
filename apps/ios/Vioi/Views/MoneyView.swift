@@ -88,6 +88,7 @@ struct QuickAddSheet: View {
   @State private var key = UUID().uuidString            // fixed while the sheet is open: a retry never posts twice
   @State private var busy = false
   @State private var error: String?
+  @State private var hint: String?
 
   /// refreshed when the sheet opens, so a wallet or category just created on the web shows up; offline it is
   /// the last copy kept on this device
@@ -107,6 +108,7 @@ struct QuickAddSheet: View {
           if !amount.isEmpty { Text(parsed.map { Money.vnd($0) } ?? "Số tiền chưa hợp lệ").font(.footnote).foregroundStyle(parsed == nil ? Theme.negative : Theme.textMuted) }
           Picker("Từ", selection: $accountId) { Text("Chọn").tag(""); ForEach(wallets) { Text($0.name).tag($0.id) } }
           Picker("Danh mục", selection: $categoryId) { Text("Chọn").tag(""); ForEach(categories) { c in Label(c.name, systemImage: CategoryIcon.symbol(for: c.name)).tag(c.id) } }
+          if let hint { Text(hint).font(.footnote).foregroundStyle(Theme.textMuted) }
           TextField("Ghi chú", text: $memo)
         }
         if wallets.isEmpty || categories.isEmpty {
@@ -138,7 +140,14 @@ struct QuickAddSheet: View {
       return
     }
     amount = String(p.amount); memo = p.note ?? p.category ?? memo
-    if let s = r.suggestedAccount { categoryId = s.id }
+    if let s = r.suggestedAccount, categories.contains(where: { $0.id == s.id }) {
+      categoryId = s.id
+      hint = switch r.source {
+        case "history": "Như lần trước bạn ghi. Đổi nếu chưa đúng."
+        case "ai": "AI đoán là \(s.name). Bạn kiểm tra lại giúp nhé."
+        default: "Vioi chọn \(s.name). Đổi nếu chưa đúng."
+      }
+    } else { hint = nil }
   }
 
   private func save() async {
