@@ -119,13 +119,13 @@ export default function ThuChi() {
           <h2 id="e-h">Giao dịch gần đây</h2>
           {entries.length === 0 ? <p className="muted">Chưa có giao dịch nào.</p> : (
             <div style={{ overflowX: 'auto' }}><table>
-              <thead><tr><th scope="col">Ngày</th><th scope="col">Nội dung</th><th scope="col">Tài khoản</th><th scope="col" className="num">Số tiền</th><th scope="col"><span className="skip">Thao tác</span></th></tr></thead>
+              <thead><tr><th scope="col">Ngày</th><th scope="col">Nội dung</th><th scope="col" className="hide-sm">Tài khoản</th><th scope="col" className="num">Số tiền</th><th scope="col"><span className="skip">Thao tác</span></th></tr></thead>
               <tbody>{entries.map(e => {
                 const amt = e.lines.reduce((s, l) => s + l.debit, 0);
                 return (<tr key={e.id}>
                   <td>{dateLabel(e.occurred_on)}</td>
                   <td>{e.memo ?? <span className="muted">—</span>}{e.visibility === 'private' && <span className="muted"> · riêng</span>}</td>
-                  <td className="muted">{flow(e.lines).map(name).join(' → ')}</td>
+                  <td className="muted hide-sm">{flow(e.lines).map(name).join(' → ')}</td>
                   <td className="num">{m(amt)}</td>
                   <td>{!e.reverses_entry_id && <button className="ghost" onClick={() => reverse(e.id)}>Đảo</button>}</td>
                 </tr>);

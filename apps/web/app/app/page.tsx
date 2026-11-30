@@ -1,13 +1,14 @@
 'use client';
 // Tổng quan: month income/expense, categories, net worth, budgets and goals. Figures come from the API
 // summary (computed in SQL on integers); the console only formats them.
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api, type Summary } from '../../lib/api.ts';
 import { currentMonth, monthLabel, shiftMonth, vnd } from '../../lib/format.ts';
 import { useHousehold } from '../../lib/household.tsx';
 
 export default function Overview() {
-  const { hid, hidden } = useHousehold();
+  const { hid, hidden, household } = useHousehold();
   const [month, setMonth] = useState(currentMonth());
   const [s, setS] = useState<Summary | null>(null), [error, setError] = useState<string | null>(null);
   useEffect(() => { setS(null); api<Summary>(`/v1/households/${hid}/summary?month=${month}`).then(setS).catch(e => setError((e as Error).message)); }, [hid, month]);
@@ -16,22 +17,22 @@ export default function Overview() {
   const top = Math.max(1, ...expenses.map(c => c.amount));
   return (
     <>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1>Tổng quan</h1>
-        <div className="row" role="group" aria-label="Chọn tháng">
+      <header className="page-head">
+        <div><p className="eyebrow">{household.name}</p><h1>Tổng quan</h1></div>
+        <div className="stepper" role="group" aria-label="Chọn tháng">
           <button className="ghost" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Tháng trước">‹</button>
           <strong aria-live="polite">{monthLabel(month)}</strong>
           <button className="ghost" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="Tháng sau">›</button>
         </div>
-      </div>
+      </header>
       {error && <p role="alert" className="alert">{error}</p>}
       {!s ? <p className="muted">Đang tải…</p> : (
-        <div className="grid" style={{ gridTemplateColumns: '1fr' }}>
+        <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 24 }}>
           <section className="card month" aria-label="Thu chi trong tháng">
             <div className="figures">
+              <div className="stat lead"><div className="label">Còn lại trong tháng</div><div className={`value ${s.net < 0 ? 'neg' : ''}`}>{m(s.net, true)}</div></div>
               <div className="stat"><div className="label">Thu</div><div className="value">{m(s.income)}</div></div>
               <div className="stat"><div className="label">Chi</div><div className="value">{m(s.expense)}</div></div>
-              <div className="stat"><div className="label">Còn lại</div><div className={`value ${s.net < 0 ? 'neg' : 'pos'}`}>{m(s.net, true)}</div></div>
             </div>
             {s.income > 0 && !hidden && (() => {
               const used = Math.round(s.expense * 100 / s.income);
@@ -44,8 +45,8 @@ export default function Overview() {
           <div className="grid split">
             <section className="card" aria-labelledby="cat-h">
               <h2 id="cat-h">Chi theo danh mục</h2>
-              {expenses.length === 0 ? <p className="muted">Chưa có khoản chi nào trong tháng này.</p> : (
-                <ul className="list">{expenses.map(c => (
+              {expenses.length === 0 ? <div className="empty"><span>Chưa có khoản chi nào trong tháng này.</span><Link href="/app/thu-chi">Ghi khoản chi đầu tiên</Link></div> : (
+                <ul className="list cats">{expenses.map(c => (
                   <li key={c.accountId} className="stack">
                     <div className="row" style={{ justifyContent: 'space-between' }}><span>{c.name}</span><span className="num">{m(c.amount)}</span></div>
                     <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round(c.amount * 100 / top)}%` }} /></div>
@@ -54,15 +55,15 @@ export default function Overview() {
             </section>
             <section className="card" aria-labelledby="nw-h">
               <h2 id="nw-h">Tài sản ròng</h2>
-              <div className="stat"><div className="value">{m(s.netWorth.net)}</div></div>
-              <p className="muted" style={{ margin: '4px 0 12px' }}>Tài sản {m(s.netWorth.assets)} · Nợ {m(s.netWorth.liabilities)}</p>
+              <div className="big">{m(s.netWorth.net)}</div>
+              <p className="muted" style={{ margin: '6px 0 20px', fontSize: 14 }}>Tài sản {m(s.netWorth.assets)} · Nợ {m(s.netWorth.liabilities)}</p>
               <ul className="list">{s.netWorth.accounts.map(a => <li key={a.accountId}><span>{a.name}</span><span className="num">{m(a.type === 'liability' ? -a.balance : a.balance)}</span></li>)}</ul>
             </section>
           </div>
           <div className="grid">
             <section className="card" aria-labelledby="b-h">
               <h2 id="b-h">Ngân sách</h2>
-              {s.budgets.length === 0 ? <p className="muted">Chưa đặt ngân sách cho tháng này.</p> : (
+              {s.budgets.length === 0 ? <div className="empty"><span>Chưa đặt ngân sách cho tháng này.</span><Link href="/app/ke-hoach">Đặt ngân sách</Link></div> : (
                 <ul className="list">{s.budgets.map(b => {
                   const name = s.categories.find(c => c.accountId === b.accountId)?.name ?? 'Danh mục';
                   return (<li key={b.id} className="stack">
@@ -75,7 +76,7 @@ export default function Overview() {
             </section>
             <section className="card" aria-labelledby="g-h">
               <h2 id="g-h">Mục tiêu</h2>
-              {s.goals.length === 0 ? <p className="muted">Chưa có mục tiêu nào.</p> : (
+              {s.goals.length === 0 ? <div className="empty"><span>Chưa có mục tiêu nào.</span><Link href="/app/ke-hoach">Tạo mục tiêu</Link></div> : (
                 <ul className="list">{s.goals.map(g => (
                   <li key={g.id} className="stack">
                     <div className="row" style={{ justifyContent: 'space-between' }}><span>{g.name}</span><span className="num">{g.percent}%</span></div>
