@@ -23,6 +23,8 @@ Tài liệu này là đề xuất để chủ dự án quyết định, chưa ph
 
 **Doanh thu thực nhận** ≈ giá niêm yết × 0,90 (thuế nhà thầu nước ngoài Apple khấu trừ, khoảng 10%) × 0,85 (phí Apple khi đã vào Small Business Program) ≈ **76% giá niêm yết**. Tỷ lệ thuế cần kế toán xác nhận. Google Play tương tự (15% cho gói đăng ký).
 
+**Số thật từ ASC (30/11/2026):** Apple hiển thị mức thực nhận 24.852đ cho giá 29.000đ và 213.380đ cho giá 249.000đ, tức khoảng 85,7% giá niêm yết. Con số này cao hơn giả định 76% ở trên, nhiều khả năng vì Apple chưa khấu trừ thuế ở bước này. Các phép tính bên dưới vẫn giữ 76% để thận trọng, cho đến khi kế toán xác nhận.
+
 Kết luận từ bảng: AI văn bản gần như không tốn tiền. Chi phí thật nằm ở **ngân hàng** và **dữ liệu bất động sản**, nên hai thứ này phải ở gói cao hoặc bán theo lần.
 
 ## 3. Lộ trình theo giai đoạn
@@ -104,5 +106,6 @@ Mỗi người dùng hoạt động mang về khoảng 1.360đ/tháng (4% × 34.
 
 ## 6. Quyết định chủ dự án cần đưa ra
 - Đồng ý hướng "ghi chép miễn phí mãi mãi" và bốn gói như trên.
-- Có giữ giá 29.000đ/249.000đ cho người ủng hộ sớm khi tăng lên 49.000đ/399.000đ không. Đề xuất: có.
+- ~~Có giữ giá 29.000đ/249.000đ cho người ủng hộ sớm khi tăng lên 49.000đ/399.000đ không.~~ **Đã quyết (30/11/2026): có.** Website và điều khoản nêu giá tương lai là "dự kiến"; người gia hạn liên tục giữ giá; hết hạn rồi đăng ký lại thì theo giá lúc đó. Khi tăng giá trên ASC phải chọn "preserve prices" cho từng lần đổi giá.
+- Website (30/11/2026) đã hiện đủ bốn gói và báo cáo nhà đất; phần chưa có gắn "Sắp có", không có nút mua.
 - Giá Pro chỉ chốt khi có báo giá ngân hàng. Giá báo cáo bất động sản chỉ chốt khi có hợp đồng dữ liệu.

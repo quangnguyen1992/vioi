@@ -1,10 +1,12 @@
-// Home. Only features that have shipped are described (lib/features.ts status 'live', plus multi-currency and
-// reconciliation inside Money); nothing about bank sync, market rates, valuation or AI. The one bright moment
+// Home. The feature rows describe only what has shipped (lib/features.ts status 'live', plus multi-currency and
+// reconciliation inside Money). The roadmap band near the end (roadmap.ts) is the only place coming features
+// appear, always marked "Sắp có" and never offered for sale. The one bright moment
 // is the hero scene: a sentence typed in Vietnamese becoming an entry in the month. Every figure is synthetic.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '../app/icons.tsx';
 import { WaitlistForm } from './forms.tsx';
+import { RoadmapStages } from './roadmap-view.tsx';
 import { AssetsVignette, CalendarVignette, FxVignette, HeroScene, PlanVignette, SplitVignette } from './vignettes.tsx';
 
 export const metadata: Metadata = {
@@ -108,6 +110,14 @@ export default function Home() {
           <li><Icon name="users" size={20} /><h3>Mục riêng là riêng</h3><p>Trong sổ chung, mục bạn đánh dấu riêng tư chỉ mình bạn thấy, kể cả với chủ sổ.</p></li>
           <li><Icon name="book" size={20} /><h3>Mang dữ liệu đi lúc nào cũng được</h3><p>Tải dữ liệu của bạn hoặc xoá tài khoản ngay trong phần Cài đặt. Vioi không bán dữ liệu.</p></li>
         </ul>
+      </section>
+
+      <section className="wrap roadmap-band" aria-labelledby="r-h">
+        <p className="eyebrow rv"><span className="soon-dot" aria-hidden="true" />Lộ trình</p>
+        <h2 id="r-h" className="rv">Sổ sách miễn phí hôm nay, bớt việc tay hơn ngày mai</h2>
+        <p className="lede rv">Ghi chép trên Vioi luôn miễn phí. Những gì Vioi đang làm tiếp sẽ vào các gói Plus, Pro và Gia đình, chỉ khi đã chạy thật.</p>
+        <RoadmapStages compact />
+        <div className="actions"><Link href="/tinh-nang#lo-trinh" className="textlink">Xem lộ trình chi tiết</Link><Link href="/pricing#goi" className="textlink">So sánh các gói</Link></div>
       </section>
 
       <section className="cta-band" id="nhan-tin" aria-labelledby="w-h">
