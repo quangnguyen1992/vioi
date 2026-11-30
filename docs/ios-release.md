@@ -8,7 +8,8 @@ Mã nguồn: `apps/ios` (SwiftUI, iOS 18 trở lên, bundle ID `app.vioi.ios`). 
 
 - Đã có: khung ứng dụng (màn hình chào theo brand, tiếng Việt và tiếng Anh), biểu tượng 1024 px, `project.yml`, fastlane (`Fastfile`, `Appfile`), nội dung App Store vi/en-US trong `fastlane/metadata`.
 - Đã kiểm chứng: `xcodegen generate` và `xcodebuild test` trên simulator iPhone 17 (Xcode 27.2): build thành công, 2/2 bài test qua. Chạy thử trên simulator, màn hình chào hiển thị đúng màu và font của brand.
-- **Chưa làm (cần chủ dự án đồng ý):** đăng ký bundle ID, tạo app trong App Store Connect, tạo hồ sơ ký. Chưa có bản TestFlight nào.
+- Đã làm (30/11/2026, chủ dự án đồng ý): bundle ID `app.vioi.ios` đã đăng ký (bước 1), app "Vioi: Thu chi & Tài sản" đã có trên App Store Connect, Apple ID `6840869820`, SKU `vioi-ios`, Full Access (bước 2).
+- **Chưa làm:** nhóm TestFlight (bước 3), hồ sơ ký (lệnh `beta` đầu tiên tự tạo). Chưa có bản TestFlight nào.
 - Ứng dụng chưa có tính năng thật: đăng nhập, sổ thu chi và chế độ xem thử thuộc các mốc M1-M4 (`docs/V1-PLAN.md`). **Không gửi Apple duyệt** cho tới khi chế độ "Xem thử không cần tài khoản" mà `fastlane/metadata/review_information/notes.txt` mô tả đã có trong app.
 
 ## Làm một lần (chủ dự án)
