@@ -11,7 +11,7 @@ function int(env: NodeJS.ProcessEnv, name: string, dflt: number, min: number, ma
   return Number(v);
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: 'memory' } {
+export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: 'memory' | 'console' } {
   const production = env.NODE_ENV === 'production';
   const databaseUrl = env.DATABASE_URL;
   if (!databaseUrl) throw new ConfigError('DATABASE_URL is required');
@@ -21,7 +21,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
   if (mailerDatabaseUrl === databaseUrl) throw new ConfigError('MAILER_DATABASE_URL must use a separate login');
   // M6 adds the Google Workspace mailer behind owner authorization. Until then production cannot start.
   if (production) throw new ConfigError('no production mailer is configured (M6, needs owner authorization)');
-  if (env.VIOI_MAILER !== 'memory') throw new ConfigError('VIOI_MAILER=memory is required outside production');
+  if (env.VIOI_MAILER !== 'memory' && env.VIOI_MAILER !== 'console') throw new ConfigError('VIOI_MAILER must be memory or console (local development only)');
   const config: Config = {
     sessionTtlSeconds: int(env, 'VIOI_SESSION_TTL', 30 * 86400, 300, 7_776_000),
     adminSessionTtlSeconds: int(env, 'VIOI_ADMIN_SESSION_TTL', 8 * 3600, 300, 43_200),
@@ -30,5 +30,5 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
     authRatePerMinute: int(env, 'VIOI_AUTH_RATE', 20, 1, 10_000),
     trustProxyHops: int(env, 'VIOI_TRUST_PROXY_HOPS', 0, 0, 5),
   };
-  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: 'memory' };
+  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: env.VIOI_MAILER as 'memory' | 'console' };
 }

@@ -1,0 +1,36 @@
+'use client';
+// Email OTP sign-in (web client → HttpOnly cookie). Passkey, Apple and Google arrive with the IdP decision (B1).
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api, ApiFailure } from '../../../lib/api.ts';
+
+export default function SignIn() {
+  const router = useRouter();
+  const [email, setEmail] = useState(''), [code, setCode] = useState('');
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setError(null); try { await fn(); } catch (e) { setError(e instanceof ApiFailure ? e.message : 'Không kết nối được. Bạn thử lại nhé.'); } finally { setBusy(false); } };
+  const start = (e: React.FormEvent) => { e.preventDefault(); run(async () => { setChallengeId((await api<{ challengeId: string }>('/v1/auth/email/start', { method: 'POST', body: { email } })).challengeId); }); };
+  const verify = (e: React.FormEvent) => { e.preventDefault(); run(async () => { await api('/v1/auth/email/verify', { method: 'POST', body: { challengeId, email, code, client: 'web' } }); router.replace('/app'); }); };
+  return (
+    <div className="center"><main className="card auth" id="main">
+      <p className="brand">Vioi</p>
+      <h1>{challengeId ? 'Nhập mã xác nhận' : 'Đăng nhập'}</h1>
+      {error && <p role="alert" className="alert">{error}</p>}
+      {!challengeId ? (
+        <form onSubmit={start} className="grid" style={{ gridTemplateColumns: '1fr' }}>
+          <label>Email<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+          <button disabled={busy}>Gửi mã</button>
+          <p className="muted" style={{ fontSize: 14, margin: 0 }}>Vioi gửi mã gồm 6 chữ số tới email của bạn. Mã có hiệu lực 10 phút.</p>
+        </form>
+      ) : (
+        <form onSubmit={verify} className="grid" style={{ gridTemplateColumns: '1fr' }}>
+          <p className="muted" style={{ margin: 0 }}>Mã đã gửi tới <strong>{email}</strong>.</p>
+          <label>Mã 6 chữ số<input inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /></label>
+          <button disabled={busy || code.length !== 6}>Đăng nhập</button>
+          <button type="button" className="ghost" onClick={() => { setChallengeId(null); setCode(''); }}>Dùng email khác</button>
+        </form>
+      )}
+    </main></div>
+  );
+}

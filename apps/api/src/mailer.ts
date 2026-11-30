@@ -8,3 +8,8 @@ export class MemoryMailer implements Mailer {
   async send(mail: Mail) { this.sent.push(mail); }
   last(to: string) { return [...this.sent].reverse().find(m => m.to === to); }
 }
+
+/** Local development only (config.ts refuses it in production): prints codes to the API's own terminal. */
+export class ConsoleMailer implements Mailer {
+  async send(mail: Mail) { process.stderr.write(`[dev mail] to=${mail.to} template=${mail.template} code=${mail.vars.code ?? ''}\n`); }
+}

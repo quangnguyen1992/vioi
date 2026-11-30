@@ -1,7 +1,8 @@
 // Database access. Every request runs in one transaction as the runtime principal (a login in vioi_app),
 // with app.user_id set locally, so Postgres RLS is the tenant boundary. Owner credentials are never used.
 import type { PGlite, Transaction } from '@electric-sql/pglite';
-import type pg from 'pg';
+import pg from 'pg';
+const pgTypeParsers = pg.types;
 
 export interface Q {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
@@ -43,6 +44,19 @@ export function pgliteDatabase(db: PGlite, login = 'vioi_api'): Database {
   };
 }
 
+/**
+ * Make node-postgres return what PGlite returns, so tests on PGlite describe production:
+ * date -> Date at UTC midnight (pg's default is local midnight, which shifts days off UTC),
+ * int8 -> number (money_minor is capped at 2^53-1 by its domain; anything larger fails loudly).
+ */
+export const pgTypes = {
+  getTypeParser(oid: number, format?: string): (v: string) => unknown {
+    if (oid === 1082) return (v: string) => new Date(`${v}T00:00:00Z`);
+    if (oid === 20) return (v: string) => { const n = Number(v); if (!Number.isSafeInteger(n)) throw new RangeError('int8 outside safe range'); return n; };
+    return (pgTypeParsers.getTypeParser as (o: number, f?: string) => (v: string) => unknown)(oid, format as 'text');
+  },
+};
+
 /** node-postgres pool connected as the runtime login. Each new physical connection is checked once. */
 export function pgDatabase(pool: pg.Pool): Database {
   const checked = new WeakSet<object>();
@@ -52,7 +66,7 @@ export function pgDatabase(pool: pg.Pool): Database {
       try {
         if (!checked.has(client)) { await client.query('select assert_runtime_session()'); checked.add(client); }
         await client.query('begin');
-        const q: Q = { query: async <R>(sql: string, params?: unknown[]) => (await client.query(sql, params as unknown[])).rows as R[] };
+        const q: Q = { query: async <R>(sql: string, params?: unknown[]) => (await client.query({ text: sql, values: params as unknown[], types: pgTypes })).rows as R[] };
         await setUser(q, userId);
         const out = await fn(q);
         await client.query('commit');

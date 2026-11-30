@@ -20,3 +20,9 @@ test('missing or unsafe settings fail closed', () => {
     { ...ok, VIOI_OTP_TTL: '5' }, { ...ok, VIOI_SESSION_TTL: '1e9' },
   ]) assert.throws(() => loadConfig(env), ConfigError, JSON.stringify(Object.keys(env)));
 });
+
+test('console mailer is accepted for local development only', () => {
+  assert.equal(loadConfig({ ...ok, VIOI_MAILER: 'console' }).mailer, 'console');
+  assert.throws(() => loadConfig({ ...ok, NODE_ENV: 'production', VIOI_MAILER: 'console' }));
+  assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'resend' }));
+});

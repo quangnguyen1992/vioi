@@ -1,0 +1,83 @@
+'use client';
+// Tổng quan: month income/expense, categories, net worth, budgets and goals. Figures come from the API
+// summary (computed in SQL on integers); the console only formats them.
+import { useEffect, useState } from 'react';
+import { api, type Summary } from '../../lib/api.ts';
+import { currentMonth, monthLabel, shiftMonth, vnd } from '../../lib/format.ts';
+import { useHousehold } from '../../lib/household.tsx';
+
+export default function Overview() {
+  const { hid, hidden } = useHousehold();
+  const [month, setMonth] = useState(currentMonth());
+  const [s, setS] = useState<Summary | null>(null), [error, setError] = useState<string | null>(null);
+  useEffect(() => { setS(null); api<Summary>(`/v1/households/${hid}/summary?month=${month}`).then(setS).catch(e => setError((e as Error).message)); }, [hid, month]);
+  const m = (n: number, sign = false) => vnd(n, { hidden, sign });
+  const expenses = s?.categories.filter(c => c.type === 'expense' && c.amount > 0).sort((a, b) => b.amount - a.amount) ?? [];
+  const top = Math.max(1, ...expenses.map(c => c.amount));
+  return (
+    <>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <h1>Tổng quan</h1>
+        <div className="row" role="group" aria-label="Chọn tháng">
+          <button className="ghost" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Tháng trước">‹</button>
+          <strong aria-live="polite">{monthLabel(month)}</strong>
+          <button className="ghost" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="Tháng sau">›</button>
+        </div>
+      </div>
+      {error && <p role="alert" className="alert">{error}</p>}
+      {!s ? <p className="muted">Đang tải…</p> : (
+        <div className="grid" style={{ gridTemplateColumns: '1fr' }}>
+          <section className="grid" aria-label="Thu chi trong tháng">
+            <div className="card stat"><div className="label">Thu</div><div className="value pos">{m(s.income)}</div></div>
+            <div className="card stat"><div className="label">Chi</div><div className="value neg">{m(s.expense)}</div></div>
+            <div className="card stat"><div className="label">Còn lại</div><div className={`value ${s.net < 0 ? 'neg' : ''}`}>{m(s.net, true)}</div></div>
+          </section>
+          <div className="grid">
+            <section className="card" aria-labelledby="cat-h">
+              <h2 id="cat-h">Chi theo danh mục</h2>
+              {expenses.length === 0 ? <p className="muted">Chưa có khoản chi nào trong tháng này.</p> : (
+                <ul className="list">{expenses.map(c => (
+                  <li key={c.accountId} style={{ display: 'grid', gap: 6 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}><span>{c.name}</span><span className="num">{m(c.amount)}</span></div>
+                    <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round(c.amount * 100 / top)}%` }} /></div>
+                  </li>))}</ul>
+              )}
+            </section>
+            <section className="card" aria-labelledby="nw-h">
+              <h2 id="nw-h">Tài sản ròng</h2>
+              <div className="stat"><div className="value">{m(s.netWorth.net)}</div></div>
+              <p className="muted" style={{ margin: '4px 0 12px' }}>Tài sản {m(s.netWorth.assets)} · Nợ {m(s.netWorth.liabilities)}</p>
+              <ul className="list">{s.netWorth.accounts.map(a => <li key={a.accountId}><span>{a.name}</span><span className="num">{m(a.type === 'liability' ? -a.balance : a.balance)}</span></li>)}</ul>
+            </section>
+          </div>
+          <div className="grid">
+            <section className="card" aria-labelledby="b-h">
+              <h2 id="b-h">Ngân sách</h2>
+              {s.budgets.length === 0 ? <p className="muted">Chưa đặt ngân sách cho tháng này.</p> : (
+                <ul className="list">{s.budgets.map(b => {
+                  const name = s.categories.find(c => c.accountId === b.accountId)?.name ?? 'Danh mục';
+                  return (<li key={b.id} style={{ display: 'grid', gap: 6 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}><span>{name}</span><span className="num">{m(b.spent)} / {m(b.limit)}</span></div>
+                    <div className={`bar ${b.over ? 'over' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={b.limit} aria-valuenow={b.spent} aria-label={`${name}: đã chi`}><span style={{ width: `${Math.min(100, Math.round(b.spent * 100 / b.limit))}%` }} /></div>
+                    {b.over && <span className="neg" style={{ fontSize: 14 }}>Vượt {m(-b.remaining)}</span>}
+                  </li>);
+                })}</ul>
+              )}
+            </section>
+            <section className="card" aria-labelledby="g-h">
+              <h2 id="g-h">Mục tiêu</h2>
+              {s.goals.length === 0 ? <p className="muted">Chưa có mục tiêu nào.</p> : (
+                <ul className="list">{s.goals.map(g => (
+                  <li key={g.id} style={{ display: 'grid', gap: 6 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}><span>{g.name}</span><span className="num">{g.percent}%</span></div>
+                    <div className="bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.percent} aria-label={g.name}><span style={{ width: `${g.percent}%` }} /></div>
+                    <span className="muted" style={{ fontSize: 14 }}>{m(g.saved)} / {m(g.target)}</span>
+                  </li>))}</ul>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

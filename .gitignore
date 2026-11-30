@@ -11,3 +11,6 @@ playwright-report/
 __pycache__/
 public/
 .vercel/
+.next/
+apps/web/next-env.d.ts
+*.tsbuildinfo

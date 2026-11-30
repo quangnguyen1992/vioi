@@ -2,6 +2,7 @@
 // the API role can queue mail but never read a code, and the mailer can read queued mail but nothing else.
 import type { PGlite, Transaction } from '@electric-sql/pglite';
 import type pg from 'pg';
+import { pgTypes } from './db.ts';
 import type { Q } from './db.ts';
 import type { Mail, Mailer } from './mailer.ts';
 
@@ -34,7 +35,7 @@ export function pgMailerDatabase(pool: pg.Pool): MailerDatabase {
     async tx<T>(fn: (q: Q) => Promise<T>) {
       const client = await pool.connect();
       try {
-        const q: Q = { query: async <R>(sql: string, params?: unknown[]) => (await client.query(sql, params as unknown[])).rows as R[] };
+        const q: Q = { query: async <R>(sql: string, params?: unknown[]) => (await client.query({ text: sql, values: params as unknown[], types: pgTypes })).rows as R[] };
         if (!checked.has(client)) { await assertMailerSession(q); checked.add(client); }
         await client.query('begin');
         const out = await fn(q);
