@@ -301,11 +301,17 @@ export function parseVietnamese(text: unknown): ParsedEntry | null {
   if (a <= 0n || a > BigInt(Number.MAX_SAFE_INTEGER)) return null;
   return entry(Number(a), s, text);
 }
+// People often type without diacritics ("ca phe 45k"). The folded text is matched on whole words only, and
+// words that fold into common unrelated ones are left out ("toi" is also "tôi", "I").
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 function entry(a: Money, s: string, text: string): ParsedEntry {
+  const f = ` ${fold(s).replace(/[^a-z0-9]+/g, ' ')} `;
+  const food = /cà phê|ăn|highlands|trưa|tối/.test(s) || / (ca phe|cafe|an|an trua|an toi|trua|highlands) /.test(f);
+  const travel = /grab|xăng|taxi/.test(s) || / (grab|xang|taxi|be) /.test(f);
   return {
     amount: a,
-    kind: /lương|thu nhập/.test(s) ? 'income' : 'expense',
-    category: /cà phê|ăn|highlands|trưa|tối/.test(s) ? 'Ăn uống' : /grab|xăng|taxi/.test(s) ? 'Di chuyển' : 'Khác',
+    kind: /lương|thu nhập/.test(s) || / (luong|thu nhap) /.test(f) ? 'income' : 'expense',
+    category: food ? 'Ăn uống' : travel ? 'Di chuyển' : 'Khác',
     note: text.trim(),
   };
 }
