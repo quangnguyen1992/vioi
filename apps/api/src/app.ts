@@ -10,6 +10,7 @@ import { adminRoutes } from './routes/admin.ts';
 import { adminToolsRoutes } from './routes/admin-tools.ts';
 import { ledgerRoutes } from './routes/ledger.ts';
 import { moneyRoutes } from './routes/money.ts';
+import { fxRoutes } from './routes/fx.ts';
 import { householdRoutes } from './routes/households.ts';
 import { assetRoutes } from './routes/assets.ts';
 import { splitRoutes } from './routes/splits.ts';
@@ -257,6 +258,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
 
   ledgerRoutes(app, { db, asUser, requireUser });
   moneyRoutes(app, { asUser });
+  fxRoutes(app, { asUser });
   planningRoutes(app, { asUser, now });
   householdRoutes(app, { asUser, dbRate, requireUser });
   assetRoutes(app, { asUser });

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import type { Account, Entry } from '../../../lib/api.ts';
 import { categoryLook, type Tone } from '../../../lib/categories.ts';
 import { dayLabel, vnd } from '../../../lib/format.ts';
+import { money, rateLabel } from '../../../lib/fx.ts';
 import { Icon } from '../icons.tsx';
 
 /** Arrow keys inside a radiogroup move to the next radio and select it, like native radio buttons. */
@@ -60,7 +61,9 @@ export type View = { kind: 'flow'; value: number; cat: Account | null; wallet: A
 export function viewOf(e: Entry, byId: Map<string, Account>): View {
   let inc = 0, exp = 0, cat: Account | null = null, wallet: Account | null = null, from: Account | null = null, to: Account | null = null;
   for (const l of e.lines) {
-    const a = byId.get(l.account_id) ?? null;
+    let a = byId.get(l.account_id) ?? null;
+    // a converted movement: the VND leg's clearing line stands for the foreign wallet on the other leg
+    if (a?.system_key?.startsWith('fx:') && e.fx?.accountId) a = byId.get(e.fx.accountId) ?? null;
     if (a?.type === 'expense') { exp += l.debit - l.credit; cat ??= a; }
     else if (a?.type === 'income') { inc += l.credit - l.debit; cat ??= a; }
     else { wallet ??= a; if (l.credit > 0) from ??= a; else to ??= a; }
@@ -71,10 +74,12 @@ export function viewOf(e: Entry, byId: Map<string, Account>): View {
 
 const OTHER = 'Tài khoản riêng của thành viên khác';
 
-export function EntryList({ entries, reversedIds, accounts, hidden, onReverse, empty }: {
+export function EntryList({ entries: all, reversedIds, accounts, hidden, onReverse, empty }: {
   entries: Entry[]; reversedIds?: Set<string>; accounts: Account[]; hidden: boolean; onReverse?: (id: string) => void; empty?: React.ReactNode;
 }) {
   const byId = useMemo(() => new Map(accounts.map(a => [a.id, a])), [accounts]);
+  // the foreign leg of a conversion is shown through its VND leg, which carries the fx details
+  const entries = useMemo(() => all.filter(e => e.fx?.role !== 'foreign'), [all]);
   const reversed = useMemo(() => reversedIds ?? new Set(entries.map(e => e.reverses_entry_id).filter(Boolean)), [entries, reversedIds]);
   const days = useMemo(() => {
     const m = new Map<string, Entry[]>();
@@ -95,7 +100,7 @@ export function EntryList({ entries, reversedIds, accounts, hidden, onReverse, e
           {v.kind === 'flow' && v.cat ? <CatTile name={v.cat.name} type={v.cat.type} /> : <span className="cat tone-0" style={{ width: 40, height: 40 }} aria-hidden="true"><Icon name="transfer" size={19} /></span>}
           <div className="what">
             <strong>{title}{e.visibility === 'private' && <span className="tag">riêng</span>}{e.reverses_entry_id && <span className="tag">bút toán đảo</span>}{reversed.has(e.id) && <span className="tag">đã đảo</span>}</strong>
-            <span className="muted">{[e.memo, sub].filter(Boolean).join(' · ') || '—'}</span>
+            <span className="muted">{[e.memo, sub, e.fx && (hidden ? e.fx.currency : `${money(e.fx.amount, e.fx.currency)} × ${rateLabel(e.fx.rate)}`)].filter(Boolean).join(' · ') || '—'}</span>
           </div>
           <span className={`num amt ${v.kind === 'flow' ? (v.value < 0 ? 'neg-ink' : 'pos') : 'muted'}`}>{v.kind === 'flow' ? vnd(v.value, { hidden, sign: true }) : vnd(v.value, { hidden })}</span>
           {onReverse && !e.reverses_entry_id && !reversed.has(e.id) && <button type="button" className="icon-btn" onClick={() => onReverse(e.id)} aria-label={`Đảo bút toán ${title} ${dayLabel(day)}`} title="Đảo bút toán"><Icon name="undo" size={16} /></button>}

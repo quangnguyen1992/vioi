@@ -504,3 +504,37 @@ p.alert, p.note { margin: 0 0 20px; }
 .find-q .icon-btn { width: 28px; height: 28px; }
 .find select { min-height: 42px; border-radius: 12px; }
 .find-sum { margin: 0 0 8px; } .find-sum strong { color: var(--vi-text-strong); font-weight: 600; }
+
+/* Multi-currency: currency on the amount line, rate line, rates list, reconciliation */
+.amount-line { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 12px; }
+.amount-line .expr { grid-column: 1 / -1; }
+.cur-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--c-hair); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: var(--vi-text-muted); font-variant-numeric: tabular-nums; }
+.amount-line .cur-tag { height: 32px; margin-bottom: 8px; font-size: 13px; }
+.cur-pick select { min-height: 32px; height: 32px; padding: 0 28px 0 10px; font-size: 13px; font-weight: 500; margin-bottom: 8px; width: auto; }
+.fx-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--c-hair); font-size: 14px; }
+.fx-line label { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; color: var(--vi-text); }
+.fx-line input { width: 140px; min-height: 36px; height: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+.alert.small { font-size: 13px; padding: 10px 12px; margin: 8px 0 0; }
+.fx-rates, .recon-moves { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.fx-rates li, .recon-moves li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--c-hair); font-size: 14px; }
+.fx-rates li:first-child, .recon-moves li:first-child { border-top: 0; }
+.fx-rates .num, .recon-moves .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx-rates .grow, .recon-moves .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-form, .recon-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; margin-top: 20px; }
+.fx-form { padding-top: 20px; border-top: 1px solid var(--c-hair); }
+.fx-form button { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+.recon-form .wide { grid-column: 1 / -1; }
+.recon-form input[inputmode] { font-variant-numeric: tabular-nums; }
+.recon-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 16px; border-radius: 14px; background: var(--vi-surface-sunken); }
+.recon-sum div { min-width: 0; }
+.recon-sum dt { font-size: 12px; color: var(--vi-text-muted); }
+.recon-sum dd { margin: 4px 0 0; font-size: 16px; font-weight: 500; color: var(--vi-text-strong); overflow-wrap: anywhere; }
+.recon-h { font-size: 14px; font-weight: 500; margin: 24px 0 0; color: var(--vi-text-strong); }
+.ov-accts .grow small { display: block; font-size: 12px; margin-top: 2px; }
+@media (max-width: 560px) {
+  .fx-form, .recon-form { grid-template-columns: minmax(0, 1fr); }
+  .recon-sum { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .recon-sum div { display: flex; justify-content: space-between; align-items: baseline; }
+  .recon-sum dd { margin: 0; }
+}
+.recon .small-btn { margin-top: 8px; min-height: 36px; font-size: 13px; }

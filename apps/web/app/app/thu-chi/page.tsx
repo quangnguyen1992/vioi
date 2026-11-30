@@ -3,7 +3,7 @@
 // Báo cáo (donut and year line), Danh mục (wallets, categories, CSV import). The open tab lives in the URL
 // hash so a reload or a shared link lands on the same tab.
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiFailure, type Account, type Entry } from '../../../lib/api.ts';
+import { api, ApiFailure, type Account, type Entry, type FxInfo } from '../../../lib/api.ts';
 import { useHousehold } from '../../../lib/household.tsx';
 import { Icon, type Glyph } from '../icons.tsx';
 import { BaoCao } from './bao-cao.tsx';
@@ -28,14 +28,15 @@ export default function ThuChi() {
   }, []);
   const open = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); };
 
+  const [fx, setFx] = useState<FxInfo | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]), [entries, setEntries] = useState<Entry[]>([]), [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null), [notice, setNotice] = useState<string | null>(null);
   const fail = useCallback((e: unknown) => { setNotice(null); setError(msg(e)); }, []);
   const say = useCallback((m: string) => { setError(null); setNotice(m); }, []);
   const reload = useCallback(async () => {
     try {
-      const [a, e] = await Promise.all([api<{ accounts: Account[] }>(`${base}/accounts`), api<{ entries: Entry[] }>(`${base}/entries?limit=12`)]);
-      setAccounts(a.accounts); setEntries(e.entries); setVersion(v => v + 1);
+      const [a, e, f] = await Promise.all([api<{ accounts: Account[] }>(`${base}/accounts`), api<{ entries: Entry[] }>(`${base}/entries?limit=16`), api<FxInfo>(`${base}/fx`)]);
+      setAccounts(a.accounts); setFx(f); setEntries(e.entries); setVersion(v => v + 1);
     } catch (e) { fail(e); }
   }, [base, fail]);
   useEffect(() => { void reload(); }, [reload]);
@@ -60,10 +61,10 @@ export default function ThuChi() {
     </div>
     <div aria-live="polite" className="toast-zone">{error && <p role="alert" className="alert">{error}</p>}{notice && <p className="note">{notice}</p>}</div>
     <div id="tc-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-      {tab === 'ghi' && <Ghi base={base} accounts={accounts} entries={entries} hidden={hidden} reload={reload} say={say} fail={fail} onReverse={reverse} />}
+      {tab === 'ghi' && <Ghi base={base} fx={fx} accounts={accounts} entries={entries} hidden={hidden} reload={reload} say={say} fail={fail} onReverse={reverse} />}
       {tab === 'lich' && <Lich base={base} accounts={accounts} hidden={hidden} version={version} fail={fail} onReverse={reverse} />}
       {tab === 'bao-cao' && <BaoCao base={base} hidden={hidden} version={version} fail={fail} />}
-      {tab === 'danh-muc' && <DanhMuc base={base} accounts={accounts} hidden={hidden} reload={reload} say={say} fail={fail} />}
+      {tab === 'danh-muc' && <DanhMuc base={base} fx={fx} accounts={accounts} hidden={hidden} reload={reload} say={say} fail={fail} />}
     </div>
   </>;
 }

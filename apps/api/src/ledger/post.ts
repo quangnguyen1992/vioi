@@ -6,9 +6,9 @@ import type { Q } from '../db.ts';
 import { ApiError } from '../errors.ts';
 
 export interface Line { accountId: string; debit?: number; credit?: number }
-/** Client idempotency keys. `rec:` and `csv:` are reserved for keys the server derives (recurring runner, CSV
+/** Client idempotency keys. `rec:`, `csv:` and `fx:` are reserved for keys the server derives (recurring runner, CSV
  * import); letting a client post under them would let a co-member squat a future occurrence (M2 review #1). */
-export const CLIENT_KEY = { type: 'string', minLength: 8, maxLength: 128, pattern: '^(?!rec:|csv:)' } as const;
+export const CLIENT_KEY = { type: 'string', minLength: 8, maxLength: 128, pattern: '^(?!rec:|csv:|fx:)' } as const;
 
 export interface PostInput { occurredOn: string; memo?: string | null; idempotencyKey: string; lines: Line[]; reverses?: string }
 export interface Account { id: string; type: string; currency: string; visibility: string; name: string }

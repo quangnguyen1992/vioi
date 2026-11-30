@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type Account, type Calendar, type Report, type Summary } from '../../lib/api.ts';
 import { rankTone } from '../../lib/categories.ts';
 import { compact, currentMonth, monthLabel, shiftMonth, today, vnd } from '../../lib/format.ts';
+import { money as fmt } from '../../lib/fx.ts';
 import { useHousehold } from '../../lib/household.tsx';
 import { cashflow, change, cumulative, dayOfMonth, daysIn, pace, perDayLeft, recurring, type Recurring } from '../../lib/insights.ts';
 import { Icon } from './icons.tsx';
@@ -89,8 +90,10 @@ function Board({ d, month, hidden }: { d: Data; month: string; hidden: boolean }
         <div className="big">{m(s.netWorth.net)}</div>
         <NetSplit assets={s.netWorth.assets} debts={s.netWorth.liabilities} hidden={hidden} />
         <ul className="ov-accts">{s.netWorth.accounts.map(a => <li key={a.accountId}>
-          <CatTile name={a.name} type={a.type} size={32} /><span className="grow">{a.name}</span>
-          <span className="num">{m(a.type === 'liability' ? -a.balance : a.balance)}</span></li>)}</ul>
+          <CatTile name={a.name} type={a.type} size={32} /><span className="grow">{a.name}
+            {a.currency !== 'VND' && <small className="muted num">{fmt(a.type === 'liability' ? -a.native : a.native, a.currency, { hidden })}</small>}</span>
+          <span className={`num${a.balance === null ? ' muted' : ''}`}>{a.balance === null ? 'Chưa có tỷ giá' : m(a.type === 'liability' ? -a.balance : a.balance)}</span></li>)}</ul>
+        {s.netWorth.accounts.some(a => a.balance === null) && <p className="muted small"><Link href="/app/thu-chi#danh-muc">Nhập tỷ giá</Link> để tính ví ngoại tệ vào tài sản ròng.</p>}
       </section>
     </div>
 

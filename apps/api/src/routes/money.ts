@@ -8,6 +8,7 @@ import type { AsUser } from '../app.ts';
 import { ApiError } from '../errors.ts';
 import { CLIENT_KEY, linesFor, postEntry, safeInt, visibleAccounts } from '../ledger/post.ts';
 import { CsvFormatError, readStatement } from '../ledger/csv.ts';
+import { FX_BODY, fxFor, fxPartner, postConverted, valuedBalances } from './fx.ts';
 
 const UUID = { type: 'string', format: 'uuid' } as const;
 const HID = { type: 'object', required: ['hid'], properties: { hid: UUID } } as const;
@@ -32,10 +33,15 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
   app.post('/v1/households/:hid/transactions', {
     schema: { params: HID, body: { type: 'object', additionalProperties: false, required: ['kind', 'amount', 'accountId', 'otherAccountId', 'occurredOn', 'idempotencyKey'], properties: {
       kind: { enum: ['income', 'expense', 'refund', 'transfer'] }, amount: POSITIVE, accountId: UUID, otherAccountId: UUID,
-      occurredOn: { type: 'string', format: 'date' }, memo: { type: 'string', maxLength: 500 }, idempotencyKey: KEY } } },
+      occurredOn: { type: 'string', format: 'date' }, memo: { type: 'string', maxLength: 500 }, idempotencyKey: KEY, fx: FX_BODY } } },
   }, async (req, reply) => asUser(req, async (q, a) => {
     const { hid } = req.params as { hid: string };
-    const b = req.body as { kind: string; amount: number; accountId: string; otherAccountId: string; occurredOn: string; memo?: string; idempotencyKey: string };
+    const b = req.body as { kind: string; amount: number; accountId: string; otherAccountId: string; occurredOn: string; memo?: string; idempotencyKey: string; fx?: { currency: string; rate: string } };
+    if (b.fx) {
+      const r = await postConverted(q, a.userId, hid, { ...b, fx: b.fx });
+      reply.code(r.replayed ? 200 : 201);
+      return r;
+    }
     const accts = await visibleAccounts(q, hid, [b.accountId, b.otherAccountId]);
     const lines = linesFor(b.kind, b.amount, { money: accts.get(b.accountId)!, other: accts.get(b.otherAccountId)! });
     const r = await postEntry(q, a.userId, hid, { occurredOn: b.occurredOn, memo: b.memo, idempotencyKey: b.idempotencyKey, lines });
@@ -51,15 +57,23 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
   }, async (req, reply) => asUser(req, async (q, a) => {
     const { hid, id } = req.params as { hid: string; id: string };
     const b = req.body as { idempotencyKey: string; occurredOn?: string };
-    const [target] = await q.query<{ id: string; occurred_on: string }>(`select id, occurred_on::text from journal_entries where id = $1 and household_id = $2`, [id, hid]);
-    if (!target) throw new ApiError(404, 'not_found');
-    const lines = await q.query<{ account_id: string; debit: string; credit: string }>(`select account_id, debit::text, credit::text from journal_lines where entry_id = $1 order by id`, [id]);
-    const r = await postEntry(q, a.userId, hid, {
-      occurredOn: b.occurredOn ?? target.occurred_on, memo: 'Đảo bút toán', idempotencyKey: b.idempotencyKey, reverses: id,
-      lines: lines.map(l => ({ accountId: l.account_id, debit: safeInt(l.credit), credit: safeInt(l.debit) })),
-    });
+    // a converted movement is reversed as a whole: both legs, in one transaction
+    const partner = await fxPartner(q, id);
+    if (partner && b.idempotencyKey.length > 125) throw new ApiError(400, 'invalid_request', 'idempotency key too long for a converted movement');
+    const one = async (target: string, key: string) => {
+      const [t] = await q.query<{ id: string; occurred_on: string }>(`select id, occurred_on::text from journal_entries where id = $1 and household_id = $2`, [target, hid]);
+      if (!t) throw new ApiError(404, 'not_found');
+      const lines = await q.query<{ account_id: string; debit: string; credit: string }>(`select account_id, debit::text, credit::text from journal_lines where entry_id = $1 order by id`, [target]);
+      return postEntry(q, a.userId, hid, {
+        occurredOn: b.occurredOn ?? t.occurred_on, memo: 'Đảo bút toán', idempotencyKey: key, reverses: target,
+        lines: lines.map(l => ({ accountId: l.account_id, debit: safeInt(l.credit), credit: safeInt(l.debit) })),
+      });
+    };
+    const r = await one(id, b.idempotencyKey);
+    const pr = partner ? await one(partner, `fx:${b.idempotencyKey}`) : null;
+    if (pr && pr.replayed !== r.replayed) throw new ApiError(409, 'conflict');
     reply.code(r.replayed ? 200 : 201);
-    return r;
+    return pr ? { ...r, partnerId: pr.id } : r;
   }));
 
   // Quick input: parse only, never posts. The client confirms and then calls /transactions.
@@ -131,20 +145,21 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
       join journal_entries e on e.id = l.entry_id
       where a.household_id = $1 and a.type in ('income','expense') and e.occurred_on >= $2 and e.occurred_on < $3
       group by a.id, a.name, a.type order by a.type, a.name`, [hid, from, to]);
-    const balances = await q.query<{ id: string; name: string; type: string; balance: string }>(`
-      select a.id, a.name, a.type,
+    const balances = await q.query<{ id: string; name: string; type: string; currency: string; balance: string }>(`
+      select a.id, a.name, a.type, a.currency,
         (case when a.type = 'asset' then coalesce(sum(l.debit) - sum(l.credit), 0) else coalesce(sum(l.credit) - sum(l.debit), 0) end)::text balance
       from accounts a left join journal_lines l on l.account_id = a.id
-      where a.household_id = $1 and a.type in ('asset','liability') group by a.id, a.name, a.type order by a.type, a.name`, [hid]);
+      where a.household_id = $1 and a.type in ('asset','liability') group by a.id, a.name, a.type, a.currency order by a.type, a.name`, [hid]);
     const budgets = await q.query<{ id: string; account_id: string; limit_minor: string }>(`select id, account_id, limit_minor::text from budgets where household_id = $1 and month = $2`, [hid, from]);
     const goals = await q.query<{ id: string; name: string; target_minor: string; due_on: string | null; account_id: string | null }>(
       `select id, name, target_minor::text, due_on::text, account_id from goals where household_id = $1 and closed_at is null order by created_at`, [hid]);
     const cat = flows.map(f => ({ accountId: f.id, name: f.name, type: f.type, amount: safeInt(f.amount) }));
     const income = cat.filter(c => c.type === 'income').reduce((s, c) => s + c.amount, 0);
     const expense = cat.filter(c => c.type === 'expense').reduce((s, c) => s + c.amount, 0);
-    const bal = balances.map(b => ({ accountId: b.id, name: b.name, type: b.type, balance: safeInt(b.balance) }));
-    const assets = bal.filter(b => b.type === 'asset').reduce((s, b) => s + b.balance, 0);
-    const liabilities = bal.filter(b => b.type === 'liability').reduce((s, b) => s + b.balance, 0);
+    // foreign wallets count at the latest known rate; one with no rate yet is listed but left out of the totals
+    const bal = await valuedBalances(q, hid, balances.map(b => ({ id: b.id, name: b.name, type: b.type, currency: b.currency, balance: safeInt(b.balance) })));
+    const assets = bal.filter(b => b.type === 'asset').reduce((s, b) => s + (b.balance ?? 0), 0);
+    const liabilities = bal.filter(b => b.type === 'liability').reduce((s, b) => s + (b.balance ?? 0), 0);
     for (const v of [income, expense, assets, liabilities, assets - liabilities, income - expense]) if (!Number.isSafeInteger(v)) throw new ApiError(422, 'invariant_violation', 'amount exceeds safe range');
     return {
       month, income, expense, net: income - expense, categories: cat,
@@ -179,9 +194,10 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
     const out = days.map(r => ({ date: r.d, income: safeInt(r.income), expense: safeInt(r.expense) }));
     const income = out.reduce((s, r) => s + r.income, 0), expense = out.reduce((s, r) => s + r.expense, 0);
     if (!Number.isSafeInteger(income) || !Number.isSafeInteger(expense)) throw new ApiError(422, 'invariant_violation', 'amount exceeds safe range');
+    const fx = await fxFor(q, entries as { id: string; reverses_entry_id: string | null }[]);
     return {
       month, income, expense, net: income - expense, days: out, truncated: fetched.length > 500,
-      entries: entries.map(x => ({ ...x, lines: lines.filter(l => l.entry_id === x.id).map(l => ({ account_id: l.account_id, debit: safeInt(l.debit), credit: safeInt(l.credit) })) })),
+      entries: entries.map(x => ({ ...x, fx: fx.get(x.id) ?? null, lines: lines.filter(l => l.entry_id === x.id).map(l => ({ account_id: l.account_id, debit: safeInt(l.debit), credit: safeInt(l.credit) })) })),
     };
   }));
 

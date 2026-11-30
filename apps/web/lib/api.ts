@@ -62,15 +62,18 @@ export interface Consent { kind: 'terms' | 'privacy' | 'marketing_email'; versio
 export const newKey = () => crypto.randomUUID();
 
 export interface Me { user: { id: string; locale: string; timezone: string; displayName: string | null }; households: { id: string; name: string; kind: string; role: string }[] }
-export interface Account { id: string; name: string; type: 'asset' | 'liability' | 'income' | 'expense' | 'equity'; currency: string; visibility: string; private: boolean }
+export interface Account { id: string; name: string; type: 'asset' | 'liability' | 'income' | 'expense' | 'equity'; currency: string; visibility: string; private: boolean; system_key?: string | null }
 export interface Summary {
   month: string; income: number; expense: number; net: number;
   categories: { accountId: string; name: string; type: string; amount: number }[];
-  netWorth: { assets: number; liabilities: number; net: number; accounts: { accountId: string; name: string; type: string; balance: number }[] };
+  netWorth: { assets: number; liabilities: number; net: number; accounts: { accountId: string; name: string; type: string; currency: string; native: number; balance: number | null; rate: string | null; rateAsOf: string | null }[] };
   budgets: { id: string; accountId: string; limit: number; spent: number; remaining: number; over: boolean }[];
   goals: { id: string; name: string; target: number; saved: number; dueOn: string | null; percent: number }[];
 }
-export interface Entry { id: string; occurred_on: string; memo: string | null; visibility: string; reverses_entry_id: string | null; lines: { account_id: string; debit: number; credit: number }[] }
+export interface Entry { id: string; occurred_on: string; memo: string | null; visibility: string; reverses_entry_id: string | null; lines: { account_id: string; debit: number; credit: number }[]; fx?: EntryFx | null }
+export interface EntryFx { currency: string; amount: number; rate: string; base: number; accountId: string | null; role: 'base' | 'foreign'; partnerId: string | null }
+export interface FxInfo { base: string; currencies: { code: string; exp: number }[]; rates: { currency: string; rate: string; asOf: string; source: string }[]; history: { currency: string; rate: string; asOf: string }[] }
+export interface Reconcile { account: { id: string; name: string; type: string; currency: string }; asOf: string; book: number; since: string | null; movements: { entryId: string; occurredOn: string; memo: string | null; amount: number }[]; truncated: boolean; history: { id: string; asOf: string; statement: number; book: number; adjusted: boolean; createdAt: string }[] }
 
 export type Role = 'owner' | 'admin' | 'member' | 'viewer';
 export interface Member { userId: string; role: Role; displayName: string | null; joinedAt: string; me: boolean }
