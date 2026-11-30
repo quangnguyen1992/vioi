@@ -8,6 +8,8 @@ import { newToken, sha256 } from './crypto.ts';
 import { ApiError, toHttp } from './errors.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { ledgerRoutes } from './routes/ledger.ts';
+import { moneyRoutes } from './routes/money.ts';
+import { planningRoutes } from './routes/planning.ts';
 
 // OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
@@ -160,6 +162,8 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   }));
 
   ledgerRoutes(app, { db, asUser, requireUser });
+  moneyRoutes(app, { asUser });
+  planningRoutes(app, { asUser, now });
   adminRoutes(app, { db, config, rate });
   return app;
 }

@@ -1,6 +1,7 @@
 // The one way the API writes money movements. Lines go in a single INSERT (the database validates each
 // statement: balanced, one currency, private-account rules, reversal mirror). Replays by idempotency key
 // return the original entry. Visibility is derived from the accounts, never taken from the client.
+import { createHash } from 'node:crypto';
 import type { Q } from '../db.ts';
 import { ApiError } from '../errors.ts';
 
@@ -15,9 +16,20 @@ export async function visibleAccounts(q: Q, hid: string, ids: string[]) {
   return new Map(rows.map(r => [r.id, r]));
 }
 
+/** Canonical digest of what the client asked for; line order does not matter. */
+export function requestDigest(p: PostInput) {
+  const lines = p.lines.map(l => `${l.accountId}:${l.debit ?? 0}:${l.credit ?? 0}`).sort();
+  return createHash('sha256').update(JSON.stringify([p.occurredOn, p.memo ?? null, p.reverses ?? null, lines])).digest();
+}
+
 export async function postEntry(q: Q, userId: string, hid: string, p: PostInput): Promise<{ id: string; replayed: boolean }> {
-  const [prior] = await q.query<{ id: string }>(`select id from journal_entries where household_id = $1 and idempotency_key = $2`, [hid, p.idempotencyKey]);
-  if (prior) return { id: prior.id, replayed: true };
+  const digest = requestDigest(p);
+  const [prior] = await q.query<{ id: string; request_digest: Buffer | Uint8Array | null }>(
+    `select id, request_digest from journal_entries where household_id = $1 and idempotency_key = $2`, [hid, p.idempotencyKey]);
+  if (prior) {
+    if (!prior.request_digest || !Buffer.from(prior.request_digest).equals(digest)) throw new ApiError(409, 'idempotency_mismatch');
+    return { id: prior.id, replayed: true };
+  }
   const accts = await visibleAccounts(q, hid, p.lines.map(l => l.accountId));
   const currencies = new Set([...accts.values()].map(x => x.currency));
   if (currencies.size !== 1) throw new ApiError(422, 'invariant_violation', 'mixed currencies');
@@ -26,8 +38,8 @@ export async function postEntry(q: Q, userId: string, hid: string, p: PostInput)
   let id: string;
   try {
     const rows = await q.query<{ id: string }>(
-      `insert into journal_entries(household_id, created_by, visibility, occurred_on, memo, idempotency_key, currency, reverses_entry_id) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-      [hid, userId, visibility, p.occurredOn, p.memo ?? null, p.idempotencyKey, currency, p.reverses ?? null]);
+      `insert into journal_entries(household_id, created_by, visibility, occurred_on, memo, idempotency_key, currency, reverses_entry_id, request_digest) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+      [hid, userId, visibility, p.occurredOn, p.memo ?? null, p.idempotencyKey, currency, p.reverses ?? null, digest]);
     id = rows[0]!.id;
   } catch (e) {
     // the key exists but is not visible (another member's private entry), or the target is already reversed

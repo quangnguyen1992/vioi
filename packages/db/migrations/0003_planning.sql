@@ -4,6 +4,10 @@
 -- accounts must be visible to the caller (RLS-filtered subquery), so a row can never point at another
 -- member's private account; budgets and goals reference shared accounts only.
 
+-- Idempotent replay must not silently return a different entry: the API stores a SHA-256 digest of the
+-- canonical request and answers a replay with a different payload with 409 (interim review M1 #5).
+alter table journal_entries add column request_digest bytea check (length(request_digest) = 32);
+
 create function keep_household() returns trigger language plpgsql set search_path = pg_catalog, pg_temp as $$ begin
   if new.household_id <> old.household_id or new.created_by <> old.created_by then
     raise exception 'household and creator are immutable' using errcode = '23514';
@@ -82,18 +86,23 @@ create policy goals_delete on goals for delete using (can_write(household_id));
 
 -- a private rule (touching a private account) is visible only to its creator
 create policy recurring_read on recurring_rules for select using (is_member(household_id) and (visibility = 'shared' or created_by = app_user_id()));
+-- Both accounts must be visible to the caller (RLS on accounts hides other members' private accounts) and
+-- the rule's visibility is derived from them: private exactly when it touches a private account.
+create function recurring_visibility_ok(p_from uuid, p_to uuid, p_vis text) returns boolean language sql stable
+set search_path = pg_catalog, pg_temp as $$
+  select (select count(*) from public.accounts a where a.id in (p_from, p_to)) = 2
+     and p_vis = case when exists (select 1 from public.accounts a where a.id in (p_from, p_to) and a.visibility = 'private')
+                      then 'private' else 'shared' end $$;
 create policy recurring_insert on recurring_rules for insert with check (can_write(household_id) and created_by = app_user_id()
-  and exists (select 1 from accounts a where a.id = from_account_id) and exists (select 1 from accounts a where a.id = to_account_id)
-  and (visibility = 'private' or not exists (select 1 from accounts a where a.id in (from_account_id, to_account_id) and a.visibility = 'private')));
+  and recurring_visibility_ok(from_account_id, to_account_id, visibility));
 create policy recurring_update on recurring_rules for update
   using (can_write(household_id) and (visibility = 'shared' or created_by = app_user_id()))
-  with check (can_write(household_id)
-    and exists (select 1 from accounts a where a.id = from_account_id) and exists (select 1 from accounts a where a.id = to_account_id)
-    and (visibility = 'private' or not exists (select 1 from accounts a where a.id in (from_account_id, to_account_id) and a.visibility = 'private')));
+  with check (can_write(household_id) and recurring_visibility_ok(from_account_id, to_account_id, visibility));
 create policy recurring_delete on recurring_rules for delete using (can_write(household_id) and (visibility = 'shared' or created_by = app_user_id()));
 
 -- ---------- privileges ----------
-revoke execute on function keep_household() from public;
+revoke execute on function keep_household(), recurring_visibility_ok(uuid, uuid, text) from public;
+grant execute on function recurring_visibility_ok(uuid, uuid, text) to vioi_app;
 grant select, insert, update, delete on budgets, goals, recurring_rules to vioi_app;
 insert into runtime_grants(table_name, privilege) values
   ('budgets','SELECT'), ('budgets','INSERT'), ('budgets','UPDATE'), ('budgets','DELETE'),

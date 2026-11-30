@@ -3,7 +3,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database } from '../db.ts';
 import type { AsUser, Auth } from '../app.ts';
-import { ApiError } from '../errors.ts';
+import { postEntry } from '../ledger/post.ts';
 
 const UUID = { type: 'string', format: 'uuid' } as const;
 const MONEY = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } as const;
@@ -41,25 +41,9 @@ export function ledgerRoutes(app: FastifyInstance, d: { db: Database; asUser: As
   }, async (req, reply) => asUser(req, async (q, a) => {
     const { hid } = req.params as { hid: string };
     const b = req.body as { occurredOn: string; memo?: string; idempotencyKey: string; lines: { accountId: string; debit?: number; credit?: number }[] };
-    // replay: the same key returns the original entry (only if the caller created it)
-    const [prior] = await q.query<{ id: string }>(`select id from journal_entries where household_id = $1 and idempotency_key = $2`, [hid, b.idempotencyKey]);
-    if (prior) return { id: prior.id, replayed: true };
-    const ids = [...new Set(b.lines.map(l => l.accountId))];
-    const accts = await q.query<{ id: string; currency: string; private: boolean }>(
-      `select id, currency, (visibility = 'private') as private from accounts where household_id = $1 and id = any($2::uuid[])`, [hid, ids]);
-    if (accts.length !== ids.length) throw new ApiError(422, 'invalid_reference');
-    const currencies = new Set(accts.map(x => x.currency));
-    if (currencies.size !== 1) throw new ApiError(422, 'invariant_violation', 'mixed currencies');
-    const currency = accts[0]!.currency, visibility = accts.some(x => x.private) ? 'private' : 'shared';
-    const [e] = await q.query<{ id: string }>(
-      `insert into journal_entries(household_id, created_by, visibility, occurred_on, memo, idempotency_key, currency) values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-      [hid, a.userId, visibility, b.occurredOn, b.memo ?? null, b.idempotencyKey, currency]);
-    // contract: all lines of an entry in one INSERT (statement-level validation)
-    const params: unknown[] = [e!.id, hid, currency];
-    const values = b.lines.map(l => { params.push(l.accountId, l.debit ?? 0, l.credit ?? 0); const i = params.length; return `($1,$2,$${i - 2},$3,$${i - 1},$${i})`; });
-    await q.query(`insert into journal_lines(entry_id, household_id, account_id, currency, debit, credit) values ${values.join(',')}`, params);
-    reply.code(201);
-    return { id: e!.id, replayed: false };
+    const r = await postEntry(q, a.userId, hid, { occurredOn: b.occurredOn, memo: b.memo, idempotencyKey: b.idempotencyKey, lines: b.lines });
+    reply.code(r.replayed ? 200 : 201);
+    return r;
   }));
 
   app.get('/v1/households/:hid/entries', {
