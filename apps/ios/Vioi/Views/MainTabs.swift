@@ -82,6 +82,7 @@ struct ProfileSheet: View {
           Toggle("Ẩn số tiền", isOn: $model.hideAmounts)
           if BiometricLock.available { Toggle("Khoá bằng \(BiometricLock.label)", isOn: $model.lockEnabled) }
         }
+        if !model.demo { PlanSection() }
         if !model.demo, let on = aiOn {
           Section {
             Toggle("Gợi ý danh mục bằng AI", isOn: Binding(get: { on }, set: { v in Task { await setAI(v) } })).disabled(aiBusy)

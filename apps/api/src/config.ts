@@ -15,7 +15,7 @@ export interface ResendSettings { apiKey: string; from: string; replyTo: string 
 export type MailerKind = 'memory' | 'console' | 'resend';
 const SENDER = /^([^<>@\s][^<>]{0,60} <)?[a-z0-9._-]{1,64}@[a-z0-9.-]+\.[a-z]{2,}>?$/i;
 
-export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: MailerKind; resend: ResendSettings | null; anthropicApiKey: string | null } {
+export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: MailerKind; resend: ResendSettings | null; anthropicApiKey: string | null; appleAppId: number | null } {
   const production = env.NODE_ENV === 'production';
   const databaseUrl = env.DATABASE_URL;
   if (!databaseUrl) throw new ConfigError('DATABASE_URL is required');
@@ -42,6 +42,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
   // AI category suggestions are optional: no key means the feature is off (fail closed), a malformed key stops startup
   const anthropicApiKey = env.ANTHROPIC_API_KEY || null;
   if (anthropicApiKey !== null && !/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(anthropicApiKey)) throw new ConfigError('ANTHROPIC_API_KEY is malformed');   // value never echoed
+  // App Store purchases: the numeric Apple ID of the iPhone app (public). Absent: purchase endpoints answer 503.
+  const appleId = env.VIOI_APPLE_APP_ID || null;
+  if (appleId !== null && !/^\d{6,12}$/.test(appleId)) throw new ConfigError('VIOI_APPLE_APP_ID must be the numeric App Store app id');
   const config: Config = {
     ...(unsub ? { unsubscribeSecret: unsub } : {}),
     sessionTtlSeconds: int(env, 'VIOI_SESSION_TTL', 30 * 86400, 300, 7_776_000),
@@ -52,5 +55,5 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
     trustProxyHops: int(env, 'VIOI_TRUST_PROXY_HOPS', 0, 0, 5),
     rateScale: int(env, 'VIOI_RATE_SCALE', 1, 1, 1000),
   };
-  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: kind, resend, anthropicApiKey };
+  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: kind, resend, anthropicApiKey, appleAppId: appleId === null ? null : Number(appleId) };
 }

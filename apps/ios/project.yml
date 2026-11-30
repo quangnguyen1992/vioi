@@ -66,6 +66,9 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
 schemes:
   Vioi:
+    run:
+      # local StoreKit testing in Xcode only (Vioi Plus products mirrored from App Store Connect); never shipped
+      storeKitConfiguration: Vioi.storekit
     build:
       targets:
         Vioi: all

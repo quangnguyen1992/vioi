@@ -20,6 +20,7 @@ import { siteRoutes } from './routes/site.ts';
 import { accountRoutes } from './routes/account.ts';
 import { emailRoutes } from './routes/email.ts';
 import type { Categorizer } from './ai.ts';
+import { billingRoutes, type StoreVerifier } from './routes/billing.ts';
 
 // OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
@@ -41,6 +42,8 @@ export interface Deps {
   db: Database; config: Config;
   /** Opt-in AI category suggestions (ai.ts). Absent: quick input uses history and rules only. */
   categorizer?: Categorizer;
+  /** App Store signed-payload verifier (apple-store.ts). Absent: purchase endpoints answer 503. */
+  storeVerifier?: StoreVerifier;
 }
 
 export interface Auth { userId: string; sessionId: string; via: 'bearer' | 'cookie' }
@@ -87,6 +90,8 @@ function cookieValue(req: FastifyRequest, name: string) {
  *   me.export.user      user id          10   1 hour   GET /v1/me/export (me_export() itself also caps at 5/hour)
  *   invite.accept.user  user id          10   1 hour   POST /v1/invites/accept
  *   invite.accept.ip    client IP        30   1 hour   (same)
+ *   billing.user        user id          60   1 hour   POST /v1/billing/apple/transactions
+ *   billing.ip          client IP       300   10 min   POST /v1/billing/apple/notifications (Apple's servers)
  */
 const LIMITS = {
   'auth.start.ip': [30, 900], 'auth.start.email': [10, 3600],
@@ -97,6 +102,7 @@ const LIMITS = {
   'calc.ip': [300, 600],
   'me.delete.user': [5, 3600], 'me.export.user': [10, 3600],
   'invite.accept.user': [10, 3600], 'invite.accept.ip': [30, 3600],
+  'billing.user': [60, 3600], 'billing.ip': [300, 600],
 } as const satisfies Record<string, readonly [limit: number, windowSeconds: number]>;
 export type RateBucket = keyof typeof LIMITS;
 export type RateCheck = readonly [bucket: RateBucket, key: string];
@@ -115,7 +121,7 @@ function limiter(perMinute: number, now: () => number) {
   };
 }
 
-export function buildApp({ db, config, categorizer }: Deps): FastifyInstance {
+export function buildApp({ db, config, categorizer, storeVerifier }: Deps): FastifyInstance {
   const now = config.now ?? Date.now;
   const hops = config.trustProxyHops ?? 0;   // trust exactly N reverse-proxy hops for the client IP
   const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: hops > 0 ? (_addr: string, hop: number) => hop < hops : false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
@@ -266,6 +272,7 @@ export function buildApp({ db, config, categorizer }: Deps): FastifyInstance {
 
   ledgerRoutes(app, { db, asUser, requireUser });
   moneyRoutes(app, { asUser, categorizer });
+  billingRoutes(app, { db, asUser, verifier: storeVerifier, limit: (req, key, a) => key === 'user' ? dbRate([['billing.user', a!.userId]]) : dbRate([['billing.ip', req.ip]]) });
   fxRoutes(app, { asUser });
   planningRoutes(app, { asUser, now });
   householdRoutes(app, { asUser, dbRate, requireUser });

@@ -2,7 +2,7 @@
 // and HttpOnly with no CORS). Each function instance builds the Fastify app once and forwards /v1/* to it with
 // inject(). The database is reached only through the two runtime logins; owner credentials stay in the build.
 import pg from 'pg';
-import { AnthropicCategorizer, SENDER_MAP, buildApp, drainOutbox, loadConfig, pgDatabase, pgMailerDatabase, ResendMailer, MemoryMailer, type Mailer, type MailerDatabase } from '@vioi/api';
+import { AnthropicCategorizer, AppleStoreVerifier, SENDER_MAP, buildApp, drainOutbox, loadConfig, pgDatabase, pgMailerDatabase, ResendMailer, MemoryMailer, type Mailer, type MailerDatabase } from '@vioi/api';
 import type { FastifyInstance } from 'fastify';
 
 export const embedded = () => process.env.VIOI_EMBEDDED_API === '1';
@@ -23,7 +23,7 @@ async function start(): Promise<Runtime> {
   if (!base) throw new Error('DATABASE_URL is not configured');
   const appPw = env.VIOI_DB_APP_PASSWORD, mailPw = env.VIOI_DB_MAILER_PASSWORD;
   if (!appPw || !mailPw) throw new Error('runtime database passwords are not configured');
-  const { config, databaseUrl, mailerDatabaseUrl, resend, anthropicApiKey } = loadConfig({
+  const { config, databaseUrl, mailerDatabaseUrl, resend, anthropicApiKey, appleAppId } = loadConfig({
     ...env,
     DATABASE_URL: loginUrl(base, 'vioi_api', appPw),
     MAILER_DATABASE_URL: loginUrl(base, 'vioi_mail_login', mailPw),
@@ -34,7 +34,8 @@ async function start(): Promise<Runtime> {
   const mailer: Mailer = resend ? new ResendMailer({ ...resend, otpMinutes: Math.round(config.otpTtlSeconds / 60), senders: env.VIOI_MAIL_LEGACY_SENDER === '1' ? null : SENDER_MAP, unsubscribeSecret: config.unsubscribeSecret ?? null }) : new MemoryMailer();
   // opt-in AI category suggestions; off when ANTHROPIC_API_KEY is not set
   const categorizer = anthropicApiKey ? new AnthropicCategorizer(anthropicApiKey, m => console.warn(m)) : undefined;
-  const app = buildApp({ db, config, ...(categorizer ? { categorizer } : {}) });
+  const storeVerifier = appleAppId ? new AppleStoreVerifier(appleAppId) : undefined;
+  const app = buildApp({ db, config, ...(categorizer ? { categorizer } : {}), ...(storeVerifier ? { storeVerifier } : {}) });
   await app.ready();
   return { app, mailDb, mailer };
 }

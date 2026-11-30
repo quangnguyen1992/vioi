@@ -9,7 +9,7 @@ import { MemoryMailer } from '../src/mailer.ts';
 import { createPgliteMailerLogin, drainOutbox, pgliteMailerDatabase } from '../src/mail-worker.ts';
 import { base32, hotp } from '../src/crypto.ts';
 
-export async function harness(over: Partial<Config> = {}, extra: Pick<Deps, 'categorizer'> = {}) {
+export async function harness(over: Partial<Config> = {}, extra: Pick<Deps, 'categorizer' | 'storeVerifier'> = {}) {
   const pg = new PGlite({ extensions: { pgcrypto } });
   for (const m of await migrations()) await pg.exec(m.sql);
   await createPgliteRuntimeLogin(pg);

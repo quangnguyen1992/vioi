@@ -9,3 +9,5 @@ export { enqueueEmail } from './email/queue.ts';
 export { loadConfig, ConfigError, type MailerKind, type ResendSettings } from './config.ts';
 export { drainOutbox, pgliteMailerDatabase, pgMailerDatabase, createPgliteMailerLogin, type MailerDatabase } from './mail-worker.ts';
 export { AnthropicCategorizer, scrubForAi, AI_MODEL, AI_FREE_MONTHLY, type Categorizer, type CategoryOption } from './ai.ts';
+export { AppleStoreVerifier, IOS_BUNDLE_ID } from './apple-store.ts';
+export { PLUS_PRODUCTS, type StoreVerifier, type StoreTransaction } from './routes/billing.ts';

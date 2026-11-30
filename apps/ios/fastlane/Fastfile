@@ -214,6 +214,102 @@ platform :ios do
   end
 
   # fastlane ios metadata khong_lien_he:true   skips review_information/ (App Store Connect needs a phone there)
+  # Vioi Plus: subscription group, two auto-renewable subscriptions (VNM only), Vietnamese and English names,
+  # prices. Idempotent. DRY=1 only prints the app id, what exists and the VND price points near the targets.
+  PLUS = [
+    { id: "app.vioi.ios.plus.monthly", ref: "Vioi Plus (thang)", period: "ONE_MONTH", level: 2, vnd: 29_000,
+      vi: ["Vioi Plus theo tháng", "Gợi ý danh mục bằng AI nhiều hơn, ủng hộ Vioi"],
+      en: ["Vioi Plus Monthly", "More AI category suggestions, support Vioi"] },
+    { id: "app.vioi.ios.plus.yearly", ref: "Vioi Plus (nam)", period: "ONE_YEAR", level: 1, vnd: 249_000,
+      vi: ["Vioi Plus theo năm", "Gợi ý danh mục bằng AI nhiều hơn, ủng hộ Vioi"],
+      en: ["Vioi Plus Yearly", "More AI category suggestions, support Vioi"] },
+  ]
+  lane :asc_plus do
+    connect
+    dry = ENV["DRY"] == "1"
+    app = Spaceship::ConnectAPI::App.find(APP_ID)
+    http = Spaceship::ConnectAPI.client.tunes_request_client
+    UI.message("App Apple ID: #{app.id}")
+    ok = lambda do |res, what|
+      UI.user_error!("#{what}: HTTP #{res.status} #{res.body.to_json[0, 600]}") unless (200..299).cover?(res.status)
+      res.body["data"]
+    end
+    groups = ok.call(http.get("v1/apps/#{app.id}/subscriptionGroups", { include: "subscriptions", limit: 10 }), "groups")
+    UI.message("Groups: #{groups.map { |g| g.dig("attributes", "referenceName") }.inspect}")
+    group = groups.find { |g| g.dig("attributes", "referenceName") == "Vioi Plus" }
+    if group.nil?
+      next UI.important("DRY: would create group Vioi Plus") if dry
+      group = ok.call(http.post("v1/subscriptionGroups", { data: { type: "subscriptionGroups", attributes: { referenceName: "Vioi Plus" },
+        relationships: { app: { data: { type: "apps", id: app.id } } } } }), "create group")
+      %w[vi en-US].each do |loc|
+        ok.call(http.post("v1/subscriptionGroupLocalizations", { data: { type: "subscriptionGroupLocalizations",
+          attributes: { name: "Vioi Plus", locale: loc }, relationships: { subscriptionGroup: { data: { type: "subscriptionGroups", id: group["id"] } } } } }), "group loc #{loc}")
+      end
+      UI.success("Created group Vioi Plus")
+    end
+    existing = ok.call(http.get("v1/subscriptionGroups/#{group["id"]}/subscriptions", { limit: 10 }), "subscriptions")
+    PLUS.each do |p|
+      sub = existing.find { |x| x.dig("attributes", "productId") == p[:id] }
+      if sub.nil?
+        next UI.important("DRY: would create #{p[:id]}") if dry
+        sub = ok.call(http.post("v1/subscriptions", { data: { type: "subscriptions",
+          attributes: { name: p[:ref], productId: p[:id], subscriptionPeriod: p[:period], familySharable: false, groupLevel: p[:level],
+                        reviewNote: "Vioi Plus raises the monthly allowance of AI category suggestions in quick input (Thu chi > + > type e.g. 'tra da via he 15k') from 30 to 300 and supports development. Turn on AI suggestions in the profile sheet first. The purchase is linked to the signed-in Vioi account." },
+          relationships: { group: { data: { type: "subscriptionGroups", id: group["id"] } } } } }), "create #{p[:id]}")
+        { "vi" => p[:vi], "en-US" => p[:en] }.each do |loc, (name, desc)|
+          ok.call(http.post("v1/subscriptionLocalizations", { data: { type: "subscriptionLocalizations",
+            attributes: { name: name, locale: loc, description: desc }, relationships: { subscription: { data: { type: "subscriptions", id: sub["id"] } } } } }), "loc #{loc}")
+        end
+        UI.success("Created #{p[:id]}")
+      end
+      points = ok.call(http.get("v1/subscriptions/#{sub["id"]}/pricePoints", { "filter[territory]" => "VNM", limit: 200 }), "price points")
+      near = points.sort_by { |pt| (pt.dig("attributes", "customerPrice").to_f - p[:vnd]).abs }.first(5)
+      UI.message("#{p[:id]} VND near #{p[:vnd]}: #{near.map { |pt| pt.dig("attributes", "customerPrice") }.inspect}")
+      exact = near.find { |pt| pt.dig("attributes", "customerPrice").to_f == p[:vnd] } or UI.user_error!("No #{p[:vnd]} VND price point")
+      next if dry
+      has_avail = begin
+        a = http.get("v1/subscriptions/#{sub["id"]}/subscriptionAvailability"); a.status == 200 && !a.body["data"].nil?
+      rescue StandardError
+        false
+      end
+      unless has_avail
+        ok.call(http.post("v1/subscriptionAvailabilities", { data: { type: "subscriptionAvailabilities", attributes: { availableInNewTerritories: false },
+          relationships: { subscription: { data: { type: "subscriptions", id: sub["id"] } },
+                           availableTerritories: { data: [{ type: "territories", id: "VNM" }] } } } }), "availability #{p[:id]}")
+        UI.success("#{p[:id]}: available in Vietnam")
+      end
+      prices = ok.call(http.get("v1/subscriptions/#{sub["id"]}/prices", { "filter[territory]" => "VNM", limit: 5 }), "prices")
+      if prices.empty?
+        ok.call(http.post("v1/subscriptionPrices", { data: { type: "subscriptionPrices", attributes: { startDate: nil, preserveCurrentPrice: false },
+          relationships: { subscription: { data: { type: "subscriptions", id: sub["id"] } },
+                           subscriptionPricePoint: { data: { type: "subscriptionPricePoints", id: exact["id"] } },
+                           territory: { data: { type: "territories", id: "VNM" } } } } }), "price #{p[:id]}")
+        UI.success("#{p[:id]}: #{p[:vnd]} VND")
+      end
+      shot = ENV["PLUS_REVIEW_SHOT"]
+      if shot && File.exist?(shot)
+        has_shot = begin
+          c = http.get("v1/subscriptions/#{sub["id"]}/appStoreReviewScreenshot"); c.status == 200 && !c.body["data"].nil?
+        rescue StandardError
+          false
+        end
+        unless has_shot
+          data = File.binread(shot)
+          r = ok.call(http.post("v1/subscriptionAppStoreReviewScreenshots", { data: { type: "subscriptionAppStoreReviewScreenshots",
+            attributes: { fileName: File.basename(shot), fileSize: data.bytesize }, relationships: { subscription: { data: { type: "subscriptions", id: sub["id"] } } } } }), "reserve shot")
+          r.dig("attributes", "uploadOperations").each do |op|
+            hdrs = op["requestHeaders"].to_h { |h| [h["name"], h["value"]] }
+            Faraday.new.run_request(op["method"].downcase.to_sym, op["url"], data.byteslice(op["offset"], op["length"]), hdrs)
+          end
+          ok.call(http.patch("v1/subscriptionAppStoreReviewScreenshots/#{r["id"]}", { data: { type: "subscriptionAppStoreReviewScreenshots", id: r["id"],
+            attributes: { uploaded: true, sourceFileChecksum: Digest::MD5.hexdigest(data) } } }), "commit shot")
+          UI.success("#{p[:id]}: review screenshot uploaded")
+        end
+      end
+      UI.message("#{p[:id]} state: #{ok.call(http.get("v1/subscriptions/#{sub["id"]}"), "state").dig("attributes", "state")}")
+    end
+  end
+
   lane :metadata do |options|
     connect
     meta = File.expand_path("metadata", __dir__)

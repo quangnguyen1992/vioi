@@ -8,7 +8,7 @@ import type { FastifyInstance } from 'fastify';
 import { memoKey, parseVietnamese, suggestCategory } from '@vioi/finance-core';
 import type { AsUser } from '../app.ts';
 import { ApiError } from '../errors.ts';
-import { AI_FREE_MONTHLY, scrubForAi, type Categorizer } from '../ai.ts';
+import { AI_FREE_MONTHLY, AI_PLUS_MONTHLY, scrubForAi, type Categorizer } from '../ai.ts';
 import { CLIENT_KEY, linesFor, postEntry, safeInt, visibleAccounts } from '../ledger/post.ts';
 import { CsvFormatError, readStatement } from '../ledger/csv.ts';
 import { FX_BODY, fxFor, fxPartner, postConverted, valuedBalances } from './fx.ts';
@@ -109,7 +109,7 @@ export function moneyRoutes(app: FastifyInstance, { asUser, categorizer }: { asU
       if (s) return { done: { parsed, suggestedAccount: { id: s.account.id, name: s.account.name }, source: 'rules' as const } };
       // AI is asked only with consent and allowance; the take is committed before the call (it counts attempts)
       if (!categorizer || accounts.length === 0) return { accounts, ai: false };
-      const [t] = await q.query<{ ok: boolean }>('select ai_assist_take($1) ok', [AI_FREE_MONTHLY]);
+      const [t] = await q.query<{ ok: boolean }>('select ai_assist_take(case when me_is_plus() then $2::int else $1::int end) ok', [AI_FREE_MONTHLY, AI_PLUS_MONTHLY]);
       return { accounts, ai: t?.ok === true };
     });
     if ('done' in local) return local.done;

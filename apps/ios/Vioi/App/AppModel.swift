@@ -25,6 +25,7 @@ final class AppModel {
   var syncNote: String?
   /// Bumped after every successful write or sync, so screens reload.
   var revision = 0
+  let plus = PlusStore()
   private var backgroundedAt: Date?
 
   init(api: APIClient = APIClient(base: APIClient.configuredBase), outbox: Outbox = .shared, cache: LocalCache = LocalCache()) {
@@ -77,6 +78,7 @@ final class AppModel {
     let saved = UserDefaults.standard.string(forKey: "vioi.household")
     householdId = m.households.contains { $0.id == saved } ? saved : m.households.first?.id
     phase = .ready
+    plus.listen(self)   // no-op in demo; delivers renewals and purchases left unfinished
   }
 
   /// Refreshes the selected book's accounts; without a connection keeps the last copy from this device.
@@ -125,6 +127,7 @@ final class AppModel {
     cache.clear()
     UserDefaults.standard.removeObject(forKey: "vioi.household")
     if demo { demo = false; DemoServer.reset(); api = APIClient(base: APIClient.configuredBase) }
+    plus.stop()
     me = nil; householdId = nil; pending = []; accounts = []; phase = .signedOut
   }
 
