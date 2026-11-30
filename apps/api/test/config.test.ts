@@ -22,7 +22,8 @@ test('missing or unsafe settings fail closed', () => {
 });
 
 test('console mailer is accepted for local development only', () => {
-  assert.equal(loadConfig({ ...ok, VIOI_MAILER: 'console' }).mailer, 'console');
-  assert.throws(() => loadConfig({ ...ok, NODE_ENV: 'production', VIOI_MAILER: 'console' }));
+  assert.equal(loadConfig({ ...ok, VIOI_MAILER: 'console', VIOI_ALLOW_DEV_MAILER: '1' }).mailer, 'console');
+  assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'console' }), /VIOI_ALLOW_DEV_MAILER/);
+  assert.throws(() => loadConfig({ ...ok, NODE_ENV: 'production', VIOI_MAILER: 'console', VIOI_ALLOW_DEV_MAILER: '1' }));
   assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'resend' }));
 });

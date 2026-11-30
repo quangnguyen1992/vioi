@@ -148,12 +148,12 @@ export function planningRoutes(app: FastifyInstance, { asUser, now = Date.now }:
   }));
 
   app.patch('/v1/households/:hid/recurring/:id', {
-    schema: { params: HID_ID, body: { type: 'object', additionalProperties: false, minProperties: 1, properties: { active: { type: 'boolean' }, amount: POSITIVE, memo: { type: 'string', maxLength: 200 } } } },
+    schema: { params: HID_ID, body: { type: 'object', additionalProperties: false, minProperties: 1, properties: { active: { type: 'boolean' }, amount: POSITIVE, memo: { type: ['string', 'null'], maxLength: 200 } } } },
   }, async req => asUser(req, async q => {
     const { hid, id } = req.params as { hid: string; id: string };
-    const b = req.body as { active?: boolean; amount?: number; memo?: string };
-    notFound(await guarded(() => q.query(`update recurring_rules set active = coalesce($3, active), amount_minor = coalesce($4, amount_minor), memo = coalesce($5, memo)
-      where id = $1 and household_id = $2 returning id`, [id, hid, b.active ?? null, b.amount ?? null, b.memo ?? null])));
+    const b = req.body as { active?: boolean; amount?: number; memo?: string | null };
+    notFound(await guarded(() => q.query(`update recurring_rules set active = coalesce($3, active), amount_minor = coalesce($4, amount_minor), memo = case when $5::boolean then nullif(btrim($6::text), '') else memo end
+      where id = $1 and household_id = $2 returning id`, [id, hid, b.active ?? null, b.amount ?? null, 'memo' in b, b.memo ?? null])));
     return { ok: true };
   }));
 

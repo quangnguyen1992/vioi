@@ -6,12 +6,12 @@ import type { FastifyInstance } from 'fastify';
 import { parseVietnamese } from '@vioi/finance-core';
 import type { AsUser } from '../app.ts';
 import { ApiError } from '../errors.ts';
-import { linesFor, postEntry, safeInt, visibleAccounts } from '../ledger/post.ts';
+import { CLIENT_KEY, linesFor, postEntry, safeInt, visibleAccounts } from '../ledger/post.ts';
 import { CsvFormatError, readStatement } from '../ledger/csv.ts';
 
 const UUID = { type: 'string', format: 'uuid' } as const;
 const HID = { type: 'object', required: ['hid'], properties: { hid: UUID } } as const;
-const KEY = { type: 'string', minLength: 8, maxLength: 128 } as const;
+const KEY = CLIENT_KEY;
 const POSITIVE = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } as const;
 
 export function monthRange(month: string): [string, string] {

@@ -309,3 +309,86 @@ function entry(a: Money, s: string, text: string): ParsedEntry {
     note: text.trim(),
   };
 }
+
+// ---------- Chia tiền (M3) ----------
+export interface SplitExpense { payer: string; shares: Readonly<Record<string, number>> }
+export interface SplitSettlement { from: string; to: string; amount: number }
+/**
+ * Net position per participant in whole đồng: paid for others minus own shares, plus settlements sent minus
+ * received. Positive = the group owes them. The total is always exactly zero when every expense's shares sum
+ * to what the payer paid (the database enforces that; here the payer is credited with the shares' sum).
+ */
+export function groupBalances(participants: readonly string[], expenses: readonly SplitExpense[], settlements: readonly SplitSettlement[]): Record<string, Money> {
+  const known = new Set(participants);
+  const who = (p: string) => { if (!known.has(p)) fail('Người tham gia không hợp lệ'); return p; };
+  const bal = new Map<string, Money>(participants.map(p => [p, 0]));
+  const add = (p: string, v: number) => bal.set(p, sum([bal.get(p)!, v]));
+  for (const e of expenses) {
+    const payer = who(e.payer);
+    for (const [p, s] of Object.entries(e.shares)) {
+      const share = amount(s, 'Phần chia', { zero: true });
+      add(who(p), -share); add(payer, share);
+    }
+  }
+  for (const s of settlements) {
+    if (who(s.from) === who(s.to)) fail('Không thể tự trả cho mình');
+    const v = amount(s.amount, 'Số tiền trả');
+    add(s.from, v); add(s.to, -v);
+  }
+  return Object.fromEntries(bal);
+}
+
+/**
+ * Greedy settle-up: repeatedly the largest debtor pays the largest creditor (ties broken by id), so the plan
+ * is deterministic, clears every balance, and uses at most n-1 transfers.
+ */
+export function settleUp(balances: Readonly<Record<string, number>>): SplitSettlement[] {
+  const entries = Object.entries(balances).map(([k, v]) => { if (!Number.isSafeInteger(v)) fail('Số dư không hợp lệ'); return [k, v] as [string, number]; });
+  if (sum(entries.map(([, v]) => v)) !== 0) fail('Tổng số dư phải bằng 0');
+  const order = (a: [string, number], b: [string, number]) => Math.abs(b[1]) - Math.abs(a[1]) || (a[0] < b[0] ? -1 : 1);
+  const cred = entries.filter(([, v]) => v > 0), debt = entries.filter(([, v]) => v < 0);
+  const plan: SplitSettlement[] = [];
+  while (cred.length && debt.length) {
+    cred.sort(order); debt.sort(order);
+    const c = cred[0]!, d = debt[0]!, v = Math.min(c[1], -d[1]);
+    plan.push({ from: d[0], to: c[0], amount: v });
+    c[1] -= v; d[1] += v;
+    if (c[1] === 0) cred.shift();
+    if (d[1] === 0) debt.shift();
+  }
+  return plan;
+}
+
+/** CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF), as 4 uppercase hex digits — the EMVCo QR checksum. */
+export function crc16ccitt(s: string): string {
+  let crc = 0xffff;
+  for (const byte of new TextEncoder().encode(s)) {
+    crc ^= byte << 8;
+    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+const emv = (tag: string, value: string) => {
+  if (value.length > 99) fail('Trường QR quá dài');
+  return tag + String(value.length).padStart(2, '0') + value;
+};
+/** Accent-free ASCII (banking apps render VietQR memos as plain ASCII), letters/digits/space only. */
+const asciiMemo = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+  .replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 25).trim();
+export interface VietQrInput { bin: string; account: string; amount?: number; memo?: string }
+/**
+ * NAPAS VietQR (EMVCo merchant-presented) payload for a transfer to a bank account (service QRIBFTTA).
+ * Display only: Vioi never initiates payments. Static (11) without an amount, dynamic (12) with one.
+ */
+export function vietQr({ bin, account, amount: amt, memo }: VietQrInput): string {
+  if (typeof bin !== 'string' || !/^\d{6}$/.test(bin)) fail('Mã ngân hàng không hợp lệ');
+  if (typeof account !== 'string' || !/^[0-9A-Za-z]{1,19}$/.test(account)) fail('Số tài khoản không hợp lệ');
+  const value = amt === undefined ? null : amount(amt, 'Số tiền');
+  const note = memo ? asciiMemo(memo) : '';
+  const s = emv('00', '01') + emv('01', value === null ? '11' : '12')
+    + emv('38', emv('00', 'A000000727') + emv('01', emv('00', bin) + emv('01', account)) + emv('02', 'QRIBFTTA'))
+    + emv('53', '704') + (value === null ? '' : emv('54', String(value))) + emv('58', 'VN')
+    + (note ? emv('62', emv('08', note)) : '') + '6304';
+  return s + crc16ccitt(s);
+}

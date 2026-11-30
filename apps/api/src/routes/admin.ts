@@ -22,7 +22,7 @@ function adminToken(req: FastifyRequest) {
   return null;
 }
 
-export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest) => void }) {
+export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest, email?: string) => void }) {
   const { db, config, rate } = d;
   const cookie = (v: string, maxAge: number) => `${ADMIN_COOKIE}=${v}; Path=/v1/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
   const requireAdmin = async (req: FastifyRequest) => {
@@ -38,8 +38,8 @@ export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Con
   app.post('/v1/admin/auth/start', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['email'], properties: { email: { type: 'string', maxLength: 254, pattern: EMAIL } } } },
   }, async req => {
-    rate(req);
     const email = (req.body as { email: string }).email.trim().toLowerCase();
+    rate(req, email);
     // admins and non-admins get the same response and the same rate limit (a decoy challenge is recorded)
     const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3) id',
       ['admin', email, config.otpTtlSeconds]))[0]!.id);

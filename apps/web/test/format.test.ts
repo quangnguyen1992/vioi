@@ -42,3 +42,12 @@ test('api client: CSRF header on unsafe methods only, errors become polite messa
 test('flow reads from the credited account to the debited one', () => {
   assert.deepEqual(flow([{ account_id: 'food', debit: 65000, credit: 0 }, { account_id: 'wallet', debit: 0, credit: 65000 }]), ['wallet', 'food']);
 });
+
+test('pickHousehold: remembered if still a member, else personal, else first, else null', async () => {
+  const { pickHousehold } = await import('../lib/pick.ts');
+  const hs = [{ id: 'g', name: 'Nhóm', kind: 'group', role: 'member' }, { id: 'p', name: 'Cá nhân', kind: 'personal', role: 'owner' }];
+  assert.equal(pickHousehold(hs, 'g')!.id, 'g');
+  assert.equal(pickHousehold(hs, 'gone')!.id, 'p');
+  assert.equal(pickHousehold([hs[0]!], null)!.id, 'g');
+  assert.equal(pickHousehold([], null), null);
+});

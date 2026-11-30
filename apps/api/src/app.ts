@@ -98,8 +98,24 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
 
   const requireUser = (req: FastifyRequest): Auth => { if (!req.auth) throw new ApiError(401, 'unauthenticated'); return req.auth; };
   /** Runs fn as the signed-in user (RLS bound). */
-  const asUser = <T>(req: FastifyRequest, fn: (q: Q, a: Auth) => Promise<T>) => { const a = requireUser(req); return db.tx(a.userId, q => fn(q, a)); };
-  const rate = (req: FastifyRequest) => { if (!allow(req.ip)) throw new ApiError(429, 'rate_limited'); };
+  /** Runs fn as the signed-in user (RLS bound). A viewer's write to their household is answered 403 up front
+   * (RLS would refuse it anyway, but as a misleading 404/422; M2 review #4). Non-members fall through to RLS. */
+  const asUser = <T>(req: FastifyRequest, fn: (q: Q, a: Auth) => Promise<T>) => {
+    const a = requireUser(req);
+    const hid = (req.params as { hid?: string } | undefined)?.hid;
+    return db.tx(a.userId, async q => {
+      if (hid && req.method !== 'GET') {
+        const [r] = await q.query<{ viewer: boolean }>('select is_member($1) and not can_write($1) as viewer', [hid]);
+        if (r?.viewer) throw new ApiError(403, 'forbidden');
+      }
+      return fn(q, a);
+    });
+  };
+  // Per client IP and, for sign-in starts, per address too: behind a proxy that is not trusted every request
+  // shares one IP, and the address bucket still stops one inbox being flooded (M2 review #3).
+  const rate = (req: FastifyRequest, email?: string) => {
+    if (!allow(req.ip) || (email !== undefined && !allow(`email:${email}`))) throw new ApiError(429, 'rate_limited');
+  };
 
   app.get('/health', async () => ({ ok: true }));
 
@@ -107,8 +123,8 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   app.post('/v1/auth/email/start', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['email'], properties: { email: { type: 'string', maxLength: 254, pattern: EMAIL } } } },
   }, async req => {
-    rate(req);
     const email = (req.body as { email: string }).email.trim().toLowerCase();
+    rate(req, email);
     // the database generates the code and queues it for the mailer worker; the API never sees it
     const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3) id',
       ['consumer', email, config.otpTtlSeconds]))[0]!.id);

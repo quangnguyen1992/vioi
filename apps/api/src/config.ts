@@ -22,6 +22,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
   // M6 adds the Google Workspace mailer behind owner authorization. Until then production cannot start.
   if (production) throw new ConfigError('no production mailer is configured (M6, needs owner authorization)');
   if (env.VIOI_MAILER !== 'memory' && env.VIOI_MAILER !== 'console') throw new ConfigError('VIOI_MAILER must be memory or console (local development only)');
+  // console prints sign-in codes; it needs a second, explicit opt-in so an unset NODE_ENV cannot enable it (M2 review #8)
+  if (env.VIOI_MAILER === 'console' && env.VIOI_ALLOW_DEV_MAILER !== '1') throw new ConfigError('VIOI_MAILER=console requires VIOI_ALLOW_DEV_MAILER=1');
   const config: Config = {
     sessionTtlSeconds: int(env, 'VIOI_SESSION_TTL', 30 * 86400, 300, 7_776_000),
     adminSessionTtlSeconds: int(env, 'VIOI_ADMIN_SESSION_TTL', 8 * 3600, 300, 43_200),

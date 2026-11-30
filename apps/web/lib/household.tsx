@@ -1,25 +1,34 @@
 'use client';
-// Loads the signed-in user's first household once per page; redirects to sign-in on 401.
-import { createContext, useContext, useEffect, useState } from 'react';
+// Loads the signed-in user's households once per page, remembers the selected one, redirects to sign-in on 401.
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiFailure, type Me } from './api.ts';
+import { pickHousehold } from './pick.ts';
 
-const Ctx = createContext<{ me: Me; hid: string; hidden: boolean; setHidden: (v: boolean) => void } | null>(null);
+type Household = Me['households'][number];
+interface HouseholdCtx { me: Me; hid: string; household: Household; select: (id: string) => void; reload: () => Promise<void>; hidden: boolean; setHidden: (v: boolean) => void }
+const Ctx = createContext<HouseholdCtx | null>(null);
 export const useHousehold = () => { const v = useContext(Ctx); if (!v) throw new Error('outside HouseholdProvider'); return v; };
+
+const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 
 export function HouseholdProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hidden, setHiddenState] = useState(false);
-  useEffect(() => {
-    try { setHiddenState(localStorage.getItem('vioi.hide') === '1'); } catch { /* storage unavailable */ }
-    api<Me>('/v1/me').then(setMe).catch((e: unknown) => {
-      if (e instanceof ApiFailure && e.status === 401) router.replace('/app/dang-nhap'); else setError(e instanceof Error ? e.message : 'Lỗi không xác định');
-    });
+  const reload = useCallback(async () => {
+    try { setMe(await api<Me>('/v1/me')); }
+    catch (e) { if (e instanceof ApiFailure && e.status === 401) router.replace('/app/dang-nhap'); else setError(e instanceof Error ? e.message : 'Lỗi không xác định'); }
   }, [router]);
-  const setHidden = (v: boolean) => { setHiddenState(v); try { localStorage.setItem('vioi.hide', v ? '1' : '0'); } catch { /* ignore */ } };
+  useEffect(() => { setHiddenState(read('vioi.hide') === '1'); setSelected(read('vioi.household')); void reload(); }, [reload]);
+  const setHidden = (v: boolean) => { setHiddenState(v); write('vioi.hide', v ? '1' : '0'); };
+  const select = (id: string) => { setSelected(id); write('vioi.household', id); };
   if (error) return <p role="alert" className="alert">{error}</p>;
   if (!me) return <p className="muted" aria-live="polite">Đang tải…</p>;
-  return <Ctx.Provider value={{ me, hid: me.households[0]!.id, hidden, setHidden }}>{children}</Ctx.Provider>;
+  const household = pickHousehold(me.households, selected);
+  if (!household) return <p role="alert" className="alert">Tài khoản của bạn chưa có sổ nào. Bạn liên hệ hỗ trợ giúp Vioi nhé.</p>;
+  return <Ctx.Provider value={{ me, hid: household.id, household, select, reload, hidden, setHidden }}>{children}</Ctx.Provider>;
 }

@@ -3,7 +3,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database } from '../db.ts';
 import type { AsUser, Auth } from '../app.ts';
-import { postEntry } from '../ledger/post.ts';
+import { CLIENT_KEY, postEntry } from '../ledger/post.ts';
 
 const UUID = { type: 'string', format: 'uuid' } as const;
 const MONEY = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } as const;
@@ -35,7 +35,7 @@ export function ledgerRoutes(app: FastifyInstance, d: { db: Database; asUser: As
   app.post('/v1/households/:hid/entries', {
     schema: { params: HID, body: { type: 'object', additionalProperties: false, required: ['occurredOn', 'idempotencyKey', 'lines'], properties: {
       occurredOn: { type: 'string', format: 'date' }, memo: { type: 'string', maxLength: 500 },
-      idempotencyKey: { type: 'string', minLength: 8, maxLength: 128 },
+      idempotencyKey: CLIENT_KEY,
       lines: { type: 'array', minItems: 2, maxItems: 200, items: { type: 'object', additionalProperties: false, required: ['accountId'], properties: {
         accountId: UUID, debit: MONEY, credit: MONEY } } } } } },
   }, async (req, reply) => asUser(req, async (q, a) => {
