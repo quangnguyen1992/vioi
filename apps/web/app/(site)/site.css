@@ -229,25 +229,7 @@
 .site textarea { font-family: inherit; font-size: 16px; }
 
 /* long-form documents */
-.doc { max-width: 720px; padding-block: var(--vi-space-8); }
-.doc h1 { font-size: 40px; }
-.doc h2 { font-size: 22px; margin-top: var(--vi-space-7); }
-.doc p, .doc li { line-height: 1.65; }
-.doc .stamp { font-size: 14px; color: var(--vi-text-muted); margin-bottom: var(--vi-space-6); }
 .draft-note { border-left: 3px solid var(--vi-butter-400); background: var(--vi-surface); padding: var(--vi-space-3) var(--vi-space-4); border-radius: 0 var(--vi-radius-sm) var(--vi-radius-sm) 0; color: var(--vi-text); }
-
-.plan { border: 1px solid var(--vi-border-strong); border-radius: var(--vi-radius-lg); padding: var(--vi-space-6); max-width: 520px; }
-.plan .price { font-size: 40px; font-weight: 600; color: var(--vi-text-strong); margin: var(--vi-space-2) 0 var(--vi-space-4); }
-.plan ul { padding-left: 1.2em; margin: 0 0 var(--vi-space-5); }
-.plan li { margin-bottom: var(--vi-space-2); }
-
-/* calculator */
-.calc { display: grid; grid-template-columns: 360px 1fr; gap: var(--vi-space-7); align-items: start; padding-bottom: var(--vi-space-8); }
-.calc form { display: grid; gap: var(--vi-space-4); }
-.figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--vi-space-4); margin-bottom: var(--vi-space-5); }
-.figures div { border-top: 1px solid var(--vi-border-strong); padding-top: var(--vi-space-3); }
-.figures small { display: block; color: var(--vi-text-muted); font-size: 14px; }
-.figures strong { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vi-text-strong); }
 
 .site-foot { border-top: 1px solid var(--vi-border); padding: var(--vi-space-7) 0; font-size: 14px; }
 .foot-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--vi-space-6); }
@@ -268,7 +250,6 @@
   .ledger-grid, .principles ol, .fg-items { grid-template-columns: 1fr; gap: var(--vi-space-5); }
   .about-company dl { grid-template-columns: 1fr 1fr; }
   .ledger-band, .promises-band { padding-block: var(--vi-space-8); }
-  .doc h1 { font-size: 32px; }
   .site h2 { font-size: 24px; }
   .foot-grid { grid-template-columns: 1fr; }
   .figures { grid-template-columns: 1fr 1fr; }

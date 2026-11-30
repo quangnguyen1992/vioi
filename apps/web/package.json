@@ -18,7 +18,8 @@
     "react-dom": "19.3.1",
     "@vioi/api": "workspace:*",
     "pg": "^8.23.1",
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.8",
+    "@vioi/finance-core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -42,6 +42,9 @@ importers:
       '@vioi/api':
         specifier: workspace:*
         version: link:../api
+      '@vioi/finance-core':
+        specifier: workspace:*
+        version: link:../../packages/finance-core
       '@vioi/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
