@@ -17,6 +17,7 @@ import { calcRoutes } from './routes/calc.ts';
 import { planningRoutes } from './routes/planning.ts';
 import { siteRoutes } from './routes/site.ts';
 import { accountRoutes } from './routes/account.ts';
+import { emailRoutes } from './routes/email.ts';
 
 // OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
@@ -30,6 +31,8 @@ export interface Config {
   trustProxyHops?: number;
   /** Multiplier on every shared (Postgres) rate limit below. 1 in production; tests raise it. */
   rateScale?: number;
+  /** HMAC secret for marketing unsubscribe links (VIOI_UNSUBSCRIBE_SECRET, 32+ chars). Absent: the unsubscribe routes are off and marketing mail is refused. */
+  unsubscribeSecret?: string;
   now?: () => number;
 }
 export interface Deps { db: Database; config: Config }
@@ -263,6 +266,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   splitRoutes(app, { asUser });
   calcRoutes(app, { rate: async req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); await dbRate([['calc.ip', req.ip]]); } });
   siteRoutes(app, { db, email: EMAIL, rate: async (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); await dbRate([['site.ip', req.ip], ['site.email', email]]); } });
+  emailRoutes(app, { db, secret: config.unsubscribeSecret ?? null, rate: async req => { if (!allowSite(req.ip)) throw new ApiError(429, 'rate_limited'); await dbRate([['site.ip', req.ip]]); } });
   accountRoutes(app, { asUser, requireUser, now, dbRate, clearCookie: () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.cookieSecure ? '; Secure' : ''}` });
   adminRoutes(app, { db, config, rate, dbRate });
   adminToolsRoutes(app, { db, asUser });

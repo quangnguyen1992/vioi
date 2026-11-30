@@ -14,3 +14,4 @@ public/
 .next/
 apps/web/next-env.d.ts
 *.tsbuildinfo
+.email-preview/

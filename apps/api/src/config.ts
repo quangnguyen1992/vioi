@@ -37,7 +37,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
   }
   // console prints sign-in codes; it needs a second, explicit opt-in so an unset NODE_ENV cannot enable it (M2 review #8)
   if (env.VIOI_MAILER === 'console' && env.VIOI_ALLOW_DEV_MAILER !== '1') throw new ConfigError('VIOI_MAILER=console requires VIOI_ALLOW_DEV_MAILER=1');
+  const unsub = env.VIOI_UNSUBSCRIBE_SECRET;
+  if (unsub !== undefined && unsub.length < 32) throw new ConfigError('VIOI_UNSUBSCRIBE_SECRET must be at least 32 characters');
   const config: Config = {
+    ...(unsub ? { unsubscribeSecret: unsub } : {}),
     sessionTtlSeconds: int(env, 'VIOI_SESSION_TTL', 30 * 86400, 300, 7_776_000),
     adminSessionTtlSeconds: int(env, 'VIOI_ADMIN_SESSION_TTL', 8 * 3600, 300, 43_200),
     otpTtlSeconds: int(env, 'VIOI_OTP_TTL', 600, 60, 900),
