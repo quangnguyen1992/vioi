@@ -7,6 +7,7 @@ import type { Database, Q } from './db.ts';
 import { newToken, sha256 } from './crypto.ts';
 import { ApiError, toHttp } from './errors.ts';
 import { adminRoutes } from './routes/admin.ts';
+import { adminToolsRoutes } from './routes/admin-tools.ts';
 import { ledgerRoutes } from './routes/ledger.ts';
 import { moneyRoutes } from './routes/money.ts';
 import { householdRoutes } from './routes/households.ts';
@@ -196,6 +197,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   calcRoutes(app, { rate: req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); } });
   siteRoutes(app, { db, email: EMAIL, rate: (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); } });
   adminRoutes(app, { db, config, rate });
+  adminToolsRoutes(app, { db, asUser });
   return app;
 }
 

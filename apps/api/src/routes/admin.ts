@@ -22,10 +22,9 @@ function adminToken(req: FastifyRequest) {
   return null;
 }
 
-export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest, email?: string) => void }) {
-  const { db, config, rate } = d;
-  const cookie = (v: string, maxAge: number) => `${ADMIN_COOKIE}=${v}; Path=/v1/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
-  const requireAdmin = async (req: FastifyRequest) => {
+/** Resolves the admin session cookie (CSRF header required on unsafe methods) to { admin_id, role, tokenHash }, or throws 401/403. */
+export function adminAuth(db: Database) {
+  return async (req: FastifyRequest) => {
     if (!['GET', 'HEAD'].includes(req.method) && req.headers[CSRF_HEADER] !== '1') throw new ApiError(403, 'csrf');
     const t = adminToken(req);
     if (!t) throw new ApiError(401, 'unauthenticated');
@@ -34,6 +33,12 @@ export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Con
     if (!r) throw new ApiError(401, 'unauthenticated');
     return { ...r, tokenHash: h };
   };
+}
+
+export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest, email?: string) => void }) {
+  const { db, config, rate } = d;
+  const cookie = (v: string, maxAge: number) => `${ADMIN_COOKIE}=${v}; Path=/v1/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
+  const requireAdmin = adminAuth(db);
 
   app.post('/v1/admin/auth/start', {
     schema: { body: { type: 'object', additionalProperties: false, required: ['email'], properties: { email: { type: 'string', maxLength: 254, pattern: EMAIL } } } },
