@@ -3,6 +3,8 @@
 //  - loanSchedule: cumulative-rounded principal (oracle can leave a final balloon) and exact half-up interest
 //  - affordability: status judged on the largest scheduled payment; extra worst-case fields
 //  - journalBalance: zero-only lines rejected like the database (generator uses positive sides only)
+//  - parseVietnamese: amount and kind must match; the category now names the book's default categories
+//    (categorize.ts, tested in categorize.test.ts) instead of the alpha's three buckets
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as port from '../src/index.ts';
@@ -65,7 +67,7 @@ test('parity: loanSchedule and affordability (300 cases)', () => {
 });
 test('parity: valuation, pnl, parseVietnamese', () => {
   const inputs = ['cà phê 65k', 'lương 2 củ rưỡi', '1 triệu 2 ăn trưa', 'grab 45 nghìn', '-50k', '50k 60k', 'tiền nhà 5tr5', 'xăng 1,5 triệu', '12', 'abc', 'ăn 0k', '9999999999 triệu', 'cành 2 cành'];
-  for (const t of [...inputs, 42, null, 'x'.repeat(1001)]) same(`parse ${String(t)}`, m => m.parseVietnamese(t));
+  for (const t of [...inputs, 42, null, 'x'.repeat(1001)]) same(`parse ${String(t)}`, m => { const r = m.parseVietnamese(t); return r && { ...r, category: undefined }; });
   for (let i = 0; i < 200; i++) {
     const comps = Array.from({ length: int(0, 5) }, () => ({ source: pick(['listing A', '', ' ']), date: pick(['2026-10-01', 'bad', '']), area: int(-1, 200), price: int(0, 2e10) }));
     const vin = { area: int(0, 500), comparables: comps, manualPrice: pick([null, 5e7]), adjustment: int(-31, 31) }; same('valuation', m => m.valuation(vin));

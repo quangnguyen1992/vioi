@@ -24,7 +24,7 @@ struct OverviewView: View {
         Section("Chi theo danh mục") {
           let cats = s.categories.filter { $0.type == "expense" && $0.amount > 0 }.sorted { $0.amount > $1.amount }
           if cats.isEmpty { Text("Chưa có khoản chi nào trong tháng này.").foregroundStyle(Theme.textMuted) }
-          ForEach(cats, id: \.accountId) { c in MoneyRow(label: c.name, value: model.money(c.amount)) }
+          ForEach(cats, id: \.accountId) { c in MoneyRow(label: c.name, value: model.money(c.amount), icon: c.name) }
         }
         Section("Tài sản ròng") {
           MoneyRow(label: "Tài sản", value: model.money(s.netWorth.assets))

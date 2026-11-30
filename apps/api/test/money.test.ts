@@ -91,6 +91,28 @@ test('quick input parses Vietnamese amounts and never posts', async () => {
   assert.equal((await post(A, `${H}/quick-parse`, { text: 'x'.repeat(501) })).statusCode, 400);
 });
 
+test('quick input suggests a category from history first, then keyword rules, never across books', async () => {
+  const rules = (await post(A, `${H}/quick-parse`, { text: 'cà phê 65k' })).json();
+  assert.deepEqual([rules.suggestedAccount.id, rules.source], [coffee, 'rules']);
+  assert.equal((await post(A, `${H}/quick-parse`, { text: 'ca phe sua da 30k' })).json().suggestedAccount.id, coffee);
+  assert.equal((await post(A, `${H}/quick-parse`, { text: 'lương tháng 11 20tr' })).json().suggestedAccount.id, salary);
+  const none = (await post(A, `${H}/quick-parse`, { text: 'trà đá vỉa hè 15k' })).json();
+  assert.deepEqual([none.suggestedAccount, none.source], [null, null]);
+  // once the person files it under food, the same words (any amount, no accents) follow their choice
+  const tea = await tx(A, { kind: 'expense', amount: 15_000, accountId: cash, otherAccountId: food, memo: 'Trà đá vỉa hè 15k', occurredOn: '2026-07-01' });
+  assert.equal(tea.statusCode, 201);
+  const learnt = (await post(A, `${H}/quick-parse`, { text: 'tra da via he 20k' })).json();
+  assert.deepEqual([learnt.suggestedAccount.id, learnt.source, learnt.parsed.amount], [food, 'history', 20_000]);
+  // a reversed entry is not history
+  const wrong = (await tx(A, { kind: 'expense', amount: 9_000, accountId: cash, otherAccountId: coffee, memo: 'Bánh tráng trộn 9k', occurredOn: '2026-07-01' })).json().id;
+  assert.equal((await post(A, `${H}/entries/${wrong}/reverse`, { idempotencyKey: 'rev-btt-0001' })).statusCode, 201);
+  assert.equal((await post(A, `${H}/quick-parse`, { text: 'banh trang tron 9k' })).json().source, null);
+  // another book's history and categories are never used
+  assert.equal((await post(B, `/v1/households/${B.household}/quick-parse`, { text: 'tra da via he 20k' })).json().suggestedAccount, null);
+  // leave the balances of the later summary tests untouched
+  assert.equal((await post(A, `${H}/entries/${tea.json().id}/reverse`, { idempotencyKey: 'rev-tea-0001' })).statusCode, 201);
+});
+
 test('monthly summary matches an independent recomputation of the November fixtures', async () => {
   const s = (await get(A, `${H}/summary?month=2026-11`)).json();
   // fixtures: +20,000,000 salary; −65,000 coffee; −250,000 food on card; +50,000 refund on food; the 30,000 replay entry was reversed

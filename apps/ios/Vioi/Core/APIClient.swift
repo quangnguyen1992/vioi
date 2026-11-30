@@ -102,7 +102,7 @@ struct AssetsOverview: Codable {
 struct QuickParse: Codable {
   struct Parsed: Codable { let kind: String; let amount: Int; let category: String?; let note: String? }
   struct Suggested: Codable { let id: String; let name: String }
-  let parsed: Parsed?; let suggestedAccount: Suggested?
+  let parsed: Parsed?; let suggestedAccount: Suggested?; let source: String?
 }
 struct TransactionBody: Codable, Equatable {
   let kind: String; let amount: Int; let accountId: String; let otherAccountId: String; let occurredOn: String; let memo: String?; let idempotencyKey: String

@@ -1,9 +1,10 @@
 // M2 money routes: simple transactions, reversal, Vietnamese quick input, CSV import, monthly summary.
 // All queries run as the signed-in user (RLS). Arithmetic on amounts is integer only (SQL bigint/numeric,
-// converted with safeInt); nothing is estimated or delegated to AI.
+// converted with safeInt); nothing is estimated or delegated to AI. Quick input only
+// suggests a category (history, then keyword rules); amounts always come from the deterministic parser.
 import { createHash } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { parseVietnamese } from '@vioi/finance-core';
+import { memoKey, parseVietnamese, suggestCategory } from '@vioi/finance-core';
 import type { AsUser } from '../app.ts';
 import { ApiError } from '../errors.ts';
 import { CLIENT_KEY, linesFor, postEntry, safeInt, visibleAccounts } from '../ledger/post.ts';
@@ -77,16 +78,33 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
   }));
 
   // Quick input: parse only, never posts. The client confirms and then calls /transactions.
+  // Category suggestion, in order: the person's own history (the latest visible entry whose memo has the same words,
+  // amounts and accents ignored), then the shared keyword rules over this book's categories. Only a suggestion; the
+  // person confirms the category before anything is posted. The amount always comes from the deterministic parser.
   app.post('/v1/households/:hid/quick-parse', {
     schema: { params: HID, body: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string', minLength: 1, maxLength: 500 } } } },
   }, async req => asUser(req, async q => {
     const { hid } = req.params as { hid: string };
-    const parsed = parseVietnamese((req.body as { text: string }).text);
+    const text = (req.body as { text: string }).text;
+    const parsed = parseVietnamese(text);
     if (!parsed) return { parsed: null };
     const type = parsed.kind === 'income' ? 'income' : 'expense';
-    const [match] = await q.query<{ id: string; name: string }>(
-      `select id, name from accounts where household_id = $1 and type = $2 and lower(name) = lower($3) order by created_at limit 1`, [hid, type, parsed.category]);
-    return { parsed, suggestedAccount: match ?? null };
+    const key = memoKey(text);
+    if (key) {
+      const recent = await q.query<{ memo: string; id: string; name: string }>(
+        `select e.memo, a.id, a.name from journal_entries e
+           join journal_lines l on l.entry_id = e.id join accounts a on a.id = l.account_id
+          where e.household_id = $1 and a.type = $2 and e.memo is not null and e.reverses_entry_id is null
+            and not exists (select 1 from journal_entries r where r.reverses_entry_id = e.id)
+          order by e.created_at desc limit 300`, [hid, type]);
+      const hit = recent.find(r => memoKey(r.memo) === key);
+      if (hit) return { parsed, suggestedAccount: { id: hit.id, name: hit.name }, source: 'history' };
+    }
+    const accounts = await q.query<{ id: string; name: string; type: string }>(
+      `select id, name, type from accounts where household_id = $1 and type = $2 order by created_at`, [hid, type]);
+    const s = suggestCategory(text, type, accounts);
+    if (s) return { parsed, suggestedAccount: { id: s.account.id, name: s.account.name }, source: 'rules' };
+    return { parsed, suggestedAccount: null, source: null };
   }));
 
   // CSV import: preview (default) or commit. Each row gets a deterministic idempotency key, so importing the

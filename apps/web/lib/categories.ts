@@ -5,32 +5,20 @@ export type CatGlyph = 'food' | 'coffee' | 'car' | 'home' | 'shopping' | 'bill' 
   | 'gift' | 'kids' | 'beauty' | 'travel' | 'phone' | 'salary' | 'bonus' | 'tag' | 'wallet' | 'card' | 'transfer';
 export type Tone = 1 | 2 | 3 | 4 | 5 | 6;
 
-export const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+// One vocabulary for names everywhere (web, API, iPhone): finance-core's NAME_RULES.
+import { nameConcept, plain, type Concept } from '@vioi/finance-core';
+export { plain };
 
-const RULES: [RegExp, CatGlyph, Tone][] = [
-  [/ca phe|cafe|coffee|tra sua|tra chanh/, 'coffee', 4],
-  [/an uong|an sang|an trua|an toi|com|bun|pho|nha hang|do an|thuc pham|an vat|\ban\b|food/, 'food', 2],
-  [/du lich|ve may bay|khach san|travel/, 'travel', 3],
-  [/di lai|xang|grab|taxi|gui xe|xe buyt|\bxe\b|transport|ve tau/, 'car', 3],
-  [/dien thoai|internet|wifi|4g|cuoc/, 'phone', 3],
-  [/hoa don|dien|nuoc|gas|bill|phi dich vu|quan ly/, 'bill', 4],
-  [/nha|thue nha|tien nha|sua nha|noi that|home|rent/, 'home', 1],
-  [/mua sam|quan ao|giay|sieu thi|shopping|do dung/, 'shopping', 6],
-  [/suc khoe|thuoc|benh vien|y te|kham|bao hiem/, 'health', 2],
-  [/giao duc|hoc|sach|khoa hoc|truong/, 'education', 1],
-  [/giai tri|phim|game|nhac|the thao|gym/, 'fun', 6],
-  [/qua|bieu|hieu hi|cuoi|sinh nhat|tu thien/, 'gift', 2],
-  [/con cai|tre em|em be|sua bot|\bcon\b/, 'kids', 4],
-  [/lam dep|cat toc|spa|my pham/, 'beauty', 6],
-  [/luong|salary/, 'salary', 5],
-  [/thuong|bonus|lai|co tuc|dau tu|hoa hong/, 'bonus', 5],
-];
+const TONE: Record<Concept, Tone> = {
+  coffee: 4, food: 2, travel: 3, car: 3, phone: 3, bill: 4, home: 1, shopping: 6, health: 2, education: 1, fun: 6,
+  gift: 2, kids: 4, beauty: 6, salary: 5, bonus: 5,
+};
 
 export function categoryLook(name: string, type: string): { glyph: CatGlyph; tone: Tone } {
   if (type === 'asset') return { glyph: 'wallet', tone: 1 };
   if (type === 'liability') return { glyph: 'card', tone: 2 };
-  const n = plain(name);
-  for (const [re, glyph, tone] of RULES) if (re.test(n)) return { glyph, tone };
+  const c = nameConcept(name);
+  if (c) return { glyph: c, tone: TONE[c] };
   return type === 'income' ? { glyph: 'bonus', tone: 5 } : { glyph: 'tag', tone: 5 };
 }
 

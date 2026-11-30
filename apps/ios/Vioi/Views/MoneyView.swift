@@ -64,10 +64,15 @@ struct EntryRow: View {
     let category = entry.lines.compactMap { byId[$0.account_id] }.first { $0.type == "expense" || $0.type == "income" }
     let amount = entry.lines.map { max($0.debit, $0.credit) }.max() ?? 0
     let income = category?.type == "income"
-    VStack(alignment: .leading, spacing: 2) {
-      MoneyRow(label: entry.memo ?? category?.name ?? "Giao dịch", value: model.money(income ? amount : -amount), tone: income ? Theme.positive : Theme.text)
-      Text("\(category?.name ?? "Chuyển khoản") · \(Money.dayLabel(entry.occurred_on))")
-        .font(.footnote).foregroundStyle(Theme.textMuted)
+    HStack(spacing: 12) {
+      if let category { CategoryBadge(name: category.name, income: income) }
+      else { Image(systemName: "arrow.left.arrow.right").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.textMuted).frame(width: 30, height: 30).accessibilityHidden(true) }
+      VStack(alignment: .leading, spacing: 2) {
+        HStack { Text(entry.memo ?? category?.name ?? "Giao dịch").foregroundStyle(Theme.text).lineLimit(1); Spacer()
+          Text(model.money(income ? amount : -amount)).monospacedDigit().foregroundStyle(income ? Theme.positive : Theme.text) }
+        Text("\(category?.name ?? "Chuyển khoản") · \(Money.dayLabel(entry.occurred_on))")
+          .font(.footnote).foregroundStyle(Theme.textMuted)
+      }
     }
   }
 }
@@ -101,7 +106,7 @@ struct QuickAddSheet: View {
           TextField("Số tiền", text: $amount).keyboardType(.numbersAndPunctuation)
           if !amount.isEmpty { Text(parsed.map { Money.vnd($0) } ?? "Số tiền chưa hợp lệ").font(.footnote).foregroundStyle(parsed == nil ? Theme.negative : Theme.textMuted) }
           Picker("Từ", selection: $accountId) { Text("Chọn").tag(""); ForEach(wallets) { Text($0.name).tag($0.id) } }
-          Picker("Danh mục", selection: $categoryId) { Text("Chọn").tag(""); ForEach(categories) { Text($0.name).tag($0.id) } }
+          Picker("Danh mục", selection: $categoryId) { Text("Chọn").tag(""); ForEach(categories) { c in Label(c.name, systemImage: CategoryIcon.symbol(for: c.name)).tag(c.id) } }
           TextField("Ghi chú", text: $memo)
         }
         if wallets.isEmpty || categories.isEmpty {

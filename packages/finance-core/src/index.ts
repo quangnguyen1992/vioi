@@ -2,6 +2,8 @@
 // Ported from alpha core/finance.mjs (the oracle; see test/parity.test.ts).
 // Amounts are integer VND (minor unit = 1 đồng). All arithmetic fails closed on overflow.
 // Never delegate any of this to AI.
+import { textConcept, isIncomeConcept, DEFAULT_NAME } from './categorize.ts';
+export * from './categorize.ts';
 
 export type Money = number; // safe integer, VND
 export class FinanceError extends Error { override name = 'FinanceError'; }
@@ -301,17 +303,14 @@ export function parseVietnamese(text: unknown): ParsedEntry | null {
   if (a <= 0n || a > BigInt(Number.MAX_SAFE_INTEGER)) return null;
   return entry(Number(a), s, text);
 }
-// People often type without diacritics ("ca phe 45k"). The folded text is matched on whole words only, and
-// words that fold into common unrelated ones are left out ("toi" is also "tôi", "I").
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+// The category is a default name for the concept the text is about (see categorize.ts); the API maps it onto
+// the book's own categories with suggestCategory.
 function entry(a: Money, s: string, text: string): ParsedEntry {
-  const f = ` ${fold(s).replace(/[^a-z0-9]+/g, ' ')} `;
-  const food = /cà phê|ăn|highlands|trưa|tối/.test(s) || / (ca phe|cafe|an|an trua|an toi|trua|highlands) /.test(f);
-  const travel = /grab|xăng|taxi/.test(s) || / (grab|xang|taxi|be) /.test(f);
+  const concept = textConcept(s);
   return {
     amount: a,
-    kind: /lương|thu nhập/.test(s) || / (luong|thu nhap) /.test(f) ? 'income' : 'expense',
-    category: food ? 'Ăn uống' : travel ? 'Di chuyển' : 'Khác',
+    kind: isIncomeConcept(concept) ? 'income' : 'expense',
+    category: (concept && DEFAULT_NAME[concept]) ?? 'Khác',
     note: text.trim(),
   };
 }

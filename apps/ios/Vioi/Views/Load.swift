@@ -38,8 +38,13 @@ struct Loaded<T, Content: View>: View {
 
 struct MoneyRow: View {
   let label: String; let value: String; var tone: Color = Theme.text
+  /// category name whose icon leads the row, when the row is about a category
+  var icon: String? = nil; var income = false
   var body: some View {
-    HStack { Text(label).foregroundStyle(Theme.textMuted); Spacer(); Text(value).monospacedDigit().foregroundStyle(tone) }
+    HStack(spacing: 12) {
+      if let icon { CategoryBadge(name: icon, income: income) }
+      Text(label).foregroundStyle(icon == nil ? Theme.textMuted : Theme.text); Spacer(); Text(value).monospacedDigit().foregroundStyle(tone)
+    }
   }
 }
 

@@ -102,11 +102,14 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
   const parse = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const r = await api<{ parsed: { amount: number; kind: 'income' | 'expense'; category: string; note: string } | null; suggestedAccount: { id: string } | null }>(`${base}/quick-parse`, { method: 'POST', body: { text: quick } });
+      const r = await api<{ parsed: { amount: number; kind: 'income' | 'expense'; category: string; note: string } | null; suggestedAccount: { id: string; name: string } | null; source?: 'history' | 'rules' | 'ai' | null }>(`${base}/quick-parse`, { method: 'POST', body: { text: quick } });
       if (!r.parsed) { say('Vioi chưa hiểu chắc số tiền. Bạn thử lại, ví dụ "cà phê 65k" hoặc "lương 15 triệu".'); return; }
       setKind(r.parsed.kind); if (cur === BASE) setExpr(fromAmount(r.parsed.amount)); setMemo(r.parsed.note || r.parsed.category);
       setOtherId(r.suggestedAccount?.id ?? ''); setKey(newKey()); tried.current = null; setQuick('');
-      say(r.suggestedAccount ? 'Bạn xem lại rồi bấm Ghi nhé.' : 'Bạn chọn danh mục rồi bấm Ghi nhé.');
+      say(!r.suggestedAccount ? 'Bạn chọn danh mục rồi bấm Ghi nhé.'
+        : r.source === 'history' ? `Vioi chọn ${r.suggestedAccount.name} như lần trước bạn ghi. Bạn xem lại rồi bấm Ghi nhé.`
+        : r.source === 'ai' ? `Vioi đoán là ${r.suggestedAccount.name}. Bạn xem lại rồi bấm Ghi nhé.`
+        : `Vioi chọn ${r.suggestedAccount.name}. Bạn xem lại rồi bấm Ghi nhé.`);
     } catch (err) { fail(err); }
   };
 

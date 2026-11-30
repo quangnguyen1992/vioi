@@ -40,7 +40,8 @@ struct PlanView: View {
           if s.budgets.isEmpty { Text("Chưa đặt ngân sách cho tháng này.").foregroundStyle(Theme.textMuted) }
           ForEach(s.budgets) { b in
             VStack(alignment: .leading, spacing: 6) {
-              MoneyRow(label: r.accounts.first { $0.id == b.accountId }?.name ?? "Danh mục", value: "\(model.money(b.spent)) / \(model.money(b.limit))")
+              let name = r.accounts.first { $0.id == b.accountId }?.name ?? "Danh mục"
+              MoneyRow(label: name, value: "\(model.money(b.spent)) / \(model.money(b.limit))", icon: name)
               Meter(fraction: Double(b.spent) / Double(max(1, b.limit)), over: b.over)
               Text(b.over ? "Vượt \(model.money(-b.remaining))" : "Còn \(model.money(b.remaining))").font(.footnote).foregroundStyle(b.over ? Theme.negative : Theme.textMuted)
             }

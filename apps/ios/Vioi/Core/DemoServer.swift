@@ -177,9 +177,16 @@ private struct Store {
     let income = ["luong", "thuong"].contains { lower.contains($0) }
     let keys: [(String, [String])] = [("c-coffee", ["cà phê", "cafe", "trà sữa"]), ("c-move", ["grab", "xăng", "taxi", "xe"]),
       ("c-home", ["điện", "nước", "nhà", "internet"]), ("c-shop", ["áo", "giày", "mua"]), ("c-food", ["phở", "cơm", "bún", "ăn", "chợ"])]
-    let cat = income ? "c-salary" : keys.first { $0.1.contains { lower.contains(fold($0)) } }?.0
+    // history first, like the server: the latest entry whose memo has the same words (amounts and accents ignored)
+    func key(_ s: String) -> String { fold(s).split(separator: " ").filter { Money.parse(String($0)) == nil }.joined(separator: " ") }
+    let type = income ? "income" : "expense"
+    let past = key(note).isEmpty ? nil : entries.sorted { ($0.day, $0.id) > ($1.day, $1.id) }
+      .first { key($0.memo) == key(note) && $0.lines.contains { l in accounts.contains { $0.id == l.account && $0.type == type } } }
+      .flatMap { e in e.lines.lazy.compactMap { l in self.accounts.first { $0.id == l.account && $0.type == type } }.first }
+    let cat = past?.id ?? (income ? "c-salary" : keys.first { $0.1.contains { lower.contains(fold($0)) } }?.0)
     let acct = cat.flatMap { c in accounts.first { $0.id == c } }
-    return ["parsed": ["kind": income ? "income" : "expense", "amount": amount, "category": acct?.name ?? NSNull(), "note": note.isEmpty ? NSNull() : note] as [String: Any],
-            "suggestedAccount": acct.map { ["id": $0.id, "name": $0.name] } ?? NSNull()]
+    return ["parsed": ["kind": type, "amount": amount, "category": acct?.name ?? NSNull(), "note": note.isEmpty ? NSNull() : note] as [String: Any],
+            "suggestedAccount": acct.map { ["id": $0.id, "name": $0.name] } ?? NSNull(),
+            "source": (past != nil ? "history" : acct != nil ? "rules" : nil) as Any? ?? NSNull()]
   }
 }
