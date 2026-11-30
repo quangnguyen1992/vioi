@@ -12,7 +12,12 @@ const MESSAGES: Record<string, string> = {
   rate_limited: 'Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.',
   unauthenticated: 'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.',
   invalid_account: 'Tài khoản chọn chưa phù hợp với loại giao dịch này.',
-  invalid_reference: 'Không tìm thấy tài khoản này trong sổ của bạn.',
+  invalid_reference: 'Không tìm thấy mục liên kết này trong sổ của bạn, hoặc mục đó không dùng được ở đây.',
+  invalid_invite: 'Lời mời không còn hiệu lực (đã dùng, đã thu hồi hoặc hết hạn). Bạn xin người mời gửi link mới nhé.',
+  limit_reached: 'Đã chạm giới hạn cho phép (tối đa 20 sổ mỗi người, 20 lời mời đang mở mỗi sổ).',
+  invariant_violation: 'Số liệu chưa khớp. Bạn kiểm tra lại giúp Vioi nhé.',
+  forbidden: 'Vai trò của bạn trong sổ này chưa có quyền làm việc này.',
+  archived: 'Nhóm này đã lưu trữ. Mở lại nhóm để thêm khoản chi.',
   idempotency_mismatch: 'Giao dịch này đã được gửi với nội dung khác. Bạn tải lại trang rồi thử lại nhé.',
   invalid_csv: 'Tệp CSV có dòng chưa đúng định dạng.',
   conflict: 'Thao tác này đã được thực hiện trước đó.',
@@ -40,7 +45,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 
 export const newKey = () => crypto.randomUUID();
 
-export interface Me { user: { id: string; locale: string; timezone: string }; households: { id: string; name: string; kind: string; role: string }[] }
+export interface Me { user: { id: string; locale: string; timezone: string; displayName: string | null }; households: { id: string; name: string; kind: string; role: string }[] }
 export interface Account { id: string; name: string; type: 'asset' | 'liability' | 'income' | 'expense' | 'equity'; currency: string; visibility: string; private: boolean }
 export interface Summary {
   month: string; income: number; expense: number; net: number;
@@ -50,3 +55,20 @@ export interface Summary {
   goals: { id: string; name: string; target: number; saved: number; dueOn: string | null; percent: number }[];
 }
 export interface Entry { id: string; occurred_on: string; memo: string | null; visibility: string; reverses_entry_id: string | null; lines: { account_id: string; debit: number; credit: number }[] }
+
+export type Role = 'owner' | 'admin' | 'member' | 'viewer';
+export interface Member { userId: string; role: Role; displayName: string | null; joinedAt: string; me: boolean }
+export interface Invite { id: string; role: Role; createdAt: string; expiresAt: string }
+export interface Asset { id: string; private: boolean; name: string; kind: string; status: 'owned' | 'watchlist'; value: number | null; ownership: string; valuedOn: string | null; note: string | null }
+export interface Loan { id: string; private: boolean; name: string; lender: string | null; principal: number; rate: string; months: number; method: 'annuity' | 'equal-principal'; startOn: string; balance: number | null; assetId: string | null }
+export interface Assets { assets: Asset[]; loans: Loan[]; netWorth: { gross: number; debt: number; net: number; missing: number } }
+export interface Schedule { rows: { month: number; principal: number; interest: number; payment: number; balance: number }[]; totalInterest: number; totalPayment: number; first: number; max: number }
+export interface SplitGroupRow { id: string; name: string; archived: boolean }
+export interface SplitGroup {
+  group: SplitGroupRow;
+  participants: { id: string; displayName: string; me: boolean; linked: boolean; qr: { bin: string; account: string; name: string | null } | null }[];
+  expenses: { id: string; payerId: string; amount: number; description: string; occurredOn: string; shares: Record<string, number> }[];
+  settlements: { id: string; fromId: string; toId: string; amount: number; settledOn: string; note: string | null }[];
+  balances: Record<string, number>;
+  plan: { from: string; to: string; amount: number; qr: string | null }[];
+}

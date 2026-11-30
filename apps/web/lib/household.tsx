@@ -13,6 +13,14 @@ export const useHousehold = () => { const v = useContext(Ctx); if (!v) throw new
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 
+/** An invite link opened while signed out survives the sign-in detour (this tab only). */
+function keepInvite() {
+  try { if (location.pathname === '/app/moi' && location.hash) sessionStorage.setItem('vioi.invite', location.hash); } catch { /* storage unavailable */ }
+}
+export function takeInvite(): string | null {
+  try { const v = sessionStorage.getItem('vioi.invite'); sessionStorage.removeItem('vioi.invite'); return v; } catch { return null; }
+}
+
 export function HouseholdProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -21,7 +29,7 @@ export function HouseholdProvider({ children }: { children: React.ReactNode }) {
   const [hidden, setHiddenState] = useState(false);
   const reload = useCallback(async () => {
     try { setMe(await api<Me>('/v1/me')); }
-    catch (e) { if (e instanceof ApiFailure && e.status === 401) router.replace('/app/dang-nhap'); else setError(e instanceof Error ? e.message : 'Lỗi không xác định'); }
+    catch (e) { if (e instanceof ApiFailure && e.status === 401) { keepInvite(); router.replace('/app/dang-nhap'); } else setError(e instanceof Error ? e.message : 'Lỗi không xác định'); }
   }, [router]);
   useEffect(() => { setHiddenState(read('vioi.hide') === '1'); setSelected(read('vioi.household')); void reload(); }, [reload]);
   const setHidden = (v: boolean) => { setHiddenState(v); write('vioi.hide', v ? '1' : '0'); };

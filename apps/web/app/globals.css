@@ -49,3 +49,12 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
 
 /* grid items may shrink below their content (wide tables scroll inside their own wrapper) */
 main, .grid > *, .card { min-width: 0; }
+.card.grid { align-content: start; }
+
+.switch { display: grid; gap: 4px; font-size: 13px; color: var(--vi-text-muted); margin-bottom: var(--vi-space-3); }
+.tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: var(--vi-radius-pill); background: var(--vi-surface-sunken); color: var(--vi-text-muted); margin-left: 6px; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.tbl th, table.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--vi-border); text-align: right; font-variant-numeric: tabular-nums; }
+table.tbl th:first-child, table.tbl td:first-child { text-align: left; }
+.scroll { overflow-x: auto; max-height: 420px; }
+.qr { word-break: break-all; font-family: ui-monospace, monospace; font-size: 12px; }
