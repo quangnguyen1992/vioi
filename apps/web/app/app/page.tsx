@@ -27,12 +27,21 @@ export default function Overview() {
       {error && <p role="alert" className="alert">{error}</p>}
       {!s ? <p className="muted">Đang tải…</p> : (
         <div className="grid" style={{ gridTemplateColumns: '1fr' }}>
-          <section className="grid" aria-label="Thu chi trong tháng">
-            <div className="card stat"><div className="label">Thu</div><div className="value pos">{m(s.income)}</div></div>
-            <div className="card stat"><div className="label">Chi</div><div className="value neg">{m(s.expense)}</div></div>
-            <div className="card stat"><div className="label">Còn lại</div><div className={`value ${s.net < 0 ? 'neg' : ''}`}>{m(s.net, true)}</div></div>
+          <section className="card month" aria-label="Thu chi trong tháng">
+            <div className="figures">
+              <div className="stat"><div className="label">Thu</div><div className="value">{m(s.income)}</div></div>
+              <div className="stat"><div className="label">Chi</div><div className="value">{m(s.expense)}</div></div>
+              <div className="stat"><div className="label">Còn lại</div><div className={`value ${s.net < 0 ? 'neg' : 'pos'}`}>{m(s.net, true)}</div></div>
+            </div>
+            {s.income > 0 && !hidden && (() => {
+              const used = Math.round(s.expense * 100 / s.income);
+              return <div className="flow">
+                <div className={`bar ${used > 100 ? 'over' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, used)} aria-label="Phần thu đã chi"><span style={{ width: `${Math.min(100, used)}%` }} /></div>
+                <p className="muted">{used > 100 ? `Chi vượt thu ${used - 100}% trong tháng` : `Đã chi ${used}% số thu trong tháng`}</p>
+              </div>;
+            })()}
           </section>
-          <div className="grid">
+          <div className="grid split">
             <section className="card" aria-labelledby="cat-h">
               <h2 id="cat-h">Chi theo danh mục</h2>
               {expenses.length === 0 ? <p className="muted">Chưa có khoản chi nào trong tháng này.</p> : (

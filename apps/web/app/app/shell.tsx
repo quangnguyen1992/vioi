@@ -17,7 +17,7 @@ function Switcher() {
 
 function HideToggle() {
   const { hidden, setHidden } = useHousehold();
-  return <button className="ghost" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>{hidden ? 'Hiện số tiền' : 'Ẩn số tiền'}</button>;
+  return <button className="navbtn" aria-pressed={hidden} onClick={() => setHidden(!hidden)}><Icon name={hidden ? 'eye' : 'eyeOff'} /><span>{hidden ? 'Hiện số tiền' : 'Ẩn số tiền'}</span></button>;
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -33,11 +33,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Switcher />
           <div className="nav">{NAV.map(n => (
             <Link key={n.href} href={n.href} aria-current={isCurrent(path, n.href) ? 'page' : undefined}>
-              <Icon name={n.icon} /><span className="nav-text"><span>{n.label}</span>{n.hint && <small>{n.hint}</small>}</span>
+              <Icon name={n.icon} /><span className="nav-text"><span className={n.short ? 'long' : undefined}>{n.label}</span>{n.short && <span className="short">{n.short}</span>}{n.hint && <small>{n.hint}</small>}</span>
             </Link>))}</div>
           <div className="spacer" />
-          <HideToggle />
-          <button className="ghost" onClick={logout}>Đăng xuất</button>
+          <div className="side-foot"><HideToggle />
+          <button className="navbtn" onClick={logout}><Icon name="logout" /><span>Đăng xuất</span></button></div>
         </nav>
         <main id="main">{children}</main>
       </HouseholdProvider>

@@ -32,13 +32,13 @@ export const FEATURES: readonly Feature[] = [
 /** Short label inside the product, where "Vioi" is already on screen. */
 export const shortName = (f: Feature) => f.name.replace(/^Vioi\s+/, '');
 
-export type NavItem = { href: string; label: string; hint?: string; icon: IconName };
+export type NavItem = { href: string; label: string; hint?: string; icon: IconName; /** label in the narrow bottom tab bar */ short?: string };
 
 /** Console navigation: overview, the live features in family order, then the books/members screen. */
 export const NAV: readonly NavItem[] = [
   { href: '/app', label: 'Tổng quan', icon: 'overview' },
   ...FEATURES.filter(f => f.status === 'live' && f.href && f.nav !== false).map(f => ({ href: f.href!, label: shortName(f), hint: f.subtitle, icon: f.icon })),
-  { href: '/app/gia-dinh', label: 'Sổ & thành viên', icon: 'book' },
+  { href: '/app/gia-dinh', label: 'Sổ & thành viên', short: 'Sổ', icon: 'book' },
 ];
 
 /** Mobile apps keep five tabs; settings and books open from the profile button. */
