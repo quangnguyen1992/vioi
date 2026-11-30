@@ -1,12 +1,12 @@
 # Uploaded by `vercel deploy` from the repo root; the project builds apps/web (Root Directory) with the API
-# embedded. Native apps, docs and the old static alpha are not needed in the build.
+# embedded. Paths are anchored with / (a bare `web` would also drop apps/web). Native apps, docs and the old static alpha are not needed in the build.
 node_modules
 **/node_modules
 **/.next
 .env*
-apps/ios
-apps/android
-docs
-.github
-web
-tests
+/apps/ios
+/apps/android
+/docs
+/.github
+/web
+/tests

@@ -36,7 +36,12 @@ Toolchain on this machine: Node 26, pnpm 10.28, Xcode 27.2, Android SDK, Gradle,
 ## 3. Deploy (Vercel)
 - Team **vnis-group** (VNIS Group, Pro), project **vioi**, domains `vioi.app` + `www.vioi.app` (Vercel DNS, bought 2026-11-30, renews 2027-11-30).
 - CLI is logged in as the owner's Vercel user on this machine. `.vercel/` links the folder.
-- Deploy the alpha: `vercel deploy --prod --yes --scope vnis-group` (runs `npm test && node scripts/build-static.mjs`. Only routes in `server.mjs` `routeTable` are published. `vercel.json` sets security headers and `X-Robots-Tag: noindex`).
+- **Since 2026-11-30 the project builds `apps/web`** (Root Directory `apps/web`, framework Next.js, region `sin1`) with the Fastify API embedded at `/v1/*` (`apps/web/app/v1/[...path]`). Owner authorised deploying the web and real email sending on 2026-11-30.
+- Deploy from the repo root of the `vioi-m2` worktree: `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json` (`-A` is required: otherwise the CLI applies the alpha's root `vercel.json`). `.vercelignore` paths are anchored with `/`.
+- Database: Neon `vioi-db` (Vercel Marketplace, Free plan, Singapore), Production only. The build runs `apps/web/scripts/migrate.mjs` as the owner (advisory lock, checksums) and creates/rotates the runtime logins `vioi_api` and `vioi_mail_login` from `VIOI_DB_APP_PASSWORD` / `VIOI_DB_MAILER_PASSWORD` (Vercel Secrets). Preview deployments have no database: pages work, `/v1` does not.
+- Email: Resend, `Vioi <no-reply@vioi.app>`, reply-to `hello@vioi.app`. Sign-in codes are sent right after `/v1/auth/email/start`; `/cron/mail` (every minute, `CRON_SECRET`) is the backstop. Resend DNS records for vioi.app were already on Vercel DNS.
+- Rollback to the static alpha: `vercel rollback https://vioi-gu48ivmkr-vnis-group.vercel.app --scope vnis-group` (project settings would also need the old root/build settings for a fresh alpha build).
+- Known gap (M7): the Neon integration also exposes the owner URL to the runtime env; the app never uses it, but a code-execution bug could. Rate limits are per function instance until the edge limiter lands.
 - **Do not** remove noindex or announce publicly until the owner approves (G10). The owner explicitly authorised deploying the alpha to vioi.app on 2026-11-30.
 - `.env.local` holds a Vercel OIDC token: gitignored, never commit it.
 
@@ -53,17 +58,18 @@ All of M1–M5 so far lives on branch `feat/m3-assets-groups` (worktree `vioi-m2
 | M4 Android | 🔴 not started (scaffold only); Play app = owner blocker B4 |
 | M5 website | ✅ `(site)` pages in apps/web: home, pricing, careers (published roles only), support + contact form, privacy and terms (drafts, B6), loan tool, waitlist; robots/noindex gated on `VIOI_INDEXABLE` |
 | M5 forms backend | ✅ migration 0005, `/v1/site/waitlist` and `/v1/site/contact` |
-| M5 admin tools / P&L CSV | 🟡 in progress (migration 0006) |
+| M5 admin tools / P&L CSV | ✅ API + migration 0006 (no admin UI yet) |
+| Deploy | ✅ vioi.app serves apps/web + embedded API on Vercel, Neon Singapore (noindex kept) |
 | M5 Payload CMS | ⏸ deferred: content stays in `content/*.json`; jobs are drafts and are never auto-published |
-| M6 email, export/delete, consents | 🔴 not started; real email needs the owner's go-ahead even though the Resend key is in Vercel |
+| M6 email, export/delete, consents | 🟡 real sign-in email via Resend live (owner approved 2026-11-30); export/delete and consents not started |
 | M7 hardening | 🔴 not started |
 
 ## 5. Next steps (in order)
-1. Finish M5 admin tools (support grants, submissions, P&L CSV) and review them.
-2. M6: self-service export and delete (the privacy page and store copy promise them only via support until then), consent records, mail outbox wired to Workspace once the owner authorises real sending.
-3. Deploy the API (`api.vioi.app`, vendor B1) so TestFlight and the web console work off this machine; then add internal testers.
+1. Confirm a real sign-in email arrives (owner test at vioi.app/app/dang-nhap).
+2. Point `api.vioi.app` at the same Vercel project (iOS uses `https://api.vioi.app/v1`), then add TestFlight testers.
+3. M6: self-service export and delete (the privacy page and store copy promise them only via support until then), consent records.
 4. M7: a11y and Lighthouse on the site and console, load test, restore drill; independent review of the whole branch, then merge to `main`.
-5. Before App Store review: `vioi.app/privacy` and `/support` must be live (they exist in apps/web, not yet on the deployed alpha), APNs key, screenshots.
+5. Before App Store review: APNs key, screenshots (`vioi.app/privacy` and `/support` are live since 2026-11-30, still drafts pending legal review B6).
 6. Keep `docs/V1-PLAN.md` §6 gate tracker updated with evidence links.
 
 ## 6. Rules that must not be broken
