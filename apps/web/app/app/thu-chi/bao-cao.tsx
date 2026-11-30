@@ -15,11 +15,13 @@ const pct = (v: number, t: number) => t > 0 ? `${(Math.floor(v * 1000 / t) / 10)
 export function BaoCao({ base, hidden, version, fail }: { base: string; hidden: boolean; version: number; fail: (e: unknown) => void }) {
   const [mode, setMode] = useState<Mode>('month'), [side, setSide] = useState<Side>('expense');
   const [month, setMonth] = useState(currentMonth()), year = Number(month.slice(0, 4)), mi = Number(month.slice(5)) - 1;
-  const [data, setData] = useState<Report | null>(null), [active, setActive] = useState<string | null>(null), [focus, setFocus] = useState<string | null>(null);
+  const [data, setData] = useState<Report | null>(null), [prior, setPrior] = useState<Report | null>(null), [active, setActive] = useState<string | null>(null), [focus, setFocus] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     setData(d => d && d.year === year ? d : null);   // never read another year's months while loading
+    setPrior(p => p && p.year === year - 1 ? p : null);
     api<Report>(`${base}/report?year=${year}`).then(d => { if (live) setData(d); }, e => { if (live) fail(e); });
+    api<Report>(`${base}/report?year=${year - 1}`).then(d => { if (live) setPrior(d); }, () => { /* the comparison is optional */ });
     return () => { live = false; };
   }, [base, year, fail, version]);
   useEffect(() => setFocus(null), [mode, side, year]);
@@ -35,6 +37,16 @@ export function BaoCao({ base, hidden, version, fail }: { base: string; hidden: 
     .filter(c => c.value > 0)
     .sort((a, b) => b.value - a.value), [data, side, mode, mi]);
   const total = rows.reduce((s, r) => s + r.value, 0);
+  // the same figure one period earlier: last month (December of last year for January), or last year
+  const before = useMemo(() => {
+    const out = new Map<string, number>();
+    const src = mode === 'month' && mi > 0 ? data : prior;
+    if (!src || (mode === 'month' && mi > 0 && !data)) return null;
+    for (const c of src.categories) if (c.type === side) out.set(c.accountId, mode === 'month' ? c.byMonth[mi > 0 ? mi - 1 : 11]! : c.total);
+    return out;
+  }, [data, prior, mode, mi, side]);
+  const beforeTotal = before ? [...before.values()].reduce((s, v) => s + Math.max(v, 0), 0) : 0;
+  const than = mode === 'month' ? 'tháng trước' : 'năm trước';
   const slices = [...rows.slice(0, 5).map((r, i) => ({ key: r.accountId, value: r.value, tone: rankTone(i) })),
     ...(rows.length > 5 ? [{ key: 'other', value: rows.slice(5).reduce((s, r) => s + r.value, 0), tone: 0 as const }] : [])];
   const word = side === 'expense' ? 'chi' : 'thu';
@@ -60,7 +72,8 @@ export function BaoCao({ base, hidden, version, fail }: { base: string; hidden: 
           ? <Donut slices={slices} active={active} onActive={setActive}>
               <span className="label">{shown ? shown.name : `Tổng ${word}`}</span>
               <span className="value num">{vnd(shown ? shown.value : total, { hidden })}</span>
-              {shown && <span className="label">{pct(shown.value, total)}</span>}
+              {shown ? <span className="label">{pct(shown.value, total)}</span>
+                : before && <Delta now={total} then={beforeTotal} than={than} side={side} />}
             </Donut>
           : data && <YearLine data={data} side={side} hidden={hidden} year={year} focus={focused} />}
         {mode === 'year' && data && <YearTotals data={data} hidden={hidden} />}
@@ -77,7 +90,8 @@ export function BaoCao({ base, hidden, version, fail }: { base: string; hidden: 
                 onClick={() => mode === 'year' ? setFocus(f => f === r.accountId ? null : r.accountId) : setActive(a => a === r.accountId ? null : r.accountId)}>
                 <CatTile name={r.name} type={r.type} tone={tone} />
                 <span className="what"><strong>{r.name}</strong><span className="bar"><span className={`tone-${tone}`} style={{ width: `${Math.max(2, r.value * 100 / rows[0]!.value)}%` }} /></span></span>
-                <span className="nums"><span className="num">{vnd(r.value, { hidden })}</span><span className="muted num">{pct(r.value, total)}</span></span>
+                <span className="nums"><span className="num">{vnd(r.value, { hidden })}</span>
+                  <span className="muted num">{pct(r.value, total)}{before && <> · <Delta now={r.value} then={before.get(r.accountId) ?? 0} than={than} side={side} short /></>}</span></span>
               </button>
             </li>;
           })}</ul>}
@@ -85,6 +99,15 @@ export function BaoCao({ base, hidden, version, fail }: { base: string; hidden: 
       </section>
     </div>
   </div>;
+}
+
+/** Change against the period before, worded so a rise in spending reads as a caution and a rise in income does not. */
+function Delta({ now, then, than, side, short }: { now: number; then: number; than: string; side: Side; short?: boolean }) {
+  if (then <= 0) return <span className="delta">{short ? 'mới' : `${than[0]!.toUpperCase()}${than.slice(1)} chưa có`}</span>;
+  const c = Math.trunc((now - then) * 100 / then);
+  if (c === 0) return <span className="delta">{short ? 'như cũ' : `Như ${than}`}</span>;
+  const bad = side === 'expense' ? c > 0 : c < 0;
+  return <span className={`delta ${bad ? 'up' : 'down'}`} title={`So với ${than}`}>{c > 0 ? '↑' : '↓'}{Math.abs(c)}%{short ? '' : ` so với ${than}`}</span>;
 }
 
 function YearTotals({ data, hidden }: { data: Report; hidden: boolean }) {

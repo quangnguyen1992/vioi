@@ -4,7 +4,7 @@ import type { IconName } from '../../lib/features.ts';
 import type { CatGlyph } from '../../lib/categories.ts';
 
 export type Glyph = IconName | CatGlyph | 'eye' | 'eyeOff' | 'logout' | 'chevronLeft' | 'chevronRight' | 'backspace' | 'check' | 'plus'
-  | 'undo' | 'calendar' | 'pie' | 'pen' | 'upload' | 'equals';
+  | 'undo' | 'calendar' | 'pie' | 'pen' | 'upload' | 'equals' | 'search' | 'x';
 
 const PATHS: Record<Glyph, React.ReactNode> = {
   chevronLeft: <path d="m15 18-6-6 6-6" />,
@@ -12,6 +12,8 @@ const PATHS: Record<Glyph, React.ReactNode> = {
   backspace: <><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /><path d="m12 9 6 6" /><path d="m18 9-6 6" /></>,
   check: <path d="M20 6 9 17l-5-5" />,
   plus: <><path d="M5 12h14" /><path d="M12 5v14" /></>,
+  search: <><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></>,
+  x: <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>,
   equals: <><line x1="5" x2="19" y1="9" y2="9" /><line x1="5" x2="19" y1="15" y2="15" /></>,
   undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></>,
   calendar: <><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></>,

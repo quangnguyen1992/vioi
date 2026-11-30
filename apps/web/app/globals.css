@@ -388,3 +388,119 @@ p.alert, p.note { margin: 0 0 20px; }
   .add-acc, .csv-form { grid-template-columns: minmax(0, 1fr); }
   .yl-head .value { font-size: 22px; }
 }
+
+/* ================= Tổng quan ================= */
+.ov { display: grid; gap: 20px; }
+.ov-row { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.ov-row.wide { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.ov-row > .card { height: 100%; }
+.ov h2 { margin: 0 0 16px; font-size: 17px; }
+.ov .row.between { align-items: baseline; }
+.ov-more { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 500; color: var(--vi-text-muted); text-decoration: none; }
+.ov-more:hover { color: var(--vi-text-strong); }
+.ov-skeleton { display: grid; gap: 20px; }
+.ov-skeleton .card { min-height: 180px; } .ov-skeleton .card.month { min-height: 300px; }
+.ov-skeleton .card { animation: ov-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes ov-pulse { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ov-skeleton .card { animation: none; } }
+
+/* hero: the month, with the pace chart */
+.ov-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: stretch; }
+.ov-figures { display: flex; flex-direction: column; gap: 12px; }
+.ov-figures .stat.lead .value { font-size: 44px; }
+.ov-left { margin: 0; color: var(--c-moment-text); font-size: 15px; max-width: 34ch; }
+.ov-left strong { color: var(--vi-lime-300); font-weight: 600; }
+.ov-io { margin: auto 0 0; padding-top: 20px; display: flex; gap: 28px; flex-wrap: wrap; border-top: 1px solid color-mix(in srgb, var(--c-moment-text) 14%, transparent); }
+.ov-io div { display: grid; gap: 2px; }
+.ov-io dt { font-size: 13px; color: var(--c-moment-muted); }
+.ov-io dd { margin: 0; font-size: 18px; font-weight: 600; color: #fff; }
+.pace { margin: 0; display: grid; gap: 8px; align-content: start; }
+.pace figcaption { display: grid; gap: 2px; }
+.pace .label { font-size: 13px; color: var(--c-moment-muted); }
+.pace-say { font-size: 15px; font-weight: 500; color: #fff; }
+.pace svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pace-grid { stroke: color-mix(in srgb, var(--c-moment-text) 12%, transparent); stroke-dasharray: 2 4; }
+.pace-last { fill: none; stroke: color-mix(in srgb, var(--c-moment-text) 45%, transparent); stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; }
+.pace-cur { fill: none; stroke: var(--vi-lime-400); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.pace-area { fill: color-mix(in srgb, var(--vi-lime-400) 16%, transparent); }
+.pace-dot { fill: var(--vi-lime-400); stroke: var(--c-moment); stroke-width: 3; }
+.pace-x { font-size: 11px; fill: var(--c-moment-muted); font-variant-numeric: tabular-nums; }
+.pace-key { display: flex; gap: 16px; font-size: 12px; color: var(--c-moment-muted); }
+.pace-key i { display: inline-block; width: 14px; height: 0; margin-right: 6px; vertical-align: 3px; border-top: 3px solid var(--vi-lime-400); border-radius: 2px; }
+.pace-key i.last { border-top: 2px dashed color-mix(in srgb, var(--c-moment-text) 55%, transparent); }
+
+/* cash flow */
+.ov-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--vi-text-muted); }
+.ov-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+.ov-legend i.in, .cf-in { background: var(--vi-sage-400); fill: var(--vi-sage-400); }
+.ov-legend i.out, .cf-out { background: var(--c-line); fill: var(--c-line); }
+.cf { display: grid; gap: 12px; }
+.cf-read { margin: 0; display: flex; gap: 24px; flex-wrap: wrap; }
+.cf-read div { display: grid; gap: 0; }
+.cf-read dt { font-size: 12px; color: var(--vi-text-muted); }
+.cf-read dd { margin: 0; font-weight: 600; color: var(--vi-text-strong); }
+.cf-read div:first-child dd { font-size: 22px; letter-spacing: -0.02em; }
+.cf svg { width: 100%; height: auto; display: block; }
+.cf g { opacity: .45; transition: opacity var(--vi-duration-fast); cursor: default; }
+.cf g.on { opacity: 1; }
+.cf-base { stroke: var(--c-hair); }
+.cf-x { font-size: 12px; fill: var(--vi-text-muted); }
+.cf g.on .cf-x { fill: var(--vi-text-strong); font-weight: 600; }
+
+/* net worth */
+.nw-split { display: grid; gap: 8px; margin: 12px 0 16px; }
+.nw-bar { display: flex; gap: 3px; height: 10px; border-radius: 99px; overflow: hidden; background: var(--vi-surface-sunken); }
+.nw-bar span { display: block; flex-basis: 0; min-width: 4px; }
+.nw-bar .a, .nw-split i.a { background: var(--c-line); } .nw-bar .d, .nw-split i.d { background: var(--vi-terracotta-400); }
+.nw-split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.nw-split .small { color: var(--vi-text-muted); gap: 12px; flex-wrap: wrap; }
+.ov-accts, .ov-cats, .ov-budgets, .ov-rec, .ov-goals { list-style: none; margin: 0; padding: 0; display: grid; }
+.ov-accts li, .ov-cats li, .ov-rec li, .ov-goals li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--c-hair); }
+.ov-accts li:first-child, .ov-cats li:first-child, .ov-rec li:first-child, .ov-goals li:first-child { border-top: 0; }
+.ov-cats .grow, .ov-rec .grow, .ov-goals .grow { display: grid; gap: 0; min-width: 0; }
+.ov-cats strong, .ov-rec strong, .ov-goals strong { font-weight: 500; color: var(--vi-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-cats .num, .ov-accts .num { font-weight: 500; color: var(--vi-text-strong); }
+
+/* budgets with an even-pace tick */
+.ov-budgets { gap: 18px; }
+.ov-budgets li { display: grid; gap: 8px; }
+.ov-budgets .row { gap: 10px; }
+.ov-bar { position: relative; height: 8px; border-radius: 99px; background: var(--vi-surface-sunken); }
+.ov-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--c-line); transition: width var(--vi-duration-slow) var(--vi-ease-enter); }
+.ov-bar.fast > span { background: var(--vi-butter-400); }
+.ov-bar.over > span { background: var(--vi-negative); }
+.ov-bar > i, .ov-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--vi-text-strong); opacity: .55; }
+.ov-hint { margin: 16px 0 0; display: flex; align-items: center; gap: 8px; }
+.ov-tick { position: static; display: inline-block; height: 14px; }
+
+/* recurring and goals */
+.rec-day { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--vi-surface-sunken); line-height: 1.05; }
+.rec-day .small { font-size: 10px; } .rec-day strong { font-size: 17px; color: var(--vi-text-strong); }
+.rec-r { display: grid; justify-items: end; gap: 0; text-align: right; }
+.rec-r .num { font-weight: 500; color: var(--vi-text-strong); }
+.ring { position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none; }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 5; }
+.ring-t { stroke: var(--vi-surface-sunken); } .ring-v { stroke: var(--c-line); stroke-linecap: round; }
+.ring .num { font-size: 11px; font-weight: 600; color: var(--vi-text-strong); }
+
+@media (max-width: 1080px) {
+  .ov-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ov-row.wide { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ov-row { grid-template-columns: minmax(0, 1fr); }
+  .ov-figures .stat.lead .value { font-size: 34px; }
+  .ov-io { gap: 20px; } .ov-io dd { font-size: 16px; }
+}
+.delta { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delta.up { color: var(--vi-negative); } .delta.down { color: var(--vi-positive); }
+.donut-center .delta { font-size: 12px; font-weight: 500; }
+.find { display: flex; gap: 8px; margin: 4px 0 12px; flex-wrap: wrap; }
+.find-q { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border: 1px solid var(--c-hair); border-radius: 12px; background: var(--c-field); color: var(--vi-text-muted); }
+.find-q:focus-within { border-color: var(--vi-forest-500); }
+.find-q input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 0; outline: none; color: var(--vi-text); font: inherit; }
+.find-q input::-webkit-search-cancel-button { display: none; }
+.find-q .icon-btn { width: 28px; height: 28px; }
+.find select { min-height: 42px; border-radius: 12px; }
+.find-sum { margin: 0 0 8px; } .find-sum strong { color: var(--vi-text-strong); font-weight: 600; }

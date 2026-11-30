@@ -3,6 +3,7 @@
 // month's entries grouped by day. Tapping a day narrows the list to that day.
 import { useEffect, useMemo, useState } from 'react';
 import { api, type Account, type Calendar } from '../../../lib/api.ts';
+import { plain } from '../../../lib/categories.ts';
 import { compact, currentMonth, dayLabel, monthGrid, monthLabel, shiftMonth, today, vnd } from '../../../lib/format.ts';
 import { Icon } from '../icons.tsx';
 import { EntryList } from './parts.tsx';
@@ -19,10 +20,25 @@ export function Lich({ base, accounts, hidden, version, fail, onReverse }: {
     return () => { live = false; };
   }, [base, month, fail, version]);
   useEffect(() => setPick(null), [month]);
+  const [q, setQ] = useState(''), [cat, setCat] = useState('');
+  const names = useMemo(() => new Map(accounts.map(a => [a.id, a.name])), [accounts]);
+  const used = useMemo(() => {
+    const ids = new Set((data?.entries ?? []).flatMap(e => e.lines.map(l => l.account_id)));
+    return accounts.filter(a => (a.type === 'expense' || a.type === 'income') && ids.has(a.id));
+  }, [data, accounts]);
   const byDay = new Map((data?.days ?? []).map(d => [d.date, d]));
   const now = today(), atNow = month >= currentMonth();
   const reversed = useMemo(() => new Set((data?.entries ?? []).map(e => e.reverses_entry_id).filter((x): x is string => !!x)), [data]);
-  const shown = data ? (pick ? data.entries.filter(e => e.occurred_on === pick) : data.entries) : [];
+  const needle = plain(q.trim());
+  const filtering = !!needle || !!cat;
+  const shown = (data?.entries ?? []).filter(e => (!pick || e.occurred_on === pick)
+    && (!cat || e.lines.some(l => l.account_id === cat))
+    && (!needle || plain(`${e.memo ?? ''} ${e.lines.map(l => names.get(l.account_id) ?? '').join(' ')}`).includes(needle)));
+  // what the filtered list adds up to, in the category's own direction
+  const sum = filtering ? shown.reduce((s, e) => {
+    const l = cat ? e.lines.find(x => x.account_id === cat) : e.lines.find(x => used.some(a => a.id === x.account_id && a.type === 'expense'));
+    return s + (l ? Math.abs(l.debit - l.credit) : 0);
+  }, 0) : 0;
 
   return <div className="lich">
     <div className="period">
@@ -59,9 +75,17 @@ export function Lich({ base, accounts, hidden, version, fail, onReverse }: {
 
       <section className="card" aria-labelledby="cal-list-h">
         <div className="row between"><h2 id="cal-list-h">{pick ? dayLabel(pick) : 'Trong tháng'}</h2>{pick && <button type="button" className="link" onClick={() => setPick(null)}>Cả tháng</button>}</div>
+        <div className="find" role="search">
+          <label className="find-q"><Icon name="search" size={16} /><span className="skip">Tìm giao dịch</span>
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm theo ghi chú, danh mục" maxLength={80} />
+            {q && <button type="button" className="icon-btn" onClick={() => setQ('')} aria-label="Xoá tìm kiếm"><Icon name="x" size={14} /></button>}</label>
+          <label><span className="skip">Danh mục</span><select value={cat} onChange={e => setCat(e.target.value)}>
+            <option value="">Mọi danh mục</option>{used.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+        </div>
+        {filtering && data && <p className="muted small find-sum" aria-live="polite">{shown.length} giao dịch{shown.length > 0 && <> · {cat && used.find(a => a.id === cat)?.type === 'income' ? 'thu' : 'chi'} <strong className="num">{vnd(sum, { hidden })}</strong></>}</p>}
         {data?.truncated && !pick && <p className="muted small">Đang hiện 500 giao dịch mới nhất của tháng.</p>}
         <EntryList entries={shown} reversedIds={reversed} accounts={accounts} hidden={hidden} onReverse={onReverse}
-          empty={<p className="muted">{data ? (pick ? 'Ngày này chưa có giao dịch.' : 'Tháng này chưa có giao dịch.') : 'Đang tải…'}</p>} />
+          empty={<p className="muted">{!data ? 'Đang tải…' : filtering ? 'Không có giao dịch nào khớp.' : pick ? 'Ngày này chưa có giao dịch.' : 'Tháng này chưa có giao dịch.'}</p>} />
       </section>
     </div>
   </div>;
