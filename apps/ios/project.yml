@@ -50,6 +50,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.vioi.ios
+        TARGETED_DEVICE_FAMILY: "1"  # iPhone only; the target preset would otherwise add iPad
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   VioiTests:
@@ -62,6 +63,7 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: app.vioi.ios.tests
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   Vioi:
     build:
