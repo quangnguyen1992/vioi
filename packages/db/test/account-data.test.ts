@@ -286,6 +286,8 @@ test('delete: member of a shared household leaves; shared rows stay, personal re
   assert.equal(await count(`journal_entries where household_id = $1 and memo like 'BOB-WHOLLY%'`, [f.hS]), 0);
   assert.equal(await count(`journal_entries where household_id = $1 and visibility = 'private'`, [f.hS]), 1);
   assert.equal(await count(`journal_entries where household_id = $1 and visibility = 'private' and memo is not null`, [f.hS]), 0);
+  // 0009: nothing the user typed survives on the kept posting (idempotency key, request digest)
+  assert.equal(await count(`journal_entries where household_id = $1 and visibility = 'private' and (idempotency_key not like 'erased-%' or request_digest is not null)`, [f.hS]), 0);
   assert.equal(await count(`accounts where household_id = $1 and name like 'BOB-%'`, [f.hS]), 0);
   assert.equal(await count(`accounts where id = $1 and name = 'Tài khoản đã xoá'`, [f.privB]), 1);
   assert.equal(await count(`accounts where household_id = $1 and visibility = 'private'`, [f.hS]), 1);
@@ -305,6 +307,24 @@ test('delete: member of a shared household leaves; shared rows stay, personal re
   assert.equal(await count(`journal_entries where household_id = $1`, [f.hA]), 1);
   const ledgerBalanced = (await rows<any>(`select sum(debit) d, sum(credit) c from journal_lines where household_id = $1`, [f.hS]))[0];
   assert.equal(ledgerBalanced.d, ledgerBalanced.c);
+});
+
+test('0009: export shows VietQR payout details only for the caller own participant row', async () => {
+  const f = await fixtures('q');
+  const aliceView = JSON.stringify(await exportOf(f.alice.id));
+  assert.ok(aliceView.includes('Bob chia'));                       // the shared group and its names stay visible
+  assert.ok(!aliceView.includes('BOB QR') && !aliceView.includes('123456'));
+  const bobView = JSON.stringify(await exportOf(f.bob.id));
+  assert.ok(bobView.includes('BOB QR') && bobView.includes('123456'));
+});
+
+test('0009: a session left on a deleted (tombstone) user never resolves', async () => {
+  const u = await user('tomb-race@example.test');
+  const live = await asApp(tx => tx.query('select * from auth_session_resolve($1)', [u.tok]));
+  assert.equal(live.rows.length, 1);
+  await db.query(`update users set deleted_at = now() where id = $1`, [u.id]);   // simulates the sign-in/deletion race
+  const dead = await asApp(tx => tx.query('select * from auth_session_resolve($1)', [u.tok]));
+  assert.equal(dead.rows.length, 0);
 });
 
 test('delete: cross-tenant — A cannot delete or export B (identity comes only from app_user_id)', async () => {

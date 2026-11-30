@@ -214,10 +214,12 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
       'select * from auth_email_sign_in($1,$2,$3,$4,$5,$6)',
       [b.challengeId, email, b.code, sha256(token), config.sessionTtlSeconds, b.device ?? '']));
     if (!rows[0]) throw new ApiError(401, 'invalid_code');
+    // The session already exists and the code is spent: a failed consent write must not strand the user without a
+    // cookie. It is logged and the client can record it again through POST /v1/me/consents.
     if (b.consent) {
       await db.tx(rows[0].user_id, async q => {
         for (const kind of ['terms', 'privacy'] as const) if (b.consent![kind]) await q.query('select me_consent_record($1,$2,true,$3)', [kind, b.consent![kind], b.client === 'web' ? 'web' : 'app']);
-      });
+      }).catch(e => req.log.warn({ err: e instanceof Error ? e.message : String(e) }, 'sign-in consent not recorded'));
     }
     if (b.client === 'web') {
       reply.header('set-cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${config.sessionTtlSeconds}${config.cookieSecure ? '; Secure' : ''}`);

@@ -98,7 +98,7 @@ export default function SettingsPage() {
           <li>Mọi sổ chỉ có mình bạn: toàn bộ giao dịch, tài khoản, ngân sách, mục tiêu, tài sản, khoản vay và nhóm chia tiền trong sổ đó (kể cả sổ cá nhân).</li>
           <li>Trong sổ chung, các mục “Chỉ mình tôi xem” của bạn và thông tin nhận tiền VietQR của bạn.</li>
         </ul>
-        <p><strong>Sẽ được giữ lại:</strong> trong sổ chung còn người khác, các giao dịch, khoản chi và ghi chú chung vẫn ở lại để sổ của họ không bị sai lệch. Chúng không còn gắn với email hay tên của bạn.</p>
+        <p><strong>Sẽ được giữ lại:</strong> trong sổ chung còn người khác, các giao dịch, khoản chi và ghi chú chung vẫn ở lại để sổ của họ không bị sai lệch. Nếu một khoản “Chỉ mình tôi xem” có dùng tài khoản chung, số tiền và ngày của khoản đó cũng được giữ để sổ chung vẫn khớp, nhưng ghi chú bị xoá. Chúng không còn gắn với email hay tên của bạn.</p>
         <p><strong>Cần làm trước nếu có:</strong> nếu bạn là chủ duy nhất của một sổ chung còn thành viên khác, hãy chuyển quyền chủ sổ cho người khác ở trang <Link href="/app/gia-dinh" className="textlink">Sổ & thành viên</Link>.</p>
         <form className="grid" style={{ gridTemplateColumns: '1fr', maxWidth: 420 }} onSubmit={remove}>
           <label>Nhập email đăng nhập của bạn để xác nhận
