@@ -103,7 +103,8 @@ Each track is an independent Claude Code session/branch. Codex reviews each PR w
 | Gate | Status | Evidence link |
 |---|---|---|
 | G0 | 🟡 partial: brand system v1.0, domain bought. ADR sign-off, trademark and legal details pending | `brand/BRAND.md`, this file |
-| G1 | 🟡 in progress: monorepo bootstrap branch | `feat/m0-monorepo` |
-| G2–G10 | 🔴 not started | — |
+| G1 | 🟡 monorepo, CI, migrations 0001–0005 with PGlite + PG16 tests; merge to `main` pending review | `feat/m3-assets-groups` |
+| G8 | 🟡 web site builds, iOS 15+2 simulator tests pass, TestFlight build 263340645 processed; no real-device, a11y or Lighthouse evidence yet | commits `9adb2b0`, `e359d85` |
+| G2–G7, G9, G10 | 🔴 not started | — |
 
 Update this table in every PR that moves a gate. Never mark ✅ without an evidence link.

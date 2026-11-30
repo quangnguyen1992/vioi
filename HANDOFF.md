@@ -4,9 +4,8 @@
 
 ## Tóm tắt (tiếng Việt)
 - **Đang chạy:** https://vioi.app là bản alpha (dữ liệu mẫu, không đăng nhập), để `noindex`. Brand book xem tại https://vioi.app/brand.
-- **Đã xong:** brand system v1.0, kế hoạch v1.0 (`docs/V1-PLAN.md`), nền móng monorepo (lõi tài chính TypeScript, database có sổ cái kép và phân quyền theo hộ gia đình, CI).
-- **Mobile:** khung iOS (SwiftUI) và Android (Kotlin/Compose) đã có, dùng chung tài khoản Apple, chứng chỉ ký, tài khoản Google Play và pháp nhân Clever Academy với Nominute. Hướng dẫn phát hành: `docs/ios-release.md`, `docs/android-release.md`.
-- **Chưa xong:** ứng dụng web, admin, iOS, Android bản production. Lộ trình khoảng 12 tuần theo `docs/V1-PLAN.md`. Một số việc **chỉ chủ dự án làm được** (tài khoản Apple/Google Play, chọn nhà cung cấp, pháp lý, pentest), xem mục 5 của kế hoạch.
+- **Đã xong (nhánh `feat/m3-assets-groups`, chưa merge `main`):** đăng nhập bằng mã email + TOTP, sổ cái kép, console web (thu chi, chia tiền, kế hoạch, tài sản và khoản vay), app iOS native với ghi offline. Bản TestFlight 1.0.0 (263340645) đã lên App Store Connect. Website mới trong `apps/web` (trang chủ, bảng giá, tuyển dụng, hỗ trợ, quyền riêng tư, điều khoản, công cụ tính lịch trả nợ, form nhận tin và liên hệ).
+- **Đang làm / chưa xong:** công cụ admin và P&L (M5), xuất/xoá dữ liệu và email thật (M6), kiểm thử hoàn thiện (M7), Android, deploy API lên `api.vioi.app`. Website mới chưa deploy lên vioi.app (cần chủ dự án duyệt). Việc **chỉ chủ dự án làm được**: chọn nhà cung cấp hạ tầng (B1), pháp lý (B6), thiết bị thật (B9), duyệt phát hành (B10).
 - **Quy trình:** Claude viết code, rồi Codex review độc lập theo `docs/codex/REVIEW-BRIEF.md`. Lỗi nghiêm trọng/cao phải sửa trước khi merge.
 
 ---
@@ -41,21 +40,31 @@ Toolchain on this machine: Node 26, pnpm 10.28, Xcode 27.2, Android SDK, Gradle,
 - **Do not** remove noindex or announce publicly until the owner approves (G10). The owner explicitly authorised deploying the alpha to vioi.app on 2026-11-30.
 - `.env.local` holds a Vercel OIDC token: gitignored, never commit it.
 
-## 4. Current state of work
+## 4. Current state of work (30/11/2026)
+All of M1–M5 so far lives on branch `feat/m3-assets-groups` (worktree `vioi-m2`); `feat/release-setup` is merged into it. Nothing is merged to `main` yet: an independent review (Codex hit its weekly limit) is still owed before that.
+
 | Track | Status |
 |---|---|
-| Brand system v1.0 | ✅ done (prototype vectors; trademark and final artwork = owner blocker B7) |
-| M0 foundation | 🟡 branch `feat/m0-monorepo`: finance-core port ✅, db 0001 ledger + RLS + runtime-role guard ✅, tokens pkg ✅, CI file ✅. Codex rounds 1 and 2 resolved (`docs/reviews/m0-review-*-disposition.md`); round 3 report `docs/reviews/m0-codex-review-3.md`. Merge to `main` only when round 3 is clean. |
-| Mobile scaffolds | 🟡 `feat/release-setup`: iOS 2/2 tests on simulator, Android 3/3 tests + `assembleDebug`. No store app created yet (owner steps in the release guides). |
-| M1 identity/tenancy | 🔴 next: blocked on vendor sign-off B1 (Clerk proposed). Can start with an auth adapter interface plus a test IdP. |
-| M2–M7 | 🔴 not started |
+| Brand system v1.0 | ✅ (trademark and final artwork = owner blocker B7) |
+| M1 identity/tenancy | ✅ email OTP + TOTP, sessions, CSRF, RLS + runtime-role guard, IDOR suites |
+| M2 ledger + web console | ✅ double-entry ledger, quick parse, CSV import, console at `/app` |
+| M3 Together / Plan / Assets | ✅ split groups with VietQR, budgets and goals, assets and loans |
+| M4 iOS | ✅ native SwiftUI, offline cache + outbox, Face ID. TestFlight build 1.0.0 (263340645) uploaded; internal group has no testers yet, and it cannot sign in until `api.vioi.app` serves |
+| M4 Android | 🔴 not started (scaffold only); Play app = owner blocker B4 |
+| M5 website | ✅ `(site)` pages in apps/web: home, pricing, careers (published roles only), support + contact form, privacy and terms (drafts, B6), loan tool, waitlist; robots/noindex gated on `VIOI_INDEXABLE` |
+| M5 forms backend | ✅ migration 0005, `/v1/site/waitlist` and `/v1/site/contact` |
+| M5 admin tools / P&L CSV | 🟡 in progress (migration 0006) |
+| M5 Payload CMS | ⏸ deferred: content stays in `content/*.json`; jobs are drafts and are never auto-published |
+| M6 email, export/delete, consents | 🔴 not started; real email needs the owner's go-ahead even though the Resend key is in Vercel |
+| M7 hardening | 🔴 not started |
 
 ## 5. Next steps (in order)
-1. Read the latest Codex report in `docs/reviews/`. Fix every CRITICAL/HIGH and add regression tests. Re-run `pnpm test:all`. Re-run the Codex review until clean, then merge `feat/m0-monorepo` → `main`, then `feat/release-setup`.
-2. Push to GitHub and get CI green. Ask the owner for B1 (vendors). Resend key: the owner rotates it and sets it with `vercel env add RESEND_API_KEY`; never commit it.
-3. M1 on `feat/m1-identity`: `apps/api` (Fastify) with an auth adapter, session revocation, `select assert_runtime_session()` on every pooled connection, a `set local app.user_id` per request, and an adversarial IDOR suite per endpoint.
-4. M2 ledger API plus `apps/web` console. M4 `apps/ios` + `apps/android` (native, scaffolds and release tooling ready: `docs/ios-release.md`, `docs/android-release.md`). M5 website plus Payload admin. Follow the `docs/V1-PLAN.md` track table; one branch per track; Codex review per PR.
-5. Keep `docs/V1-PLAN.md` §6 gate tracker updated with evidence links.
+1. Finish M5 admin tools (support grants, submissions, P&L CSV) and review them.
+2. M6: self-service export and delete (the privacy page and store copy promise them only via support until then), consent records, mail outbox wired to Workspace once the owner authorises real sending.
+3. Deploy the API (`api.vioi.app`, vendor B1) so TestFlight and the web console work off this machine; then add internal testers.
+4. M7: a11y and Lighthouse on the site and console, load test, restore drill; independent review of the whole branch, then merge to `main`.
+5. Before App Store review: `vioi.app/privacy` and `/support` must be live (they exist in apps/web, not yet on the deployed alpha), APNs key, screenshots.
+6. Keep `docs/V1-PLAN.md` §6 gate tracker updated with evidence links.
 
 ## 6. Rules that must not be broken
 - Synthetic data only. No real sổ đỏ, IDs or bank data in fixtures.
