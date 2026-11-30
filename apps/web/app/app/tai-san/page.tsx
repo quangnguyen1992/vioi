@@ -66,7 +66,7 @@ export default function AssetsPage() {
                   </li>))}</ul>
               )}
             </section>
-            <section className="card" aria-labelledby="ln-h">
+            <section id="khoan-vay" className="card" aria-labelledby="ln-h">
               <h2 id="ln-h">Khoản vay</h2>
               {d.loans.length === 0 ? <p className="muted">Chưa có khoản vay nào.</p> : (
                 <ul className="list">{d.loans.map(l => (

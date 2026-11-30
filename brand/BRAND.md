@@ -128,7 +128,31 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 7. Iconography
 
 - Line icons, 1.75 px stroke at 24 px, rounded caps and joins, 2 px corner radius. Recommended base set: **Lucide** (ISC) on the web and Android; **SF Symbols** on iOS (map names in `packages/ui/icon-map.ts`).
-- Navigation tab icons: Tổng quan (home), Thu chi (arrows-left-right), Tài sản (landmark), Chia tiền (users), Kế hoạch (target), Hỏi Vioi (sparkle with Vivi badge).
+
+### 7.1 Feature family
+
+Each feature has a product name, a Vietnamese subtitle and one icon. The source of truth is `apps/web/lib/features.ts` (it also maps icons to SF Symbols and Material Symbols). Only **live** features may appear in navigation, store listings, social posts or ads; **sau 1.0** features are roadmap and must not be presented as available.
+
+| Feature | Subtitle | Icon (Lucide · SF Symbol · Material) | Status |
+|---|---|---|---|
+| Vioi Money | Thu chi hằng ngày | wallet · wallet.bifold · account_balance_wallet | live |
+| Vioi Together | Chia tiền cùng bạn bè | users · person.2 · group | live |
+| Vioi Plan | Ngân sách và mục tiêu | target · target · track_changes | live |
+| Vioi Assets | Tài sản cá nhân | layers · square.stack.3d.up · layers | live |
+| Vioi Loans | Các khoản vay | landmark · building.columns · account_balance | live (inside Assets) |
+| Vioi Property | Nhà đất và giấy tờ | home · house · home | sau 1.0 |
+| Vioi Vehicles | Ô tô và xe máy | car · car · directions_car | sau 1.0 |
+| Vioi Invest | Danh mục đầu tư | chart-line · chart.line.uptrend.xyaxis · show_chart | sau 1.0 |
+| Vioi Inbox | Hóa đơn và email | inbox · tray · inbox | sau 1.0 |
+| Ask Vioi | Trợ lý tài chính | message-circle · bubble.left · chat_bubble | sau 1.0 |
+| Vioi Vault | Kho giấy tờ bảo mật | lock · lock · lock | sau 1.0 |
+| Vioi Connect | Kết nối tài khoản | link · link · link | sau 1.0 |
+
+Usage rules:
+- Inside the product, drop the "Vioi" prefix (the brand is already on screen): nav label "Money" with the subtitle underneath. Marketing uses the full name.
+- Web console nav: Tổng quan (layout-dashboard) · Money · Together · Plan · Assets · Sổ & thành viên (book).
+- Mobile keeps **five tabs**: Tổng quan · Money · Together · Plan · Assets. Books, members and settings open from the profile button in the top bar. New features join as sections inside a tab, not as new tabs.
+- A feature's icon never changes between platforms in meaning; only the glyph set differs.
 - The alpha's emoji and glyph icons are placeholders. Replace them in production.
 
 ---

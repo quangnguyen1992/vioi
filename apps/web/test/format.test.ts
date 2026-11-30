@@ -14,8 +14,8 @@ test('vnd formats whole đồng exactly, with a real minus sign', () => {
 });
 
 test('amount input accepts plain, grouped and k forms; rejects decimals and junk', () => {
-  for (const [s, v] of [['65000', 65_000], ['65.000', 65_000], ['1,250,000', 1_250_000], ['65k', 65_000], [' 2.000.000 đ ', 2_000_000]] as const) assert.equal(parseAmountInput(s), v, s);
-  for (const s of ['', '0', '1.5', '12.34', '1,2tr', '-5', 'abc', '1.0000', '9999999999999999']) assert.equal(parseAmountInput(s), null, s);
+  for (const [s, v] of [['65000', 65_000], ['65.000', 65_000], ['1,250,000', 1_250_000], ['65k', 65_000], [' 2.000.000 đ ', 2_000_000], ['1,2tr', 1_200_000], ['1.5 triệu', 1_500_000], ['2 tỷ', 2_000_000_000], ['1,25tr', 1_250_000], ['250 nghìn', 250_000], ['0,5k', 500]] as const) assert.equal(parseAmountInput(s), v, s);
+  for (const s of ['', '0', '1.5', '12.34', '-5', '1,2345tr', '1.000.000tr', 'tr', '0tr', '12345tr', 'abc', '1.0000', '9999999999999999']) assert.equal(parseAmountInput(s), null, s);
 });
 
 test('months and dates use Vietnam time', () => {

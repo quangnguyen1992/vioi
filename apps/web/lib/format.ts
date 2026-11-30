@@ -9,14 +9,23 @@ export function vnd(n: number, opts: { sign?: boolean; hidden?: boolean } = {}):
   return `${sign}${group(n)} ₫`;
 }
 
-/** Parses what a person types in an amount field: "65000", "65.000", "65,000", "65k", "1,2tr" is rejected. */
+const UNITS: [RegExp, number][] = [[/(tỷ|ty)$/, 1_000_000_000], [/(triệu|trieu|tr)$/, 1_000_000], [/(nghìn|nghin|ngàn|k)$/, 1_000]];
+const ok = (n: number) => n > 0 && Number.isSafeInteger(n) ? n : null;
+
+/** Parses what a person types in an amount field: "65000", "65.000", "65,000", "65k", "1,2tr", "2 tỷ".
+ *  With a unit, one decimal separator and up to three decimals are allowed; the result is exact whole đồng
+ *  (integer arithmetic, no floats). Same rules as the iOS Money.parse. Anything ambiguous returns null. */
 export function parseAmountInput(v: string): number | null {
-  const t = v.trim().toLowerCase().replace(/\s|₫|đ$/g, '');
-  let m = /^(\d{1,3}(?:[.,]\d{3})+|\d+)$/.exec(t);
-  if (m) { const n = Number(m[1]!.replace(/[.,]/g, '')); return n > 0 && Number.isSafeInteger(n) ? n : null; }
-  m = /^(\d+)k$/.exec(t);
-  if (m) { const n = Number(m[1]) * 1000; return n > 0 && Number.isSafeInteger(n) ? n : null; }
-  return null;
+  const t = v.trim().toLowerCase().replace(/₫|vnd|đ$/g, '').trim();
+  for (const [re, mult] of UNITS) {
+    if (!re.test(t)) continue;
+    const m = /^(\d{1,4})(?:[.,](\d{1,3}))?$/.exec(t.replace(re, '').trim());
+    if (!m) return null;
+    const frac = m[2] ?? '';
+    return ok(Number(m[1]) * mult + (frac ? Number(frac) * mult / 10 ** frac.length : 0));
+  }
+  const m = /^(\d{1,3}(?:[.,]\d{3})+|\d+)$/.exec(t.replace(/\s/g, ''));
+  return m ? ok(Number(m[1]!.replace(/[.,]/g, ''))) : null;
 }
 
 export function currentMonth(nowMs = Date.now()): string { return new Date(nowMs + 7 * 3600_000).toISOString().slice(0, 7); }

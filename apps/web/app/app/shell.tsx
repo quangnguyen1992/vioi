@@ -4,11 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../../lib/api.ts';
 import { switchLabel } from '../../lib/invite.ts';
 import { HouseholdProvider, useHousehold } from '../../lib/household.tsx';
-
-const NAV = [
-  { href: '/app', label: 'Tổng quan' }, { href: '/app/thu-chi', label: 'Thu chi' }, { href: '/app/tai-san', label: 'Tài sản & khoản vay' },
-  { href: '/app/chia-tien', label: 'Chia tiền' }, { href: '/app/gia-dinh', label: 'Sổ & thành viên' },
-];
+import { isCurrent, NAV } from '../../lib/features.ts';
+import { Icon } from './icons.tsx';
 const KIND = { personal: 'cá nhân', family: 'gia đình', group: 'nhóm' } as Record<string, string>;
 
 function Switcher() {
@@ -34,7 +31,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <nav className="side" aria-label="Điều hướng chính">
           <p className="brand">Vioi</p>
           <Switcher />
-          <div className="nav">{NAV.map(n => <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</Link>)}</div>
+          <div className="nav">{NAV.map(n => (
+            <Link key={n.href} href={n.href} aria-current={isCurrent(path, n.href) ? 'page' : undefined}>
+              <Icon name={n.icon} /><span className="nav-text"><span>{n.label}</span>{n.hint && <small>{n.hint}</small>}</span>
+            </Link>))}</div>
           <div className="spacer" />
           <HideToggle />
           <button className="ghost" onClick={logout}>Đăng xuất</button>

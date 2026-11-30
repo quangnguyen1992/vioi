@@ -63,7 +63,7 @@ export default function SplitsPage() {
                 <h3>Gợi ý chuyển khoản</h3>
                 {g.plan.length === 0 ? <p className="muted">Mọi người đã thanh toán xong.</p> : (
                   <ul className="list">{g.plan.map(t => (
-                    <li key={`${t.from}-${t.to}`} style={{ display: 'grid', gap: 6 }}>
+                    <li key={`${t.from}-${t.to}`} className="stack">
                       <div className="row" style={{ justifyContent: 'space-between' }}><span>{name(t.from)} → {name(t.to)}</span><span className="num">{m(t.amount)}</span></div>
                       {t.qr && !hidden && <details><summary>Dữ liệu VietQR</summary><p className="qr">{t.qr}</p><button className="ghost" type="button" onClick={() => navigator.clipboard?.writeText(t.qr!)}>Sao chép</button></details>}
                       {!readOnly && <button className="ghost" type="button" onClick={() => run(() => api(`${base}/${gid}/settlements`, { method: 'POST', body: { fromId: t.from, toId: t.to, amount: t.amount, settledOn: today() } }), 'Đã ghi nhận thanh toán.')}>Ghi nhận đã trả</button>}

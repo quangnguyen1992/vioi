@@ -37,7 +37,7 @@ export default function Overview() {
               <h2 id="cat-h">Chi theo danh mục</h2>
               {expenses.length === 0 ? <p className="muted">Chưa có khoản chi nào trong tháng này.</p> : (
                 <ul className="list">{expenses.map(c => (
-                  <li key={c.accountId} style={{ display: 'grid', gap: 6 }}>
+                  <li key={c.accountId} className="stack">
                     <div className="row" style={{ justifyContent: 'space-between' }}><span>{c.name}</span><span className="num">{m(c.amount)}</span></div>
                     <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round(c.amount * 100 / top)}%` }} /></div>
                   </li>))}</ul>
@@ -56,7 +56,7 @@ export default function Overview() {
               {s.budgets.length === 0 ? <p className="muted">Chưa đặt ngân sách cho tháng này.</p> : (
                 <ul className="list">{s.budgets.map(b => {
                   const name = s.categories.find(c => c.accountId === b.accountId)?.name ?? 'Danh mục';
-                  return (<li key={b.id} style={{ display: 'grid', gap: 6 }}>
+                  return (<li key={b.id} className="stack">
                     <div className="row" style={{ justifyContent: 'space-between' }}><span>{name}</span><span className="num">{m(b.spent)} / {m(b.limit)}</span></div>
                     <div className={`bar ${b.over ? 'over' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={b.limit} aria-valuenow={b.spent} aria-label={`${name}: đã chi`}><span style={{ width: `${Math.min(100, Math.round(b.spent * 100 / b.limit))}%` }} /></div>
                     {b.over && <span className="neg" style={{ fontSize: 14 }}>Vượt {m(-b.remaining)}</span>}
@@ -68,7 +68,7 @@ export default function Overview() {
               <h2 id="g-h">Mục tiêu</h2>
               {s.goals.length === 0 ? <p className="muted">Chưa có mục tiêu nào.</p> : (
                 <ul className="list">{s.goals.map(g => (
-                  <li key={g.id} style={{ display: 'grid', gap: 6 }}>
+                  <li key={g.id} className="stack">
                     <div className="row" style={{ justifyContent: 'space-between' }}><span>{g.name}</span><span className="num">{g.percent}%</span></div>
                     <div className="bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.percent} aria-label={g.name}><span style={{ width: `${g.percent}%` }} /></div>
                     <span className="muted" style={{ fontSize: 14 }}>{m(g.saved)} / {m(g.target)}</span>
