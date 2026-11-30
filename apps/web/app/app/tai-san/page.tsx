@@ -47,12 +47,12 @@ export default function AssetsPage() {
       {ok && <p role="status" className="note">{ok}</p>}
       {!d ? <p className="muted">Đang tải…</p> : (
         <div className="grid" style={{ gridTemplateColumns: '1fr' }}>
-          <section className="grid" aria-label="Tài sản ròng">
+          {!d.netWorth ? <p role="status" className="note">Tổng quá lớn để tính chính xác. Bạn kiểm tra lại các giá trị đã nhập nhé.</p> : <section className="grid" aria-label="Tài sản ròng">
             <div className="card stat"><div className="label">Tài sản (theo phần sở hữu)</div><div className="value">{m(d.netWorth.gross)}</div></div>
             <div className="card stat"><div className="label">Dư nợ</div><div className="value neg">{m(d.netWorth.debt)}</div></div>
             <div className="card stat"><div className="label">Tài sản ròng</div><div className={`value ${d.netWorth.net < 0 ? 'neg' : ''}`}>{m(d.netWorth.net)}</div>
               {d.netWorth.missing > 0 && <div className="muted" style={{ fontSize: 13 }}>{d.netWorth.missing} mục chưa có giá trị, chưa được tính</div>}</div>
-          </section>
+          </section>}
           <div className="grid">
             <section className="card" aria-labelledby="as-h">
               <h2 id="as-h">Tài sản</h2>

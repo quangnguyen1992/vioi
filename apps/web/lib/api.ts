@@ -61,7 +61,7 @@ export interface Member { userId: string; role: Role; displayName: string | null
 export interface Invite { id: string; role: Role; createdAt: string; expiresAt: string }
 export interface Asset { id: string; private: boolean; name: string; kind: string; status: 'owned' | 'watchlist'; value: number | null; ownership: string; valuedOn: string | null; note: string | null }
 export interface Loan { id: string; private: boolean; name: string; lender: string | null; principal: number; rate: string; months: number; method: 'annuity' | 'equal-principal'; startOn: string; balance: number | null; assetId: string | null }
-export interface Assets { assets: Asset[]; loans: Loan[]; netWorth: { gross: number; debt: number; net: number; missing: number } }
+export interface Assets { assets: Asset[]; loans: Loan[]; netWorth: { gross: number; debt: number; net: number; missing: number } | null }
 export interface Schedule { rows: { month: number; principal: number; interest: number; payment: number; balance: number }[]; totalInterest: number; totalPayment: number; first: number; max: number }
 export interface SplitGroupRow { id: string; name: string; archived: boolean }
 export interface SplitGroup {
@@ -69,6 +69,6 @@ export interface SplitGroup {
   participants: { id: string; displayName: string; me: boolean; linked: boolean; qr: { bin: string; account: string; name: string | null } | null }[];
   expenses: { id: string; payerId: string; amount: number; description: string; occurredOn: string; shares: Record<string, number> }[];
   settlements: { id: string; fromId: string; toId: string; amount: number; settledOn: string; note: string | null }[];
-  balances: Record<string, number>;
+  balances: Record<string, number> | null;
   plan: { from: string; to: string; amount: number; qr: string | null }[];
 }

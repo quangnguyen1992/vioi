@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { takeInvite } from '../../../lib/household.tsx';
+import { tokenFromHash } from '../../../lib/invite.ts';
 import { api, ApiFailure } from '../../../lib/api.ts';
 
 export default function SignIn() {
@@ -12,7 +13,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const run = async (fn: () => Promise<void>) => { setBusy(true); setError(null); try { await fn(); } catch (e) { setError(e instanceof ApiFailure ? e.message : 'Không kết nối được. Bạn thử lại nhé.'); } finally { setBusy(false); } };
   const start = (e: React.FormEvent) => { e.preventDefault(); run(async () => { setChallengeId((await api<{ challengeId: string }>('/v1/auth/email/start', { method: 'POST', body: { email } })).challengeId); }); };
-  const verify = (e: React.FormEvent) => { e.preventDefault(); run(async () => { await api('/v1/auth/email/verify', { method: 'POST', body: { challengeId, email, code, client: 'web' } }); const inv = takeInvite(); router.replace(inv ? `/app/moi${inv}` : '/app'); }); };
+  const verify = (e: React.FormEvent) => { e.preventDefault(); run(async () => { await api('/v1/auth/email/verify', { method: 'POST', body: { challengeId, email, code, client: 'web' } }); const inv = takeInvite(), t = inv ? tokenFromHash(inv) : null; router.replace(t ? `/app/moi#${t}` : '/app'); }); };
   return (
     <div className="center"><main className="card auth" id="main">
       <p className="brand">Vioi</p>

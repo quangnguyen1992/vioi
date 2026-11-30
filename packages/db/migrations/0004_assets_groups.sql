@@ -61,6 +61,9 @@ declare u uuid := public.app_user_id(); inv public.household_invites; begin
   if u is null then raise exception 'no user' using errcode = '42501'; end if;
   select * into inv from public.household_invites i where i.token_hash = p_token_hash for update;
   if not found or inv.accepted_at is not null or inv.revoked_at is not null or inv.expires_at <= now() then return null; end if;
+  -- the inviter must still be allowed to grant this role (removed or demoted inviters' links die with them)
+  if not exists (select 1 from public.memberships m where m.household_id = inv.household_id and m.user_id = inv.created_by
+                 and (m.role = 'owner' or (m.role = 'admin' and inv.role <> 'admin'))) then return null; end if;
   if (select count(*) from public.memberships m where m.user_id = u) >= 20 then
     raise exception 'too many households' using errcode = '54000'; end if;
   update public.household_invites set accepted_by = u, accepted_at = now() where id = inv.id;
@@ -81,9 +84,9 @@ create function household_member_set_role(p_household uuid, p_user uuid, p_role 
 language plpgsql volatile security definer set search_path = pg_catalog, pg_temp as $$
 declare me uuid := public.app_user_id(); cur text; begin
   if p_role not in ('owner','admin','member','viewer') then raise exception 'invalid role' using errcode = '22023'; end if;
+  perform 1 from public.memberships m where m.household_id = p_household for update;   -- serialize; check the caller after locking
   if not exists (select 1 from public.memberships m where m.household_id = p_household and m.user_id = me and m.role = 'owner') then
     raise exception 'not allowed' using errcode = '42501'; end if;
-  perform 1 from public.memberships m where m.household_id = p_household for update;   -- serialize owner-count checks
   select role into cur from public.memberships m where m.household_id = p_household and m.user_id = p_user;
   if cur is null then return false; end if;
   if cur = 'owner' and p_role <> 'owner' and (select count(*) from public.memberships m where m.household_id = p_household and m.role = 'owner') = 1 then
@@ -109,6 +112,10 @@ declare me uuid := public.app_user_id(); my text; their text; begin
   if their = 'owner' and (select count(*) from public.memberships m where m.household_id = p_household and m.role = 'owner') = 1 then
     raise exception 'last owner' using errcode = '23514'; end if;
   delete from public.memberships m where m.household_id = p_household and m.user_id = p_user;
+  update public.household_invites i set revoked_at = now()
+   where i.household_id = p_household and i.created_by = p_user and i.accepted_at is null and i.revoked_at is null;
+  update public.split_participants sp set user_id = null, qr_bin = null, qr_account = null, qr_name = null
+   where sp.household_id = p_household and sp.user_id = p_user;
   return true;
 end $$;
 
@@ -292,9 +299,24 @@ create trigger split_groups_keep before update on split_groups for each row exec
 create function keep_participant() returns trigger language plpgsql set search_path = pg_catalog, pg_temp as $$ begin
   if new.group_id <> old.group_id or new.household_id <> old.household_id or new.created_by <> old.created_by then
     raise exception 'group and creator are immutable' using errcode = '23514'; end if;
+  -- a participant is linked to a user only at creation, by that user; claiming one later would let a member
+  -- take over someone else's row and its payout details (M3 review #1)
+  if new.user_id is not null and new.user_id is distinct from old.user_id then
+    raise exception 'participant link is set at creation only' using errcode = '23514'; end if;
   return new;
 end $$;
 create trigger split_participants_keep before update on split_participants for each row execute function keep_participant();
+-- An archived group is frozen: no participant, expense or settlement changes until a writer reopens it
+-- (M3 review #5). Rows removed by the group's own deletion pass (the group row is gone by then).
+create function split_group_open() returns trigger language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
+declare g uuid := coalesce(new.group_id, old.group_id); begin
+  if exists (select 1 from public.split_groups sg where sg.id = g and sg.archived_at is not null) then
+    raise exception 'split group % is archived', g using errcode = '55000'; end if;
+  return coalesce(new, old);
+end $$;
+create trigger split_participants_open before insert or update or delete on split_participants for each row execute function split_group_open();
+create trigger split_expenses_open before insert or delete on split_expenses for each row execute function split_group_open();
+create trigger split_settlements_open before insert or delete on split_settlements for each row execute function split_group_open();
 
 alter table split_groups enable row level security;
 alter table split_participants enable row level security;
@@ -308,8 +330,9 @@ create policy sg_delete on split_groups for delete using (can_admin(household_id
 create policy sp_read on split_participants for select using (is_member(household_id));
 create policy sp_insert on split_participants for insert with check (can_write(household_id) and created_by = app_user_id()
   and (user_id is null or user_id = app_user_id()));
-create policy sp_update on split_participants for update using (can_write(household_id) and (user_id is null or user_id = app_user_id()))
-  with check (can_write(household_id) and (user_id is null or user_id = app_user_id()));
+create policy sp_update on split_participants for update
+  using (can_write(household_id) and (user_id = app_user_id() or (user_id is null and created_by = app_user_id())))
+  with check (can_write(household_id) and (user_id = app_user_id() or (user_id is null and created_by = app_user_id())));
 create policy sp_delete on split_participants for delete using (can_write(household_id) and (user_id is null or user_id = app_user_id()));
 create policy se_read on split_expenses for select using (is_member(household_id));
 create policy se_insert on split_expenses for insert with check (can_write(household_id) and created_by = app_user_id());
@@ -328,7 +351,7 @@ create policy hi_read on household_invites for select using (can_admin(household
 -- ---------- privileges ----------
 revoke execute on function can_admin(uuid), household_create(text, text), household_invite_create(uuid, text, bytea, int),
   household_invite_accept(bytea), household_invite_revoke(uuid), household_member_set_role(uuid, uuid, text),
-  household_member_remove(uuid, uuid), keep_scope(), loan_asset_ok(uuid, text), check_split_expense(), keep_participant(),
+  household_member_remove(uuid, uuid), keep_scope(), loan_asset_ok(uuid, text), check_split_expense(), keep_participant(), split_group_open(),
   profile_set_name(text), household_members(uuid) from public;
 grant execute on function can_admin(uuid), household_create(text, text), household_invite_create(uuid, text, bytea, int),
   household_invite_accept(bytea), household_invite_revoke(uuid), household_member_set_role(uuid, uuid, text),

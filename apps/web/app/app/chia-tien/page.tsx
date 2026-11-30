@@ -57,7 +57,7 @@ export default function SplitsPage() {
             <div className="grid">
               <section className="card" aria-labelledby="bal-h">
                 <h2 id="bal-h">Ai nợ ai</h2>
-                <ul className="list">{g.participants.map(p => { const b = g.balances[p.id] ?? 0; return (
+                <ul className="list">{g.participants.map(p => { const b = g.balances?.[p.id] ?? 0; return (
                   <li key={p.id}><span>{p.displayName}{p.me && <span className="tag">Bạn</span>}</span>
                     <span className={`num ${b < 0 ? 'neg' : b > 0 ? 'pos' : ''}`}>{b === 0 ? 'Đã xong' : b > 0 ? `được nhận ${m(b)}` : `cần trả ${m(-b)}`}</span></li>); })}</ul>
                 <h3>Gợi ý chuyển khoản</h3>

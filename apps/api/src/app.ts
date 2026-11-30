@@ -69,6 +69,8 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   const hops = config.trustProxyHops ?? 0;   // trust exactly N reverse-proxy hops for the client IP
   const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: hops > 0 ? (_addr: string, hop: number) => hop < hops : false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
   const allow = limiter(config.authRatePerMinute, now);
+  // public calculators get their own bucket so calculator traffic can never lock anyone out of sign-in (M3 review #7)
+  const allowCalc = limiter(config.authRatePerMinute, now);
 
   app.decorateRequest('auth', null);
   app.setErrorHandler((err, _req, reply) => { const { status, body } = toHttp(err); reply.code(status).send(body); });
@@ -187,7 +189,7 @@ export function buildApp({ db, config }: Deps): FastifyInstance {
   householdRoutes(app, { asUser });
   assetRoutes(app, { asUser });
   splitRoutes(app, { asUser });
-  calcRoutes(app, { rate: req => rate(req) });
+  calcRoutes(app, { rate: req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); } });
   adminRoutes(app, { db, config, rate });
   return app;
 }

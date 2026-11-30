@@ -3,7 +3,7 @@
 // all arithmetic is finance-core's exact integer math. RLS decides scope (shared vs private-to-owner);
 // scope and owner are immutable (trigger), so PATCH never touches them.
 import type { FastifyInstance } from 'fastify';
-import { loanSchedule, netWorth, percentUnits } from '@vioi/finance-core';
+import { FinanceError, loanSchedule, netWorth, percentUnits } from '@vioi/finance-core';
 import type { AsUser } from '../app.ts';
 import type { Q } from '../db.ts';
 import { ApiError } from '../errors.ts';
@@ -13,8 +13,11 @@ const UUID = { type: 'string', format: 'uuid' } as const;
 const DATE = { type: 'string', format: 'date' } as const;
 const HID = { type: 'object', required: ['hid'], properties: { hid: UUID } } as const;
 const HID_ID = { type: 'object', required: ['hid', 'id'], properties: { hid: UUID, id: UUID } } as const;
-const MONEY = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } as const;
-const POSITIVE = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } as const;
+// 10^14 đồng (100 nghìn tỷ) per item: far above any household asset, and it keeps sums well inside safe
+// integers so one member cannot make the shared summary unreadable with absurd values (M3 review #3).
+export const ITEM_CAP = 100_000_000_000_000;
+const MONEY = { type: 'integer', minimum: 0, maximum: ITEM_CAP } as const;
+const POSITIVE = { type: 'integer', minimum: 1, maximum: ITEM_CAP } as const;
 const PCT = { type: 'string', pattern: '^\\d{1,3}(\\.\\d{1,6})?$' } as const;
 const NAME = { type: 'string', minLength: 1, maxLength: 80, pattern: '\\S' } as const;
 // null first: Fastify's Ajv coerces types, and with the value schema first a null would become 0 (unknown ≠ zero)
@@ -68,7 +71,10 @@ export function assetRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
   // The summary covers what the caller can see: shared items plus their own private ones.
   app.get('/v1/households/:hid/assets', { schema: { params: HID } }, async req => asUser(req, async q => {
     const { assets, loans } = await listAll(q, (req.params as { hid: string }).hid);
-    const nw = netWorth(assets.map(a => ({ status: a.status, value: a.value, ownership: a.ownership })), loans.map(l => ({ balance: l.balance })));
+    // the lists stay readable even if the totals cannot be computed exactly (pre-cap rows, many huge items)
+    let nw: ReturnType<typeof netWorth> | null = null;
+    try { nw = netWorth(assets.map(a => ({ status: a.status, value: a.value, ownership: a.ownership })), loans.map(l => ({ balance: l.balance }))); }
+    catch (e) { if (!(e instanceof FinanceError)) throw e; }
     return { assets, loans, netWorth: nw };
   }));
 

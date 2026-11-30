@@ -231,7 +231,7 @@ test('splits: QR hijack, linking someone else, foreign participants and unbalanc
   const [an, binh, chi] = d.participants.map((p: any) => p.id);
   // Chi is linked to M: A can neither repoint Chi's QR nor rename/unlink/delete Chi
   assert.equal((await req(A, 'PATCH', `${G}/participants/${chi}`, { qr: { bin: '970436', account: '9999999999' } })).statusCode, 404);
-  assert.equal((await req(A, 'PATCH', `${G}/participants/${chi}`, { me: false })).statusCode, 404);
+  assert.equal((await req(A, 'PATCH', `${G}/participants/${chi}`, { me: false })).statusCode, 400);   // no claiming or unlinking by PATCH
   assert.equal((await req(A, 'DELETE', `${G}/participants/${chi}`)).statusCode, 404);
   assert.equal((await req(M, 'PATCH', `${G}/participants/${an}`, { qr: null })).statusCode, 404);
   await assert.rejects(asRuntime(A.userId, t => t.query(`insert into split_participants(group_id, household_id, display_name, user_id, created_by) values ($1, $2, 'giả M', $3, $4)`,

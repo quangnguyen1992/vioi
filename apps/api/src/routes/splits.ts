@@ -15,7 +15,9 @@ const DATE = { type: 'string', format: 'date' } as const;
 const HID = { type: 'object', required: ['hid'], properties: { hid: UUID } } as const;
 const GID = { type: 'object', required: ['hid', 'gid'], properties: { hid: UUID, gid: UUID } } as const;
 const GID_ID = { type: 'object', required: ['hid', 'gid', 'id'], properties: { hid: UUID, gid: UUID, id: UUID } } as const;
-const POSITIVE = { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } as const;
+// 10^12 đồng (1.000 tỷ) per expense or settlement keeps every balance far inside safe integers (M3 review #3)
+const SPLIT_CAP = 1_000_000_000_000;
+const POSITIVE = { type: 'integer', minimum: 1, maximum: SPLIT_CAP } as const;
 const QR = { anyOf: [{ type: 'null' }, { type: 'object', additionalProperties: false, required: ['bin', 'account'], properties: {
   bin: { type: 'string', pattern: '^\\d{6}$' }, account: { type: 'string', pattern: '^[0-9A-Za-z]{1,19}$' }, name: { type: 'string', maxLength: 50 } } }] };
 
@@ -48,11 +50,14 @@ async function loadGroup(q: Q, hid: string, gid: string, me: string) {
   const expenses = exps.map(e => ({ id: e.id, payerId: e.payer_id, amount: safeInt(e.a), description: e.description, occurredOn: iso(e.occurred_on), shares: byExpense.get(e.id) ?? {} }));
   const settlements = sets.map(s => ({ id: s.id, fromId: s.from_id, toId: s.to_id, amount: safeInt(s.a), settledOn: iso(s.settled_on), note: s.note }));
   const ids = parts.map(p => p.id);
-  const balances = groupBalances(ids, expenses.map(e => ({ payer: e.payerId, shares: e.shares })), settlements.map(s => ({ from: s.fromId, to: s.toId, amount: s.amount })));
+  // history stays readable even if balances cannot be computed exactly (then no plan is offered)
+  let balances: Record<string, number> | null = null;
+  try { balances = groupBalances(ids, expenses.map(e => ({ payer: e.payerId, shares: e.shares })), settlements.map(s => ({ from: s.fromId, to: s.toId, amount: s.amount }))); }
+  catch (e) { if (!(e instanceof FinanceError)) throw e; }
   const byId = new Map(parts.map(p => [p.id, p]));
   // A QR is offered only for the receiver's own saved details; it is a convenience to open a banking app,
   // never proof of payment (a settlement is recorded only when someone records it).
-  const plan = settleUp(balances).map(t => {
+  const plan = (balances ? settleUp(balances) : []).map(t => {
     const to = byId.get(t.to)!;
     let qr: string | null = null;
     if (to.qr_bin && to.qr_account) {
@@ -129,21 +134,21 @@ export function splitRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
     return { id: r!.id };
   }));
 
-  // RLS: rows linked to another user are invisible to UPDATE/DELETE here (404), so nobody can rename them,
-  // unlink them or point their QR at a different bank account.
+  // RLS: rows linked to another user, and unlinked rows someone else created, are invisible to UPDATE here (404).
   app.patch('/v1/households/:hid/splits/:gid/participants/:id', {
     schema: { params: GID_ID, body: { type: 'object', additionalProperties: false, minProperties: 1, properties: {
-      displayName: { type: 'string', minLength: 1, maxLength: 60, pattern: '\\S' }, me: { type: 'boolean' }, qr: QR } } },
-  }, async req => asUser(req, async (q, a) => {
+      displayName: { type: 'string', minLength: 1, maxLength: 60, pattern: '\\S' }, qr: QR } } },
+  }, async req => asUser(req, async q => {
     const { hid, gid, id } = req.params as { hid: string; gid: string; id: string };
-    const b = req.body as { displayName?: string; me?: boolean; qr?: { bin: string; account: string; name?: string } | null };
+    const b = req.body as { displayName?: string; qr?: { bin: string; account: string; name?: string } | null };
     const hasQr = 'qr' in b;
+    // the link to a user is fixed at creation (DB trigger); RLS lets only the linked user, or the creator of an
+    // unlinked participant, change the row, so nobody can redirect another person's payouts (M3 review #1)
     const rows = await guarded(() => q.query(`update split_participants set
         display_name = coalesce($4, display_name),
-        user_id = case when $5::boolean is null then user_id when $5 then $6::uuid else null end,
-        qr_bin = case when $7 then $8 else qr_bin end, qr_account = case when $7 then $9 else qr_account end, qr_name = case when $7 then $10 else qr_name end
+        qr_bin = case when $5 then $6 else qr_bin end, qr_account = case when $5 then $7 else qr_account end, qr_name = case when $5 then $8 else qr_name end
       where household_id = $1 and group_id = $2 and id = $3 returning id`,
-      [hid, gid, id, b.displayName?.trim() ?? null, b.me ?? null, a.userId, hasQr, b.qr?.bin ?? null, b.qr?.account ?? null, b.qr?.name?.trim() || null]));
+      [hid, gid, id, b.displayName?.trim() ?? null, hasQr, b.qr?.bin ?? null, b.qr?.account ?? null, b.qr?.name?.trim() || null]));
     if (!rows.length) throw new ApiError(404, 'not_found');
     return { ok: true };
   }));
@@ -165,7 +170,7 @@ export function splitRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
           participantIds: { type: 'array', minItems: 1, maxItems: 100, uniqueItems: true, items: UUID } } },
         { type: 'object', additionalProperties: false, required: ['mode', 'shares'], properties: { mode: { const: 'custom' },
           shares: { type: 'array', minItems: 1, maxItems: 100, items: { type: 'object', additionalProperties: false, required: ['participantId', 'amount'],
-            properties: { participantId: UUID, amount: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } } } } } },
+            properties: { participantId: UUID, amount: { type: 'integer', minimum: 0, maximum: SPLIT_CAP } } } } } },
       ] } } } },
   }, async (req, reply) => asUser(req, async (q, a) => {
     const { hid, gid } = req.params as { hid: string; gid: string };
