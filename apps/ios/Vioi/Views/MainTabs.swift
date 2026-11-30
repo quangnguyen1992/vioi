@@ -1,4 +1,4 @@
-// Five tabs, matching apps/web/lib/features.ts MOBILE_TABS: Tổng quan · Money · Together · Plan · Assets.
+// Five tabs, matching apps/web/lib/features.ts MOBILE_TABS: Tổng quan · Thu chi · Chia tiền · Kế hoạch · Tài sản.
 // Books, members, privacy and sign-out open from the profile button.
 import SwiftUI
 
@@ -7,10 +7,10 @@ struct MainTabs: View {
   var body: some View {
     TabView {
       Tab("Tổng quan", systemImage: "square.grid.2x2") { Screen(title: "Tổng quan") { OverviewView() } }
-      Tab("Money", systemImage: "wallet.bifold") { Screen(title: "Money") { MoneyView() } }
-      Tab("Together", systemImage: "person.2") { Screen(title: "Together") { TogetherView() } }
-      Tab("Plan", systemImage: "target") { Screen(title: "Plan") { PlanView() } }
-      Tab("Assets", systemImage: "square.stack.3d.up") { Screen(title: "Assets") { AssetsView() } }
+      Tab("Thu chi", systemImage: "wallet.bifold") { Screen(title: "Thu chi") { MoneyView() } }
+      Tab("Chia tiền", systemImage: "person.2") { Screen(title: "Chia tiền") { TogetherView() } }
+      Tab("Kế hoạch", systemImage: "target") { Screen(title: "Kế hoạch") { PlanView() } }
+      Tab("Tài sản", systemImage: "square.stack.3d.up") { Screen(title: "Tài sản") { AssetsView() } }
     }
   }
 }

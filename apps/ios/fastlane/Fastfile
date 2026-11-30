@@ -23,6 +23,7 @@
 default_platform(:ios)
 
 APP_ID = "app.vioi.ios"
+APP_VERSION = "1.0.0" # keep in step with MARKETING_VERSION in ../project.yml
 TEAM_ID = ENV.fetch("DEVELOPMENT_TEAM", "VPM3U5P9HY")
 DIST_CERT_ID = "L4Y826ACAJ"
 # Add extensions (widgets, share, App Intents) here when they ship, as Nominute does.
@@ -146,16 +147,91 @@ platform :ios do
   end
 
   desc "Upload name, subtitle, keywords and descriptions from fastlane/metadata (no binary)"
-  lane :metadata do
+  # Read-only: what App Store Connect still needs before review (price, availability, age rating,
+  # review contact, encryption). Prints states, never secrets.
+  lane :asc_status do
     connect
-    upload_to_app_store(app_identifier: APP_ID, skip_binary_upload: true, skip_screenshots: true, force: true,
+    app = Spaceship::ConnectAPI::App.find(APP_ID)
+    http = Spaceship::ConnectAPI.client.tunes_request_client
+    show = lambda do |label, path, params = {}|
+      res = http.get(path, params)
+      UI.message("#{label}: HTTP #{res.status} #{res.body.to_json[0, 700]}")
+    rescue StandardError => e
+      UI.important("#{label}: #{e.class} #{e.message[0, 300]}")
+    end
+    show.call("price schedule", "v1/apps/#{app.id}/appPriceSchedule")
+    show.call("base territory", "v1/apps/#{app.id}/appPriceSchedule/baseTerritory") rescue nil
+    show.call("availability", "v1/apps/#{app.id}/appAvailabilityV2")
+    show.call("availability VNM", "v2/appAvailabilities/#{app.id}/territoryAvailabilities", { "filter[territory]" => "VNM" }) rescue nil
+    show.call("app infos", "v1/apps/#{app.id}/appInfos", { include: "ageRatingDeclaration" })
+    show.call("versions", "v1/apps/#{app.id}/appStoreVersions", { include: "appStoreReviewDetail", limit: 3 })
+    show.call("data usage", "v1/apps/#{app.id}/dataUsages") rescue nil
+  end
+
+  # Price (free, base territory Vietnam) and availability (Vietnam). Idempotent: skips what already exists.
+  lane :asc_setup do
+    connect
+    app = Spaceship::ConnectAPI::App.find(APP_ID)
+    http = Spaceship::ConnectAPI.client.tunes_request_client
+    exists = lambda do |path|
+      res = http.get(path)
+      res.status == 200 && !res.body["data"].nil?
+    rescue StandardError
+      false
+    end
+    # the schedule resource always answers, so the free price is posted every time (replacing is harmless)
+    begin
+      points = http.get("v1/apps/#{app.id}/appPricePoints", { "filter[territory]" => "VNM", limit: 200 }).body["data"]
+      free = points.find { |p| p.dig("attributes", "customerPrice").to_f.zero? } or UI.user_error!("No free price point for VNM")
+      http.post("v1/appPriceSchedules", {
+        data: { type: "appPriceSchedules", relationships: {
+          app: { data: { type: "apps", id: app.id } },
+          baseTerritory: { data: { type: "territories", id: "VNM" } },
+          manualPrices: { data: [{ type: "appPrices", id: "${p1}" }] } } },
+        included: [{ type: "appPrices", id: "${p1}", attributes: { startDate: nil },
+                     relationships: { appPricePoint: { data: { type: "appPricePoints", id: free["id"] } } } }]
+      })
+      UI.success("Price set to free (base territory VNM)")
+    end
+    # age rating questionnaire (fastlane/age_rating.json); deliver only reaches it after the review contact exists
+    info = app.fetch_edit_app_info or UI.user_error!("No editable app info")
+    info.fetch_age_rating_declaration.update(attributes: JSON.parse(File.read(File.expand_path("age_rating.json", __dir__))))
+    UI.success("Age rating questionnaire saved")
+    if exists.call("v1/apps/#{app.id}/appAvailabilityV2")
+      UI.message("Availability already set")
+    else
+      # v2 wants every territory stated; only Vietnam is on
+      codes = http.get("v1/territories", { limit: 200 }).body["data"].map { |t| t["id"] }
+      refs = codes.map { |c| { type: "territoryAvailabilities", id: "${#{c}}" } }
+      http.post("v2/appAvailabilities", {
+        data: { type: "appAvailabilities", attributes: { availableInNewTerritories: false }, relationships: {
+          app: { data: { type: "apps", id: app.id } }, territoryAvailabilities: { data: refs } } },
+        included: codes.map { |c| { type: "territoryAvailabilities", id: "${#{c}}", attributes: { available: c == "VNM" },
+                                    relationships: { territory: { data: { type: "territories", id: c } } } } }
+      })
+      UI.success("Available in Vietnam")
+    end
+  end
+
+  # fastlane ios metadata khong_lien_he:true   skips review_information/ (App Store Connect needs a phone there)
+  lane :metadata do |options|
+    connect
+    meta = File.expand_path("metadata", __dir__)
+    if options[:khong_lien_he]
+      tmp = Dir.mktmpdir("vioi-meta")
+      FileUtils.cp_r(Dir.glob("#{meta}/*").reject { |f| File.basename(f) == "review_information" }, tmp)
+      meta = tmp
+    end
+    upload_to_app_store(app_identifier: APP_ID, app_version: APP_VERSION, metadata_path: meta, skip_binary_upload: true, skip_screenshots: true, force: true,
+                        app_rating_config_path: File.expand_path("age_rating.json", __dir__),
                         precheck_include_in_app_purchases: false, run_precheck_before_submit: false)
   end
 
   desc "Replace App Store screenshots with fastlane/screenshots/<locale>/*.png"
   lane :screenshots_upload do
     connect
-    upload_to_app_store(app_identifier: APP_ID, skip_binary_upload: true, skip_metadata: true, overwrite_screenshots: true,
+    upload_to_app_store(app_identifier: APP_ID, app_version: APP_VERSION, skip_binary_upload: true, skip_metadata: true, overwrite_screenshots: true,
+                        screenshots_path: File.expand_path("screenshots", __dir__),
                         force: true, precheck_include_in_app_purchases: false, run_precheck_before_submit: false)
   end
 
@@ -164,6 +240,7 @@ platform :ios do
     connect
     upload_to_app_store(
       app_identifier: APP_ID,
+      app_version: APP_VERSION,
       skip_binary_upload: true,
       skip_screenshots: true,
       force: true,

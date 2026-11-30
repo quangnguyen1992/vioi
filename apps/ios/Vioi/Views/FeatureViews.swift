@@ -21,19 +21,26 @@ struct TogetherView: View {
 
 // MARK: Vioi Plan
 
+/// the month's summary and the accounts that name its budgets, fetched together so a budget never renders unnamed
+struct PlanData { let summary: Summary; let accounts: [Account] }
+
 struct PlanView: View {
   @Environment(AppModel.self) private var model
   @State private var month = Money.isoMonth()
-  @State private var accounts: [Account] = []
   var body: some View {
-    Loaded<Summary, _>(path: { "\($0.base)/summary?month=\(month)" }) { s in
+    Loaded<PlanData, _>(key: month, fetch: { [month] m in
+      async let a = m.loadAccounts()
+      let s = try await m.api.send("GET", "\(m.base)/summary?month=\(month)", as: Summary.self)
+      return await PlanData(summary: s, accounts: a)
+    }) { r in
+      let s = r.summary
       List {
         Section { MonthPicker(month: $month) }
         Section("Ngân sách") {
           if s.budgets.isEmpty { Text("Chưa đặt ngân sách cho tháng này.").foregroundStyle(Theme.textMuted) }
           ForEach(s.budgets) { b in
             VStack(alignment: .leading, spacing: 6) {
-              MoneyRow(label: accounts.first { $0.id == b.accountId }?.name ?? "Danh mục", value: "\(model.money(b.spent)) / \(model.money(b.limit))")
+              MoneyRow(label: r.accounts.first { $0.id == b.accountId }?.name ?? "Danh mục", value: "\(model.money(b.spent)) / \(model.money(b.limit))")
               Meter(fraction: Double(b.spent) / Double(max(1, b.limit)), over: b.over)
               Text(b.over ? "Vượt \(model.money(-b.remaining))" : "Còn \(model.money(b.remaining))").font(.footnote).foregroundStyle(b.over ? Theme.negative : Theme.textMuted)
             }
@@ -50,9 +57,6 @@ struct PlanView: View {
           }
         }
       }
-    }
-    .task(id: "\(model.household?.id ?? "")#\(model.revision)") {
-      accounts = await model.loadAccounts()
     }
   }
 }
@@ -81,7 +85,7 @@ struct AssetsView: View {
           ForEach(o.loans) { l in
             VStack(alignment: .leading, spacing: 2) {
               MoneyRow(label: l.name, value: l.balance.map { model.money($0) } ?? model.money(l.principal))
-              Text("Lãi \(l.rate)%/năm · \(l.months) tháng").font(.footnote).foregroundStyle(Theme.textMuted)
+              Text("Lãi \(l.rate.replacingOccurrences(of: ".", with: ","))%/năm · \(l.months) tháng").font(.footnote).foregroundStyle(Theme.textMuted)
             }
           }
         } header: { Text("Khoản vay") } footer: { Text("Số liệu chỉ để tham khảo, không phải tư vấn tài chính.") }

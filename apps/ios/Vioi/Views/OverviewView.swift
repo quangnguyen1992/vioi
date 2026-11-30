@@ -5,7 +5,7 @@ struct OverviewView: View {
   @State private var month = Money.isoMonth()
 
   var body: some View {
-    Loaded<Summary, _>(path: { "\($0.base)/summary?month=\(month)" }) { s in
+    Loaded<Summary, _>(path: { "\($0.base)/summary?month=\(month)" }, key: month) { s in
       List {
         Section {
           MonthPicker(month: $month)

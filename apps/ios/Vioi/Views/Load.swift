@@ -4,14 +4,16 @@ import SwiftUI
 struct Loaded<T, Content: View>: View {
   @Environment(AppModel.self) private var model
   let fetch: (AppModel) async throws -> T
+  /// anything else the request depends on (the month on screen, say); a change reloads
+  let key: String
   @ViewBuilder var content: (T) -> Content
 
-  init(path: @escaping (AppModel) -> String, @ViewBuilder content: @escaping (T) -> Content) where T: Decodable {
-    self.fetch = { m in try await m.api.send("GET", path(m)) }; self.content = content
+  init(path: @escaping (AppModel) -> String, key: String = "", @ViewBuilder content: @escaping (T) -> Content) where T: Decodable {
+    self.fetch = { m in try await m.api.send("GET", path(m)) }; self.key = key; self.content = content
   }
   /// for screens that need several requests to render one consistent value
-  init(fetch: @escaping (AppModel) async throws -> T, @ViewBuilder content: @escaping (T) -> Content) {
-    self.fetch = fetch; self.content = content
+  init(key: String = "", fetch: @escaping (AppModel) async throws -> T, @ViewBuilder content: @escaping (T) -> Content) {
+    self.fetch = fetch; self.key = key; self.content = content
   }
   @State private var value: T?
   @State private var error: String?
@@ -24,7 +26,7 @@ struct Loaded<T, Content: View>: View {
           actions: { Button("Thử lại") { Task { await load() } } }
       } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
     }
-    .task(id: "\(model.household?.id ?? "")#\(model.revision)") { await load() }
+    .task(id: "\(model.household?.id ?? "")#\(model.revision)#\(key)") { await load() }
     .refreshable { await model.sync(); await load() }
   }
 
