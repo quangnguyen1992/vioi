@@ -6,7 +6,7 @@
 - **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups` (chưa push, chưa merge `main`).
 - **Production web:** https://vioi.app, deploy `vioi-qq33pa1j8`. Migration **0001–0014** đã áp. Lệnh deploy, chạy từ gốc repo: `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json`. Route sức khoẻ: `/health`. Lần deploy này đã nạp `ANTHROPIC_API_KEY` và `VIOI_UNSUBSCRIBE_SECRET`, nên gợi ý AI chạy thật trên production (người dùng phải bật).
 - **iOS / ASC:** build TestFlight **263341514** đã gắn vào phiên bản 1.0.0 (PREPARE_FOR_SUBMISSION, encryption=false). Paid Apps Agreement, ngân hàng (VND) và thuế đã **Active**. Chạy fastlane phải có `LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8`.
-- **Hai gói Plus vẫn MISSING_METADATA** (`fastlane ios asc_plus` kiểm lại lúc 22:36). Qua API, mọi thứ đã đủ: localization vi và en-US cho gói và nhóm, giá VNM (29.000 / 249.000, thực nhận 24.852 / 213.380), chỉ bán ở VNM, ảnh review COMPLETE, ghi chú review. Không phải do thỏa thuận. Cần chủ dự án mở ASC > app > Subscriptions xem dòng nào bị đánh dấu (ASC web cần đăng nhập, Claude không nhập mật khẩu).
+- **Hai gói Plus:** API báo MISSING_METADATA nhưng web ASC hiện "Prepare for Submission" và không đánh dấu thiếu gì (ảnh chủ dự án gửi 30/11). Ảnh review của cả hai gói là COMPLETE qua API (thumbnail gói tháng trên web hiện trống, có thể chỉ do tải chậm). Banner ASC: gói đầu tiên phải nộp cùng một phiên bản app, nên bước tiếp theo là bấm **Add for Review** ở trang nhóm Vioi Plus rồi nộp cùng 1.0.0.
 - **Đã xong phiên này:**
   - Website theo giai đoạn cuối (`5ed123f`): /pricing có đủ 4 gói (Miễn phí, Plus 29k/249k "người ủng hộ sớm", Pro 89k và Gia đình 129k "dự kiến") và báo cáo nhà đất 79k/149k. Phần chưa có gắn chấm rỗng "Sắp có", không có nút mua. Plus ghi "mở bán cùng ứng dụng iPhone". Lộ trình 3 chặng nằm ở `app/(site)/roadmap.ts` và hiện trên trang chủ, /tinh-nang#lo-trinh, /pricing. **Khi một tính năng ra mắt: chuyển nó khỏi roadmap.ts và bỏ `soon` trong PLANS.**
   - Điều khoản `2026-11-30.2`: giữ giá cho người gia hạn liên tục, giá tương lai dự kiến 49k; Pro, Gia đình và báo cáo nhà đất chưa bán. Người dùng cũ sẽ được hỏi đồng ý lại.
@@ -15,10 +15,10 @@
   - Review bằng agent Claude: đã sửa các điểm về tính trung thực (Plus chưa lên App Store, Phím tắt iPhone đã có trong build nên bỏ khỏi lộ trình, AI chạy cả web và iPhone, chữ "Sắp có" cho trình đọc màn hình).
   - Kiểm tra: tsc sạch, web 29 test qua, `next build` qua, trang live đã kiểm bằng curl.
 - **Chủ dự án phải tự làm (chặn nộp App Review):**
-  1. Xem vì sao hai gói Plus còn MISSING_METADATA trên ASC (gửi ảnh chụp cho Claude nếu cần).
+  1. Trên trang nhóm Vioi Plus, bấm **Add for Review** để gắn hai gói vào phiên bản 1.0.0.
   2. Khai **App Privacy**: thêm Purchases, và ghi rõ AI chỉ chạy khi người dùng bật.
   3. Đặt **App Store Server Notifications V2** (Production và Sandbox): `https://vioi.app/v1/billing/apple/notifications`.
-  4. Gửi số điện thoại liên hệ App Review, rồi chạy `fastlane ios metadata` (có env UTF-8). Không bịa số.
+  4. ~~Số điện thoại App Review~~: đã có và đã đẩy lên ASC (30/11, kiểm lại qua API). File `review_information/phone_number.txt` chỉ ở máy local, đã gitignore. Tài khoản khác chạy `fastlane ios metadata` mà thiếu file này thì dùng `khong_lien_he:true` để không ghi đè.
   5. Gắn hai gói Plus vào phiên bản 1.0 rồi nộp review.
 - **Chưa làm hoặc còn nợ:**
   - Ngày hết hạn Plus chưa tính grace period và billing retry. Hạn mức AI đếm cả lượt lỗi. `billing_apple_notify` chưa tách vai trò DB.

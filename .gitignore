@@ -15,3 +15,6 @@ public/
 apps/web/next-env.d.ts
 *.tsbuildinfo
 .email-preview/
+
+# App Review contact phone: personal data, lives in ASC, not in git
+apps/ios/fastlane/metadata/review_information/phone_number.txt
