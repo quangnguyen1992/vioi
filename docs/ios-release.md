@@ -10,7 +10,8 @@ Mã nguồn: `apps/ios` (SwiftUI, iOS 18 trở lên, bundle ID `app.vioi.ios`). 
 - Đã kiểm chứng: `xcodegen generate` và `xcodebuild test` trên simulator iPhone 17 (Xcode 27.2): build thành công, 2/2 bài test qua. Chạy thử trên simulator, màn hình chào hiển thị đúng màu và font của brand.
 - Đã làm (30/11/2026, chủ dự án đồng ý): bundle ID `app.vioi.ios` đã đăng ký (bước 1), app "Vioi: Thu chi & Tài sản" đã có trên App Store Connect, Apple ID `6840869820`, SKU `vioi-ios`, Full Access (bước 2).
 - Nhóm TestFlight nội bộ `Vioi thử nội bộ` đã tạo, tự phân phối mọi build (bước 3).
-- **Chưa làm:** hồ sơ ký (lệnh `beta` đầu tiên tự tạo), chưa có tester trong nhóm. Chưa có bản TestFlight nào.
+- Hồ sơ ký `Vioi App Store` đã tạo. Bản TestFlight đầu tiên 1.0.0 (263340645) đã xử lý xong ngày 30/11/2026.
+- **Chưa làm:** chưa có tester trong nhóm. Bản này chưa đăng nhập được vì `api.vioi.app` chưa chạy. Chưa có khoá APNs.
 - Ứng dụng chưa có tính năng thật: đăng nhập, sổ thu chi và chế độ xem thử thuộc các mốc M1-M4 (`docs/V1-PLAN.md`). **Không gửi Apple duyệt** cho tới khi chế độ "Xem thử không cần tài khoản" mà `fastlane/metadata/review_information/notes.txt` mô tả đã có trong app.
 
 ## Làm một lần (chủ dự án)
@@ -69,6 +70,7 @@ Mô tả không hứa tính năng chưa có trong bản gửi duyệt. Phải s�
 
 - "Signing keychain not found" / "Could not unlock the signing keychain": xem `docs/ios-release.md` của Nominute, dùng chung keychain.
 - "No profile for app.vioi.ios": chưa đăng ký bundle ID (bước 1 ở trên).
+- Lỗi 90474 (orientation / iPad multitasking): build đang khai báo hỗ trợ iPad. `TARGETED_DEVICE_FAMILY: "1"` phải đặt trong `settings` của từng target, vì preset iOS của xcodegen ghi đè giá trị ở cấp project.
 - Chứng chỉ `L4Y826ACAJ` hết hạn 23/11/2027. Khi gia hạn, đổi `DIST_CERT_ID` trong `fastlane/Fastfile` của cả Vioi và Nominute.
 
 ## Mở bằng Xcode
