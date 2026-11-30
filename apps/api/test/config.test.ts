@@ -10,8 +10,19 @@ test('valid dev config loads with secure cookies by default', () => {
   assert.equal(c.config.trustProxyHops, 0);
   assert.equal('pepper' in c.config || 'totpKey' in c.config, false);   // no auth secret in the API process
 });
+const resend = { VIOI_MAILER: 'resend', RESEND_API_KEY: 're_test_0123456789', VIOI_MAIL_FROM: 'Vioi <no-reply@vioi.app>' };
 test('production fails closed without a real mailer', () => {
   assert.throws(() => loadConfig({ ...ok, NODE_ENV: 'production' }), ConfigError);
+  assert.throws(() => loadConfig({ ...ok, NODE_ENV: 'production', VIOI_MAILER: 'memory' }), ConfigError);
+});
+test('production starts with the Resend mailer and validates its settings without echoing the key', () => {
+  const c = loadConfig({ ...ok, ...resend, NODE_ENV: 'production', VIOI_MAIL_REPLY_TO: 'hello@vioi.app' });
+  assert.equal(c.mailer, 'resend');
+  assert.deepEqual(c.resend, { apiKey: resend.RESEND_API_KEY, from: resend.VIOI_MAIL_FROM, replyTo: 'hello@vioi.app' });
+  for (const bad of [{ RESEND_API_KEY: undefined }, { RESEND_API_KEY: 'sk_live_whatever' }, { VIOI_MAIL_FROM: undefined }, { VIOI_MAIL_FROM: 'not an address' }, { VIOI_MAIL_REPLY_TO: 'x' }]) {
+    try { loadConfig({ ...ok, ...resend, ...bad, NODE_ENV: 'production' }); assert.fail('accepted'); }
+    catch (e) { assert.ok(e instanceof ConfigError); assert.ok(!String((e as Error).message).includes('sk_live_whatever')); }
+  }
 });
 test('missing or unsafe settings fail closed', () => {
   for (const env of [
@@ -25,5 +36,6 @@ test('console mailer is accepted for local development only', () => {
   assert.equal(loadConfig({ ...ok, VIOI_MAILER: 'console', VIOI_ALLOW_DEV_MAILER: '1' }).mailer, 'console');
   assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'console' }), /VIOI_ALLOW_DEV_MAILER/);
   assert.throws(() => loadConfig({ ...ok, NODE_ENV: 'production', VIOI_MAILER: 'console', VIOI_ALLOW_DEV_MAILER: '1' }));
-  assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'resend' }));
+  assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'resend' }));   // no key
+  assert.throws(() => loadConfig({ ...ok, VIOI_MAILER: 'smtp' }));
 });

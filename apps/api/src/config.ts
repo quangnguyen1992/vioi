@@ -1,5 +1,5 @@
-// Production configuration from the environment. Fails closed: any missing setting, or a missing
-// production mailer, stops startup. Secrets are never logged.
+// Production configuration from the environment. Fails closed: any missing setting, or a production
+// start without the real mailer, stops startup. Secrets are never logged.
 import type { Config } from './app.ts';
 
 export class ConfigError extends Error {}
@@ -11,7 +11,11 @@ function int(env: NodeJS.ProcessEnv, name: string, dflt: number, min: number, ma
   return Number(v);
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: 'memory' | 'console' } {
+export interface ResendSettings { apiKey: string; from: string; replyTo: string | null }
+export type MailerKind = 'memory' | 'console' | 'resend';
+const SENDER = /^([^<>@\s][^<>]{0,60} <)?[a-z0-9._-]{1,64}@[a-z0-9.-]+\.[a-z]{2,}>?$/i;
+
+export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUrl: string; mailerDatabaseUrl: string; port: number; mailer: MailerKind; resend: ResendSettings | null } {
   const production = env.NODE_ENV === 'production';
   const databaseUrl = env.DATABASE_URL;
   if (!databaseUrl) throw new ConfigError('DATABASE_URL is required');
@@ -19,9 +23,18 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
   const mailerDatabaseUrl = env.MAILER_DATABASE_URL;
   if (!mailerDatabaseUrl) throw new ConfigError('MAILER_DATABASE_URL is required');
   if (mailerDatabaseUrl === databaseUrl) throw new ConfigError('MAILER_DATABASE_URL must use a separate login');
-  // M6 adds the Google Workspace mailer behind owner authorization. Until then production cannot start.
-  if (production) throw new ConfigError('no production mailer is configured (M6, needs owner authorization)');
-  if (env.VIOI_MAILER !== 'memory' && env.VIOI_MAILER !== 'console') throw new ConfigError('VIOI_MAILER must be memory or console (local development only)');
+  // Real sending (Resend) was authorised by the owner on 2026-11-30. Production accepts only the real mailer.
+  const kind = env.VIOI_MAILER;
+  if (kind !== 'memory' && kind !== 'console' && kind !== 'resend') throw new ConfigError('VIOI_MAILER must be resend, memory or console');
+  if (production && kind !== 'resend') throw new ConfigError('production requires VIOI_MAILER=resend');
+  let resend: ResendSettings | null = null;
+  if (kind === 'resend') {
+    const apiKey = env.RESEND_API_KEY, from = env.VIOI_MAIL_FROM, replyTo = env.VIOI_MAIL_REPLY_TO ?? null;
+    if (!apiKey || !/^re_[A-Za-z0-9_-]{8,}$/.test(apiKey)) throw new ConfigError('RESEND_API_KEY is missing or malformed');   // value never echoed
+    if (!from || !SENDER.test(from)) throw new ConfigError('VIOI_MAIL_FROM must be an address like "Vioi <no-reply@vioi.app>"');
+    if (replyTo !== null && !SENDER.test(replyTo)) throw new ConfigError('VIOI_MAIL_REPLY_TO must be an email address');
+    resend = { apiKey, from, replyTo };
+  }
   // console prints sign-in codes; it needs a second, explicit opt-in so an unset NODE_ENV cannot enable it (M2 review #8)
   if (env.VIOI_MAILER === 'console' && env.VIOI_ALLOW_DEV_MAILER !== '1') throw new ConfigError('VIOI_MAILER=console requires VIOI_ALLOW_DEV_MAILER=1');
   const config: Config = {
@@ -32,5 +45,5 @@ export function loadConfig(env: NodeJS.ProcessEnv): { config: Config; databaseUr
     authRatePerMinute: int(env, 'VIOI_AUTH_RATE', 20, 1, 10_000),
     trustProxyHops: int(env, 'VIOI_TRUST_PROXY_HOPS', 0, 0, 5),
   };
-  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: env.VIOI_MAILER as 'memory' | 'console' };
+  return { config, databaseUrl, mailerDatabaseUrl, port: int(env, 'PORT', 8787, 1, 65535), mailer: kind, resend };
 }

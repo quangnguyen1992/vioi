@@ -1,5 +1,7 @@
-// The console talks to the API through a same-origin rewrite so session cookies stay SameSite=Strict and
-// HttpOnly, and no CORS is needed. VIOI_API_ORIGIN is server-side only.
+// The console talks to the API on the same origin so session cookies stay SameSite=Strict and HttpOnly, and no
+// CORS is needed. On Vercel (VIOI_EMBEDDED_API=1) app/v1/[...path] runs the API in-process; locally /v1 is
+// rewritten to the standalone API before routes are matched. VIOI_API_ORIGIN is server-side only.
+const embeddedApi = process.env.VIOI_EMBEDDED_API === '1';
 const api = process.env.VIOI_API_ORIGIN ?? 'http://127.0.0.1:8787';
 // React dev tooling needs eval; production builds never get it.
 const devEval = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
@@ -16,7 +18,11 @@ const indexable = process.env.VIOI_INDEXABLE === '1';
 export default {
   reactStrictMode: true,
   poweredByHeader: false,
-  async rewrites() { return [{ source: '/v1/:path*', destination: `${api}/v1/:path*` }]; },
+  transpilePackages: ['@vioi/api', '@vioi/db', '@vioi/finance-core'],
+  serverExternalPackages: ['pg'],
+  async rewrites() {
+    return embeddedApi ? [] : { beforeFiles: [{ source: '/v1/:path*', destination: `${api}/v1/:path*` }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return indexable
       ? [{ source: '/:path*', headers: security }, { source: '/app/:path*', headers: noindex }]
