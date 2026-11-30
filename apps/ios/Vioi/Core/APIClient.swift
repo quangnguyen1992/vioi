@@ -18,6 +18,9 @@ struct APIError: Error, LocalizedError, Equatable {
     case "forbidden": return "Vai trò của bạn trong sổ này chưa có quyền làm việc này."
     case "idempotency_mismatch": return "Giao dịch này đã được gửi với nội dung khác."
     case "not_found": return "Không tìm thấy mục này."
+    case "reauth_required": return "Để bảo vệ tài khoản, bạn cần đăng nhập lại trước khi xoá. Bạn đăng xuất, đăng nhập lại rồi thử lại nhé."
+    case "transfer_required": return "Bạn đang là chủ duy nhất của một sổ chung còn thành viên khác. Hãy chuyển quyền chủ sổ cho người khác rồi thử lại nhé."
+    case "email_mismatch": return "Email bạn nhập chưa khớp với email của tài khoản."
     default: break
     }
     switch status {

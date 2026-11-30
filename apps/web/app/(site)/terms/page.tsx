@@ -1,17 +1,18 @@
-// Terms of use. Draft pending legal review (B6).
+// Terms of use. Published for 1.0; legal review remains the owner's call (B6).
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONTACT_EMAIL, LEGAL } from '../../../lib/site.ts';
 import { Toc, type TocItem } from '../legal.tsx';
 
-export const metadata: Metadata = { title: 'Điều khoản sử dụng', description: 'Điều khoản sử dụng Vioi trong giai đoạn thử nghiệm.' };
+export const metadata: Metadata = { title: 'Điều khoản sử dụng', description: 'Điều khoản sử dụng Vioi, gồm gói Vioi Plus mua qua App Store.' };
 
 const TOC: TocItem[] = [
   { id: 'vioi-la-gi', label: 'Vioi là gì' },
   { id: 'khong-tu-van', label: 'Không phải tư vấn tài chính' },
   { id: 'tai-khoan', label: 'Tài khoản của bạn' },
   { id: 'muc-dich', label: 'Dùng đúng mục đích' },
-  { id: 'thu-nghiem', label: 'Giai đoạn thử nghiệm' },
+  { id: 'plus', label: 'Vioi Plus' },
+  { id: 'thay-doi', label: 'Thay đổi và gián đoạn' },
   { id: 'du-lieu', label: 'Dữ liệu của bạn' },
   { id: 'lien-he', label: 'Liên hệ' },
 ];
@@ -24,7 +25,6 @@ export default function Terms() {
         <p className="eyebrow rise"><span className="dot" aria-hidden="true" />Pháp lý</p>
         <h1 className="rise" style={{ ['--d' as string]: 1 }}>Điều khoản sử dụng</h1>
         <p className="stamp rise" style={{ ['--d' as string]: 2 }}>Cập nhật ngày 30/11/2026</p>
-        <p className="draft-note rise" style={{ ['--d' as string]: 3 }}>Đây là bản nháp trong giai đoạn thử nghiệm, đang chờ rà soát pháp lý.</p>
       </header>
 
       <div className="wrap legal">
@@ -46,8 +46,17 @@ export default function Terms() {
           <section id="muc-dich"><h2>Dùng đúng mục đích</h2>
             <p>Bạn không dùng Vioi để lưu nội dung trái pháp luật, dò quét hay tấn công hệ thống, hoặc truy cập dữ liệu của người khác. Vioi có thể tạm khoá tài khoản vi phạm sau khi thông báo cho bạn.</p></section>
 
-          <section id="thu-nghiem"><h2>Giai đoạn thử nghiệm</h2>
-            <p>Vioi đang thử nghiệm nên có thể thay đổi, tạm ngừng hoặc gặp lỗi. Vioi cố gắng giữ an toàn dữ liệu của bạn, nhưng bạn nên giữ bản gốc các giấy tờ quan trọng ở nơi khác.</p></section>
+          <section id="plus"><h2>Vioi Plus</h2>
+            <ul>
+              <li>Mọi tính năng ghi chép của Vioi đều miễn phí. Vioi Plus là gói đăng ký tự gia hạn, mua trong ứng dụng Vioi trên iPhone, giá 29.000đ mỗi tháng hoặc 249.000đ mỗi năm (giá trên App Store Việt Nam, đã gồm thuế). Plus nâng lượt gợi ý danh mục bằng AI từ 30 lên 300 mỗi tháng.</li>
+              <li>Apple thu tiền qua tài khoản Apple của bạn. Gói tự gia hạn trừ khi bạn huỷ ít nhất 24 giờ trước khi kỳ hiện tại kết thúc, trong Cài đặt &gt; Apple ID &gt; Đăng ký. Sau khi huỷ, gói vẫn dùng được đến hết kỳ đã trả.</li>
+              <li>Hoàn tiền do Apple xử lý theo chính sách của Apple, tại reportaproblem.apple.com.</li>
+              <li>Gói gắn với tài khoản Vioi đã mua. Xoá tài khoản Vioi không tự huỷ gói trên Apple, bạn cần huỷ trong Cài đặt của iPhone.</li>
+              <li>Ngoài các điều khoản này, việc mua còn theo <a className="textlink" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Thoả thuận cấp phép tiêu chuẩn của Apple</a>.</li>
+            </ul></section>
+
+          <section id="thay-doi"><h2>Thay đổi và gián đoạn</h2>
+            <p>Vioi có thể cập nhật tính năng, và đôi khi gặp lỗi hoặc phải tạm ngừng để bảo trì. Vioi cố gắng giữ an toàn dữ liệu của bạn, nhưng bạn nên giữ bản gốc các giấy tờ quan trọng ở nơi khác. Khi điều khoản thay đổi quan trọng, Vioi báo trước trong ứng dụng hoặc qua email.</p></section>
 
           <section id="du-lieu"><h2>Dữ liệu của bạn</h2>
             <p>Số liệu bạn nhập thuộc về bạn. Cách Vioi xử lý dữ liệu được nêu trong <Link href="/privacy" className="textlink">chính sách quyền riêng tư</Link>.</p></section>

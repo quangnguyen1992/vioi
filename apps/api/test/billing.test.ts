@@ -65,7 +65,7 @@ test('a verified purchase makes the buyer Plus, raises the AI allowance and is a
 });
 
 test('an older transaction never overwrites a newer one; refunds and expiry end Plus', async () => {
-  const base = tx(A, { originalTransactionId: '2000000999000001' });
+  const base = tx(A, { originalTransactionId: '2000000999000001', environment: 'Production' });
   const newer = { ...base, signedAt: Date.now() + 1000, expiresAt: Date.now() + 60 * day };
   assert.equal((await buy(A, sign(newer))).statusCode, 200);
   assert.equal((await buy(A, sign({ ...base, signedAt: Date.now() - 1000, expiresAt: Date.now() - day }))).statusCode, 200);   // stale: ignored
@@ -86,6 +86,28 @@ test('notifications: forged ones are refused, unknown subscriptions are ignored,
   assert.equal((await buy(B, sign(t))).json().plan, 'plus');
   assert.equal((await notify({ ...t, expiresAt: Date.now() - 1000, signedAt: Date.now() + 9000 })).statusCode, 200);
   assert.equal((await plan(B)).plan, 'free');
+});
+
+test('a refund Apple reported first is applied when the buyer later posts the older, pre-refund transaction', async () => {
+  const C = await signIn('plus-c@example.test');
+  const t = tx(C, { originalTransactionId: '2000000888000001', environment: 'Production', productId: 'app.vioi.ios.plus.yearly',
+    expiresAt: Date.now() + 365 * day, signedAt: Date.now() });
+  // the refund notification arrives while Vioi does not know the subscription yet
+  assert.equal((await notify({ ...t, revokedAt: Date.now(), signedAt: Date.now() + 5000 })).statusCode, 200);
+  const r = await buy(C, sign(t));
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(r.json().plan, 'free');
+  assert.equal((await plan(C)).plan, 'free');
+});
+
+test('a Sandbox purchase (TestFlight, App Review) grants at most one day of Plus', async () => {
+  const D = await signIn('plus-d@example.test');
+  const t = tx(D, { originalTransactionId: '2000000444000001', environment: 'Sandbox', productId: 'app.vioi.ios.plus.yearly', expiresAt: Date.now() + 365 * day });
+  const r = await buy(D, sign(t));
+  assert.equal(r.json().plan, 'plus');
+  assert.ok(Date.parse(r.json().expiresAt) <= t.signedAt! + day);
+  const p = await buy(D, sign({ ...t, environment: 'Production', originalTransactionId: '2000000444000002' }));
+  assert.ok(Date.parse(p.json().expiresAt) > Date.now() + 300 * day);   // production keeps Apple's date
 });
 
 test('the billing functions are not callable without the API role', async () => {

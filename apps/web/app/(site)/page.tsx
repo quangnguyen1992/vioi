@@ -65,7 +65,7 @@ export default function Home() {
               <Link href="/tinh-nang" className="textlink">Xem các tính năng</Link>
             </div>
             <ul className="facts">
-              <li><Icon name="check" size={16} />Miễn phí khi thử nghiệm</li>
+              <li><Icon name="check" size={16} />Ghi chép miễn phí</li>
               <li><Icon name="check" size={16} />Không hỏi mật khẩu ngân hàng</li>
             </ul>
           </div>
@@ -113,8 +113,8 @@ export default function Home() {
       <section className="cta-band" id="nhan-tin" aria-labelledby="w-h">
         <div className="wrap split">
           <div>
-            <h2 id="w-h">Vioi đang thử nghiệm</h2>
-            <p className="lede">Bản web dùng được ngay, ứng dụng iPhone đang thử nội bộ. Để lại email, Vioi báo bạn một lần khi ra mắt chính thức.</p>
+            <h2 id="w-h">Nhận tin từ Vioi</h2>
+            <p className="lede">Dùng Vioi trên web ngay hôm nay. Để lại email, Vioi báo bạn khi ứng dụng iPhone có trên App Store.</p>
           </div>
           <WaitlistForm />
         </div>

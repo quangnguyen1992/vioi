@@ -90,6 +90,11 @@ struct ProfileSheet: View {
             Text("Khi Vioi không tự nhận ra danh mục, nội dung bạn gõ (đã bỏ số tiền) và tên các danh mục được gửi tới Anthropic để gợi ý. Bạn luôn là người chọn. Mặc định tắt.")
           }
         }
+        if !model.demo {
+          Section {
+            NavigationLink("Xoá tài khoản") { DeleteAccountView() }
+          } footer: { Text("Xoá vĩnh viễn tài khoản và các sổ chỉ có mình bạn. Không hoàn tác được.") }
+        }
         Section {
           if model.demo { Button("Thoát chế độ xem thử") { Task { await model.signOut() } } }
           else { Button("Đăng xuất", role: .destructive) { confirmSignOut = true } }

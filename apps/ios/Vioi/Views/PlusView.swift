@@ -20,6 +20,8 @@ struct PlusView: View {
           Feature(icon: "heart", text: "Ủng hộ Vioi giữ sổ của bạn không quảng cáo, không bán dữ liệu")
           Feature(icon: "checkmark.seal", text: "Mọi tính năng ghi chép, ngân sách, tài sản vẫn miễn phí như cũ")
         }.padding(.top, 4)
+        Text("Gợi ý AI chạy khi bạn bật trong Tài khoản > Gợi ý danh mục bằng AI.")
+          .font(.footnote).foregroundStyle(.secondary)
       }
       .padding(.horizontal, 24).padding(.vertical, 16)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,6 +42,7 @@ struct PlusView: View {
         if store.plan?.isPlus == true { dismiss() }
       }
     }
+    .disabled(store.token(model) == nil)   // never sell a subscription that cannot be tied to this account
     .tint(Theme.primary)
     .safeAreaInset(edge: .top) {
       if let m = store.message {

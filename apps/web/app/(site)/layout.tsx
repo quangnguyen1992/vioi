@@ -27,7 +27,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <nav aria-label="Liên kết cuối trang"><ul>{PAGES.slice(1).map(p => <li key={p.href}><Link href={p.href}>{p.label}</Link></li>)}</ul></nav>
           <p className="legal">
             Vioi được phát triển bởi {LEGAL.brand} ({LEGAL.company}), thành viên của {LEGAL.group}. MST {LEGAL.taxCode}.
-            <br />Vioi đang thử nghiệm và chưa phát hành chính thức.
           </p>
         </div>
       </footer>

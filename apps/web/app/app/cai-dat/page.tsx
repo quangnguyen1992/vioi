@@ -80,7 +80,7 @@ export default function SettingsPage() {
                 <span><strong>{k === 'terms' ? 'Điều khoản sử dụng' : 'Chính sách quyền riêng tư'}</strong> (bản {LEGAL_VERSIONS[k]})<br />
                   <span className="muted">
                     {termsOk(k) ? `Bạn đã đồng ý bản này ngày ${day(by(k)!.at)}.` : by(k)?.recorded ? `Bạn đã đồng ý bản ${by(k)!.version}. Có bản mới hơn.` : 'Chưa ghi nhận.'}
-                    {' '}Đang là bản nháp chờ rà soát pháp lý. <Link href={k === 'terms' ? '/terms' : '/privacy'} className="textlink">Đọc bản này</Link>.
+                    {' '}<Link href={k === 'terms' ? '/terms' : '/privacy'} className="textlink">Đọc bản này</Link>.
                   </span></span>
                 {!termsOk(k) && <button className="ghost" disabled={busy} onClick={() => void record(k, LEGAL_VERSIONS[k], true, 'Đã ghi nhận sự đồng ý của bạn.')}>Tôi đã đọc và đồng ý</button>}
               </li>

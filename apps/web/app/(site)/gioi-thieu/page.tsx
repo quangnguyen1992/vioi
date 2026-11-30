@@ -51,7 +51,7 @@ export default function About() {
           <div><dt>Mã số thuế</dt><dd className="num">{LEGAL.taxCode}</dd></div>
           <div><dt>Liên hệ</dt><dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd></div>
         </dl>
-        <p className="muted">Vioi đang thử nghiệm và chưa phát hành chính thức. Nếu bạn muốn cùng làm, xem <Link href="/careers">trang tuyển dụng</Link>.</p>
+        <p className="muted">Nếu bạn muốn cùng làm Vioi, xem <Link href="/careers">trang tuyển dụng</Link>.</p>
       </section>
 
       <section className="cta-band">

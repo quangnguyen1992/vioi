@@ -23,8 +23,9 @@ function shape(t: Decoded): StoreTransaction {
 /** Reads the environment claim before verification only to pick the verifier; that verifier then checks it. */
 function claimedEnvironment(jws: string): string | undefined {
   try {
-    const p = JSON.parse(Buffer.from(jws.split('.')[1] ?? '', 'base64url').toString('utf8')) as { environment?: string; data?: { environment?: string } };
-    return p.environment ?? p.data?.environment;
+    const p = JSON.parse(Buffer.from(jws.split('.')[1] ?? '', 'base64url').toString('utf8')) as
+      { environment?: string; data?: { environment?: string }; summary?: { environment?: string } };
+    return p.environment ?? p.data?.environment ?? p.summary?.environment;
   } catch { return undefined; }
 }
 

@@ -55,14 +55,17 @@ final class PlusStore {
   func deliver(_ v: VerificationResult<Transaction>, _ model: AppModel) async {
     guard case .verified(let t) = v else { message = "Apple chưa xác minh được giao dịch này."; return }
     guard Self.productIds.contains(t.productID) else { await t.finish(); return }
+    // bought by another Vioi account on this device: leave it for that account (it is restorable there)
+    if let owner = t.appAccountToken, owner != token(model) { return }
     struct Body: Encodable { let signedTransaction: String }
     do {
       plan = try await model.api.send("POST", "/v1/billing/apple/transactions", body: Body(signedTransaction: v.jwsRepresentation), as: PlanInfo.self)
       message = nil
       await t.finish()
-    } catch let e as APIError where e.status == 0 || e.status >= 500 || e.status == 429 {
+    } catch let e as APIError where e.status == 0 || e.status >= 500 || e.status == 429 || e.status == 401 || e.status == 503 {
       message = "Chưa kết nối được Vioi. Gói của bạn vẫn còn, Vioi sẽ cập nhật khi có mạng."   // not finished: delivered again later
     } catch let e as APIError {
+      // only a definitive refusal finishes the transaction; Apple keeps it restorable either way
       message = switch e.code {
         case "linked_to_other_account": "Gói này đang gắn với một tài khoản Vioi khác. Hãy đăng nhập tài khoản đó, hoặc hỏi Vioi qua trang hỗ trợ."
         case "wrong_account": "Gói này được mua cho một tài khoản Vioi khác."

@@ -1,5 +1,5 @@
 // Privacy notice. Describes only what the code does today (see packages/db migrations and apps/api routes).
-// Status: draft pending legal review (B6). Providers not yet chosen (hosting, B1) are named as such.
+// Published for 1.0; legal review remains the owner's call (B6). Processors named: Vercel, Neon, Resend, Google, Anthropic, Apple.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONTACT_EMAIL, LEGAL } from '../../../lib/site.ts';
@@ -26,7 +26,6 @@ export default function Privacy() {
         <p className="eyebrow rise"><span className="dot" aria-hidden="true" />Pháp lý</p>
         <h1 className="rise" style={{ ['--d' as string]: 1 }}>Chính sách quyền riêng tư</h1>
         <p className="stamp rise" style={{ ['--d' as string]: 2 }}>Cập nhật ngày 30/11/2026</p>
-        <p className="draft-note rise" style={{ ['--d' as string]: 3 }}>Đây là bản nháp trong giai đoạn thử nghiệm, đang chờ rà soát pháp lý. Bản chính thức sẽ được đăng trước khi Vioi ra mắt, và Vioi sẽ báo bạn nếu có thay đổi quan trọng.</p>
       </header>
 
       <div className="wrap legal">
@@ -41,6 +40,8 @@ export default function Privacy() {
               <li><strong>Số liệu bạn tự nhập:</strong> ví, danh mục, khoản thu chi, ngân sách, mục tiêu, tài sản, khoản vay, nhóm chia tiền và thông tin VietQR bạn điền cho người nhận.</li>
               <li><strong>Phiên đăng nhập và bảo mật:</strong> phiên đăng nhập, thiết lập xác thực hai lớp nếu bạn bật, nhật ký các thao tác quan trọng (ví dụ đăng nhập, mời thành viên) để phát hiện truy cập bất thường.</li>
               <li><strong>Biểu mẫu trên website:</strong> email đăng ký nhận tin, hoặc tên, email và nội dung tin nhắn bạn gửi qua trang hỗ trợ, kèm thời điểm bạn đồng ý.</li>
+              <li><strong>Gói Vioi Plus:</strong> nếu bạn mua trong ứng dụng iPhone, Vioi lưu mã giao dịch gốc do Apple cấp, gói đã mua, ngày hết hạn và trạng thái hoàn tiền. Vioi không nhận số thẻ hay thông tin thanh toán của bạn, phần đó do Apple xử lý.</li>
+              <li><strong>Gợi ý danh mục bằng AI (nếu bạn bật):</strong> số lượt đã dùng trong tháng.</li>
               <li><strong>Thông tin kỹ thuật:</strong> địa chỉ IP được dùng tạm thời để giới hạn số lần thử, chống lạm dụng.</li>
             </ul>
             <p>Vioi không hỏi mật khẩu ngân hàng, không kết nối vào tài khoản ngân hàng và không giữ tiền của bạn. Website không dùng cookie quảng cáo hay công cụ theo dõi của bên thứ ba. Công cụ tính lịch trả nợ chạy ngay trong trình duyệt, số liệu bạn nhập ở đó không được gửi đi.</p></section>
@@ -51,18 +52,28 @@ export default function Privacy() {
               <li>Tính toán tổng thu chi, ngân sách, tài sản ròng và lịch trả nợ. Các phép tính tiền làm bằng số nguyên, không dùng AI.</li>
               <li>Chia sẻ đúng những gì bạn cho phép với thành viên trong sổ chung hoặc nhóm chia tiền.</li>
               <li>Trả lời tin nhắn và gửi tin ra mắt cho người đã đăng ký.</li>
+              <li>Gợi ý danh mục bằng AI khi bạn bật tính năng này (xem mục bên dưới).</li>
+              <li>Xác nhận gói Vioi Plus bạn đã mua với Apple.</li>
               <li>Bảo vệ tài khoản và hệ thống.</li>
             </ul>
             <p>Vioi không bán dữ liệu của bạn và không dùng số liệu tài chính của bạn để quảng cáo.</p></section>
 
           <section id="ai-thay"><h2>Ai có thể thấy dữ liệu</h2>
             <p>Trong sổ chung, thành viên thấy các mục chung theo vai trò của họ. Mục bạn đánh dấu riêng tư chỉ mình bạn thấy, kể cả với chủ sổ. Phía Vioi, chỉ một số ít người vận hành được truy cập khi cần hỗ trợ hoặc xử lý sự cố, và việc truy cập đều được ghi lại.</p>
-            <p>Vioi dùng nhà cung cấp dịch vụ để vận hành: Resend để gửi và nhận email của hệ thống, Google Workspace cho hộp thư Vioi dùng để trả lời bạn. Nhà cung cấp máy chủ và cơ sở dữ liệu sẽ được nêu tên tại đây trước khi ra mắt. Các bên này chỉ xử lý dữ liệu theo yêu cầu của Vioi.</p></section>
+            <p>Vioi dùng các nhà cung cấp dịch vụ sau. Họ chỉ xử lý dữ liệu theo yêu cầu của Vioi, và máy chủ của họ có thể đặt ngoài Việt Nam:</p>
+            <ul>
+              <li><strong>Vercel:</strong> chạy website và máy chủ ứng dụng.</li>
+              <li><strong>Neon:</strong> cơ sở dữ liệu PostgreSQL lưu số liệu của bạn.</li>
+              <li><strong>Resend:</strong> gửi và nhận email của hệ thống, ví dụ mã đăng nhập.</li>
+              <li><strong>Google Workspace:</strong> hộp thư Vioi dùng để trả lời bạn.</li>
+              <li><strong>Anthropic:</strong> chỉ khi bạn bật gợi ý danh mục bằng AI. Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khoá quen thuộc, nội dung bạn vừa gõ (đã bỏ mọi con số, nên không có số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để chọn một danh mục. Anthropic không nhận email, số dư hay các giao dịch khác của bạn. Nội dung gõ được gửi nguyên văn (trừ con số), nên nếu ghi chú có tên người khác thì tên đó cũng được gửi. AI chỉ gợi ý, bạn luôn là người chọn, và bạn tắt được bất cứ lúc nào.</li>
+              <li><strong>Apple:</strong> xử lý thanh toán khi bạn mua Vioi Plus trong ứng dụng iPhone.</li>
+            </ul></section>
 
           <section id="luu-tru"><h2>Lưu trữ bao lâu</h2>
             <ul>
               <li>Số liệu tài khoản: đến khi bạn xoá tài khoản.</li>
-              <li>Tin nhắn qua trang hỗ trợ: không quá 24 tháng. Trong giai đoạn thử nghiệm, việc xoá do người vận hành thực hiện.</li>
+              <li>Tin nhắn qua trang hỗ trợ: không quá 24 tháng. Việc xoá do người vận hành Vioi thực hiện.</li>
               <li>Email đăng ký nhận tin: đến khi bạn yêu cầu xoá hoặc khi Vioi đã gửi tin ra mắt.</li>
             </ul></section>
 
@@ -71,7 +82,7 @@ export default function Privacy() {
             <ul>
               <li><strong>Xuất dữ liệu:</strong> bạn tự tải một tệp JSON chứa dữ liệu của mình trong phần Cài đặt & dữ liệu của ứng dụng web (đăng nhập tại vioi.app/app).</li>
               <li><strong>Xoá tài khoản:</strong> bạn tự xoá trong cùng trang đó. Các sổ chỉ có mình bạn bị xoá hoàn toàn. Trong sổ chung còn người khác, các mục riêng tư của bạn bị xoá, còn các giao dịch và ghi chú chung được giữ lại để sổ của họ không sai lệch, và không còn gắn với email hay tên của bạn. Nếu bạn là chủ duy nhất của một sổ chung, bạn cần chuyển quyền chủ sổ trước.</li>
-              <li><strong>Email giới thiệu:</strong> mặc định tắt, bạn bật hoặc tắt trong cùng trang.</li>
+              <li><strong>Email giới thiệu và gợi ý bằng AI:</strong> mặc định tắt, bạn bật hoặc tắt trong cùng trang. Trên iPhone, gợi ý bằng AI bật tắt trong phần Tài khoản.</li>
             </ul>
             <p>Với các quyền còn lại, hoặc nếu bạn không dùng được các nút trên, hãy gửi yêu cầu qua <Link href="/support" className="textlink">trang hỗ trợ</Link> (chọn chủ đề Dữ liệu cá nhân và quyền riêng tư) hoặc email {CONTACT_EMAIL}. Vioi sẽ xác minh bạn là chủ tài khoản trước khi xử lý.</p></section>
 
