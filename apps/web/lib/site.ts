@@ -1,0 +1,24 @@
+// Public website facts in one place: the legal footer (owner confirmed, B11), contact address, the page list
+// for the sitemap, and whether search engines may index the site. Indexing stays off until the owner approves
+// launch (G10): robots.txt disallows everything and every page carries noindex unless VIOI_INDEXABLE=1.
+export const SITE_URL = 'https://vioi.app';
+export const CONTACT_EMAIL = 'hello@vioi.app';
+export const LEGAL = {
+  company: 'Công ty Cổ phần Học thuật Thông minh',
+  brand: 'Clever Academy',
+  group: 'VNIS Group',
+  taxCode: '0106793422',
+} as const;
+
+export const indexable = () => process.env.VIOI_INDEXABLE === '1';
+
+/** Public pages, in footer and sitemap order. */
+export const PAGES = [
+  { href: '/', label: 'Trang chủ' },
+  { href: '/pricing', label: 'Bảng giá' },
+  { href: '/tools/loan', label: 'Tính lịch trả nợ' },
+  { href: '/careers', label: 'Tuyển dụng' },
+  { href: '/support', label: 'Hỗ trợ' },
+  { href: '/privacy', label: 'Quyền riêng tư' },
+  { href: '/terms', label: 'Điều khoản' },
+] as const;

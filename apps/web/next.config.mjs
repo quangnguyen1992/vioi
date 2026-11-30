@@ -9,11 +9,17 @@ const security = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ];
+// noindex everywhere until launch is approved (G10); afterwards only the console and the API stay out of search
+const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+const indexable = process.env.VIOI_INDEXABLE === '1';
 export default {
   reactStrictMode: true,
   poweredByHeader: false,
   async rewrites() { return [{ source: '/v1/:path*', destination: `${api}/v1/:path*` }]; },
-  async headers() { return [{ source: '/:path*', headers: security }]; },
+  async headers() {
+    return indexable
+      ? [{ source: '/:path*', headers: security }, { source: '/app/:path*', headers: noindex }]
+      : [{ source: '/:path*', headers: [...security, ...noindex] }];
+  },
 };

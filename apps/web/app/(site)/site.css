@@ -1,0 +1,106 @@
+/* Public website. Scoped under .site so the console's bare-element rules (main padding, h1 size) never leak in
+   either direction. Quiet chrome: paper neutrals, forest text, one lime dot as the signature. */
+.site { --site-max: 1120px; min-height: 100vh; display: flex; flex-direction: column; }
+.site main { padding: 0; max-width: none; flex: 1; }
+.site .wrap { max-width: var(--site-max); margin: 0 auto; padding: 0 var(--vi-space-5); }
+.site .muted { color: var(--vi-text-muted); }
+.site .wordmark { display: block; color: var(--vi-text-strong); width: auto; }
+.site .wordmark .dot { fill: var(--vi-lime-500); }
+
+.site-head { border-bottom: 1px solid var(--vi-border); background: var(--vi-bg); }
+.head-row { display: flex; align-items: center; gap: var(--vi-space-5); min-height: 64px; }
+.home-link { display: flex; }
+.head-nav { display: flex; gap: var(--vi-space-5); margin-left: auto; }
+.head-nav a, .site-foot a { text-decoration: none; color: var(--vi-text-muted); }
+.head-nav a:hover, .site-foot a:hover { color: var(--vi-text-strong); }
+
+.site .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: var(--vi-radius-pill);
+  background: var(--vi-primary); color: var(--vi-on-primary); font-weight: 600; text-decoration: none; }
+.site .btn.small { min-height: 36px; padding: 6px 16px; font-size: 15px; }
+.site .btn.quiet { background: transparent; color: var(--vi-text-strong); border: 1px solid var(--vi-border-strong); }
+.site .textlink { color: var(--vi-text-strong); text-underline-offset: 3px; }
+
+/* hero: text left, the product moment right */
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--vi-space-8); align-items: center; padding: var(--vi-space-9) 0 var(--vi-space-8); }
+.site h1 { font-size: 52px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 var(--vi-space-5); color: var(--vi-text-strong); }
+.site .lede { font-size: 19px; line-height: 1.55; color: var(--vi-text); margin: 0 0 var(--vi-space-6); max-width: 34em; }
+.site h2 { font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 var(--vi-space-4); color: var(--vi-text-strong); }
+.site h3 { font-size: 18px; margin: 0 0 var(--vi-space-2); color: var(--vi-text-strong); font-weight: 600; }
+.actions { display: flex; gap: var(--vi-space-3); flex-wrap: wrap; align-items: center; }
+
+/* the moment: a quick-add card turning "cà phê 45k" into an entry */
+.moment { background: var(--vi-forest-800); color: var(--vi-neutral-100); border-radius: var(--vi-radius-2xl); padding: var(--vi-space-6); box-shadow: var(--vi-shadow-lg); }
+.moment .typed { font-size: 22px; padding: var(--vi-space-4) var(--vi-space-5); background: var(--vi-forest-900); border-radius: var(--vi-radius-md); display: flex; gap: var(--vi-space-2); align-items: center; }
+.moment .caret { width: 2px; height: 26px; background: var(--vi-lime-400); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.moment .arrow { color: var(--vi-forest-300); font-size: 14px; margin: var(--vi-space-4) 0; }
+.moment .entry { background: var(--vi-neutral-50); color: var(--vi-neutral-900); border-radius: var(--vi-radius-md); padding: var(--vi-space-4) var(--vi-space-5); display: grid; gap: var(--vi-space-1); }
+.moment .entry .top { display: flex; justify-content: space-between; font-weight: 600; font-size: 18px; }
+.moment .entry .meta { color: var(--vi-neutral-600); font-size: 14px; }
+.moment .tally { display: grid; grid-template-columns: 1fr 1fr; gap: var(--vi-space-3); margin-top: var(--vi-space-4); }
+.moment .tally div { background: var(--vi-forest-900); border-radius: var(--vi-radius-sm); padding: var(--vi-space-3) var(--vi-space-4); }
+.moment .tally small { display: block; color: var(--vi-forest-200); font-size: 13px; }
+.moment .tally strong { font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+.moment .bar { height: 6px; background: var(--vi-forest-700); border-radius: 99px; margin-top: var(--vi-space-2); overflow: hidden; }
+.moment .bar span { display: block; height: 100%; background: var(--vi-lime-400); border-radius: inherit; }
+
+.band { padding: var(--vi-space-8) 0; border-top: 1px solid var(--vi-border); }
+.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--vi-space-6) var(--vi-space-7); margin-top: var(--vi-space-6); }
+.feature p { margin: 0; color: var(--vi-text); }
+.feature .name { font-size: 14px; color: var(--vi-text-muted); margin-bottom: var(--vi-space-1); }
+.feature .name::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--vi-lime-500); margin-right: 8px; vertical-align: 1px; }
+.promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--vi-space-5); margin: var(--vi-space-6) 0 0; padding: 0; list-style: none; }
+.promises li { border-top: 2px solid var(--vi-text-strong); padding-top: var(--vi-space-3); }
+.promises p { margin: 0; color: var(--vi-text); }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--vi-space-7); align-items: start; }
+
+/* forms */
+.site form.stack { display: grid; gap: var(--vi-space-4); max-width: 520px; }
+.site .inline-form { display: flex; gap: var(--vi-space-2); flex-wrap: wrap; }
+.site .inline-form input[type=email] { flex: 1 1 240px; }
+.site .check { display: flex; gap: var(--vi-space-2); align-items: flex-start; font-size: 14px; color: var(--vi-text-muted); }
+.site .check input { min-height: 0; width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.site .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.site textarea { font-family: inherit; font-size: 16px; }
+
+/* long-form documents */
+.doc { max-width: 720px; padding: var(--vi-space-8) 0; }
+.doc h1 { font-size: 40px; }
+.doc h2 { font-size: 22px; margin-top: var(--vi-space-7); }
+.doc p, .doc li { line-height: 1.65; }
+.doc .stamp { font-size: 14px; color: var(--vi-text-muted); margin-bottom: var(--vi-space-6); }
+.draft-note { border-left: 3px solid var(--vi-butter-400); background: var(--vi-surface); padding: var(--vi-space-3) var(--vi-space-4); border-radius: 0 var(--vi-radius-sm) var(--vi-radius-sm) 0; color: var(--vi-text); }
+
+.plan { border: 1px solid var(--vi-border-strong); border-radius: var(--vi-radius-lg); padding: var(--vi-space-6); max-width: 520px; }
+.plan .price { font-size: 40px; font-weight: 600; color: var(--vi-text-strong); margin: var(--vi-space-2) 0 var(--vi-space-4); }
+.plan ul { padding-left: 1.2em; margin: 0 0 var(--vi-space-5); }
+.plan li { margin-bottom: var(--vi-space-2); }
+
+/* calculator */
+.calc { display: grid; grid-template-columns: 360px 1fr; gap: var(--vi-space-7); align-items: start; padding-bottom: var(--vi-space-8); }
+.calc form { display: grid; gap: var(--vi-space-4); }
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--vi-space-4); margin-bottom: var(--vi-space-5); }
+.figures div { border-top: 1px solid var(--vi-border-strong); padding-top: var(--vi-space-3); }
+.figures small { display: block; color: var(--vi-text-muted); font-size: 14px; }
+.figures strong { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vi-text-strong); }
+
+.site-foot { border-top: 1px solid var(--vi-border); padding: var(--vi-space-7) 0; font-size: 14px; }
+.foot-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--vi-space-6); }
+.site-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--vi-space-2); }
+.site-foot .legal { color: var(--vi-text-muted); margin: 0; line-height: 1.6; }
+
+@media (max-width: 860px) {
+  .hero, .split, .calc { grid-template-columns: 1fr; gap: var(--vi-space-6); }
+  .hero { padding: var(--vi-space-7) 0; }
+  .site h1 { font-size: 36px; }
+  .doc h1 { font-size: 32px; }
+  .site h2 { font-size: 24px; }
+  .features, .promises, .foot-grid { grid-template-columns: 1fr; }
+  .figures { grid-template-columns: 1fr 1fr; }
+  .head-nav { gap: var(--vi-space-4); font-size: 15px; }
+}
+@media (max-width: 520px) {
+  .head-nav a:not(:first-child) { display: none; }
+  .site .wrap { padding: 0 var(--vi-space-4); }
+}
