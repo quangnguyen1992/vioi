@@ -4,9 +4,13 @@ import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { pgDatabase } from './db.ts';
 import { MemoryMailer } from './mailer.ts';
+import { drainOutbox, pgMailerDatabase } from './mail-worker.ts';
 
-const { config, databaseUrl, port } = loadConfig(process.env);
+const { config, databaseUrl, mailerDatabaseUrl, port } = loadConfig(process.env);
 const db = pgDatabase(new pg.Pool({ connectionString: databaseUrl, max: 10 }));
-const app = buildApp({ db, mailer: new MemoryMailer(), config });
+const mailDb = pgMailerDatabase(new pg.Pool({ connectionString: mailerDatabaseUrl, max: 2 }));
+const mailer = new MemoryMailer();
+const app = buildApp({ db, config });
+setInterval(() => { drainOutbox(mailDb, mailer).catch(e => console.error('outbox drain failed', (e as Error).message)); }, 2000).unref();
 await app.listen({ port, host: '127.0.0.1' });
 console.log(`vioi api on http://127.0.0.1:${port} (memory mailer: codes are not delivered)`);

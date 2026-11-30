@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { migrations } from '../src/index.ts';
 
 const MAX = 9007199254740991n;
@@ -9,8 +10,9 @@ const rejects = (p: Promise<unknown>, re: RegExp) => assert.rejects(p, (e: any) 
 
 /** Fresh database; `setup` runs as the superuser first; the migration runs as a non-superuser migrator. */
 async function fresh(setup = '') {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(`
+    create schema extensions; create extension pgcrypto with schema extensions; grant usage on schema extensions to public; -- platform pre-installs it (0002)
     create role migrator nosuperuser nobypassrls createrole;
     grant usage, create on schema public to migrator with grant option;
     ${setup}
@@ -89,7 +91,7 @@ test('migration leaves unrelated functions in schema public executable by PUBLIC
 });
 
 // ---------- H2 + MEDIUM aggregate: ledger invariants ----------
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 for (const m of await migrations()) await db.exec(m.sql);
 const al = '00000000-0000-4000-8000-0000000000c1', h1 = '10000000-0000-4000-8000-0000000000c1';
 const cash = '20000000-0000-4000-8000-0000000000c1', food = '20000000-0000-4000-8000-0000000000c2', bank = '20000000-0000-4000-8000-0000000000c3';

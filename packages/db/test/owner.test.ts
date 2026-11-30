@@ -3,10 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { migrations } from '../src/index.ts';
 
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`
+  create schema extensions; create extension pgcrypto with schema extensions; grant usage on schema extensions to public; -- platform pre-installs it (0002)
   create role migrator nosuperuser nobypassrls createrole;
   grant usage, create on schema public to migrator with grant option;
   set role migrator;

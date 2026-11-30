@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { harness } from './helpers.ts';
 
 const h = await harness();
-const { app, mailer, signIn, bearer } = h;
+const { app, lastMail, signIn, bearer } = h;
 test.after(() => h.close());
 
 test('app sign-in returns a bearer token that resolves /v1/me with a personal household', async () => {
@@ -40,7 +40,7 @@ test('cookie sessions need the CSRF header on unsafe methods; bearer does not', 
 test('a wrong code is rejected and five wrong codes burn the challenge (right code then fails)', async () => {
   const email = 'dung@example.test';
   const s = (await app.inject({ method: 'POST', url: '/v1/auth/email/start', payload: { email } })).json();
-  const code = mailer.last(email)!.vars.code!;
+  const code = (await lastMail(email))!.vars.code!;
   const wrong = code === '000000' ? '111111' : '000000';
   for (let i = 0; i < 5; i++) {
     const r = await app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload: { challengeId: s.challengeId, email, code: wrong } });
@@ -53,7 +53,7 @@ test('a wrong code is rejected and five wrong codes burn the challenge (right co
 test('a code is single use (replay fails) and is bound to its email', async () => {
   const email = 'giang@example.test';
   const s = (await app.inject({ method: 'POST', url: '/v1/auth/email/start', payload: { email } })).json();
-  const code = mailer.last(email)!.vars.code!;
+  const code = (await lastMail(email))!.vars.code!;
   const other = await app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload: { challengeId: s.challengeId, email: 'attacker@example.test', code } });
   assert.equal(other.statusCode, 401);
   const ok = await app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload: { challengeId: s.challengeId, email, code } });

@@ -2,9 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { migrations } from '../src/index.ts';
 
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 for (const m of await migrations()) await db.exec(m.sql);
 
 // Fixtures (synthetic): Alice & Bob share household H1; Bob has a private account. Mallory owns H2.
