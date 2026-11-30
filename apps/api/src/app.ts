@@ -4,24 +4,24 @@
 //   API → DB:     runtime login only; tenant isolation by RLS with app.user_id set per transaction.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Database, Q } from './db.ts';
-import type { Mailer } from './mailer.ts';
-import { newOtp, newToken, otpHash, sha256 } from './crypto.ts';
+import { newToken, sha256 } from './crypto.ts';
 import { ApiError, toHttp } from './errors.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { ledgerRoutes } from './routes/ledger.ts';
 
+// OTP codes, their pepper and TOTP seeds live only in the database (0002); the API holds no auth secret.
 export interface Config {
-  pepper: Buffer;                 // OTP HMAC key (32+ bytes)
-  totpKey: Buffer;                // AES-256-GCM key for admin TOTP seeds (32 bytes)
   sessionTtlSeconds: number;      // consumer sessions
   adminSessionTtlSeconds: number;
   otpTtlSeconds: number;
   cookieSecure: boolean;
   /** Per-IP limit for unauthenticated auth endpoints (requests per minute). */
   authRatePerMinute: number;
+  /** Number of trusted reverse-proxy hops in front of the API (0 = use the socket address). */
+  trustProxyHops?: number;
   now?: () => number;
 }
-export interface Deps { db: Database; mailer: Mailer; config: Config }
+export interface Deps { db: Database; config: Config }
 
 export interface Auth { userId: string; sessionId: string; via: 'bearer' | 'cookie' }
 declare module 'fastify' {
@@ -37,7 +37,9 @@ function cookieValue(req: FastifyRequest, name: string) {
   if (!raw) return null;
   for (const part of raw.split(';')) {
     const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0 && part.slice(0, i).trim() === name) {
+      try { return decodeURIComponent(part.slice(i + 1).trim()); } catch { return null; }   // malformed → no cookie
+    }
   }
   return null;
 }
@@ -47,14 +49,19 @@ function limiter(perMinute: number, now: () => number) {
   const hits = new Map<string, { at: number; n: number }>();
   return (key: string) => {
     const t = now(), w = hits.get(key);
-    if (!w || t - w.at >= 60_000) { hits.set(key, { at: t, n: 1 }); if (hits.size > 50_000) hits.clear(); return true; }
+    if (!w || t - w.at >= 60_000) {
+      if (hits.size >= 50_000) for (const [k, v] of hits) if (t - v.at >= 60_000) hits.delete(k);   // evict expired only
+      if (hits.size >= 50_000) return false;                                                       // fail closed when full
+      hits.set(key, { at: t, n: 1 }); return true;
+    }
     return ++w.n <= perMinute;
   };
 }
 
-export function buildApp({ db, mailer, config }: Deps): FastifyInstance {
+export function buildApp({ db, config }: Deps): FastifyInstance {
   const now = config.now ?? Date.now;
-  const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
+  const hops = config.trustProxyHops ?? 0;   // trust exactly N reverse-proxy hops for the client IP
+  const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: hops > 0 ? (_addr: string, hop: number) => hop < hops : false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
   const allow = limiter(config.authRatePerMinute, now);
 
   app.decorateRequest('auth', null);
@@ -100,10 +107,9 @@ export function buildApp({ db, mailer, config }: Deps): FastifyInstance {
   }, async req => {
     rate(req);
     const email = (req.body as { email: string }).email.trim().toLowerCase();
-    const code = newOtp();
-    const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3,$4) id',
-      ['consumer', email, otpHash(config.pepper, 'consumer', email, code), config.otpTtlSeconds]))[0]!.id);
-    await mailer.send({ to: email, template: 'otp', vars: { code } });
+    // the database generates the code and queues it for the mailer worker; the API never sees it
+    const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3) id',
+      ['consumer', email, config.otpTtlSeconds]))[0]!.id);
     return { challengeId: id, expiresIn: config.otpTtlSeconds };
   });
 
@@ -116,8 +122,8 @@ export function buildApp({ db, mailer, config }: Deps): FastifyInstance {
     const b = req.body as { challengeId: string; email: string; code: string; device?: string; client?: 'web' | 'app' };
     const email = b.email.trim().toLowerCase(), token = newToken();
     const rows = await db.tx(null, q => q.query<{ user_id: string; session_id: string; created: boolean }>(
-      'select * from auth_email_sign_in($1,$2,$3,$4,$5)',
-      [b.challengeId, otpHash(config.pepper, 'consumer', email, b.code), sha256(token), config.sessionTtlSeconds, b.device ?? '']));
+      'select * from auth_email_sign_in($1,$2,$3,$4,$5,$6)',
+      [b.challengeId, email, b.code, sha256(token), config.sessionTtlSeconds, b.device ?? '']));
     if (!rows[0]) throw new ApiError(401, 'invalid_code');
     if (b.client === 'web') {
       reply.header('set-cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${config.sessionTtlSeconds}${config.cookieSecure ? '; Secure' : ''}`);
@@ -154,7 +160,7 @@ export function buildApp({ db, mailer, config }: Deps): FastifyInstance {
   }));
 
   ledgerRoutes(app, { db, asUser, requireUser });
-  adminRoutes(app, { db, mailer, config, rate, now });
+  adminRoutes(app, { db, config, rate });
   return app;
 }
 

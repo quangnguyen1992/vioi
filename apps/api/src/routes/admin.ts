@@ -1,12 +1,11 @@
-// Admin identity: email OTP (first factor) + TOTP (second factor), then an admin session in an HttpOnly
+// Admin identity: email OTP + TOTP, both verified inside the database (admin_sign_in), then an admin session in an HttpOnly
 // cookie scoped to /v1/admin. Admin accounts are provisioned only by scripts/admin-create.mjs (owner DB rights).
 // Responses never reveal whether an address is an admin.
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Database } from '../db.ts';
-import type { Mailer } from '../mailer.ts';
 import type { Config } from '../app.ts';
 import { CSRF_HEADER } from '../app.ts';
-import { newOtp, newToken, open, otpHash, sha256, totpStep } from '../crypto.ts';
+import { newToken, sha256 } from '../crypto.ts';
 import { ApiError } from '../errors.ts';
 
 export const ADMIN_COOKIE = 'vioi_admin';
@@ -23,8 +22,8 @@ function adminToken(req: FastifyRequest) {
   return null;
 }
 
-export function adminRoutes(app: FastifyInstance, d: { db: Database; mailer: Mailer; config: Config; rate: (r: FastifyRequest) => void; now: () => number }) {
-  const { db, mailer, config, rate, now } = d;
+export function adminRoutes(app: FastifyInstance, d: { db: Database; config: Config; rate: (r: FastifyRequest) => void }) {
+  const { db, config, rate } = d;
   const cookie = (v: string, maxAge: number) => `${ADMIN_COOKIE}=${v}; Path=/v1/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
   const requireAdmin = async (req: FastifyRequest) => {
     if (!['GET', 'HEAD'].includes(req.method) && req.headers[CSRF_HEADER] !== '1') throw new ApiError(403, 'csrf');
@@ -40,12 +39,11 @@ export function adminRoutes(app: FastifyInstance, d: { db: Database; mailer: Mai
     schema: { body: { type: 'object', additionalProperties: false, required: ['email'], properties: { email: { type: 'string', maxLength: 254, pattern: EMAIL } } } },
   }, async req => {
     rate(req);
-    const email = (req.body as { email: string }).email.trim().toLowerCase(), code = newOtp();
-    const id = await db.tx(null, async q => (await q.query<{ id: string | null }>('select auth_challenge_issue($1,$2,$3,$4) id',
-      ['admin', email, otpHash(config.pepper, 'admin', email, code), config.otpTtlSeconds]))[0]!.id);
-    if (id) await mailer.send({ to: email, template: 'admin-otp', vars: { code } });
-    // same shape whether or not the address is an admin: a random id that will simply never verify
-    return { challengeId: id ?? crypto.randomUUID(), expiresIn: config.otpTtlSeconds };
+    const email = (req.body as { email: string }).email.trim().toLowerCase();
+    // admins and non-admins get the same response and the same rate limit (a decoy challenge is recorded)
+    const id = await db.tx(null, async q => (await q.query<{ id: string }>('select auth_challenge_issue($1,$2,$3) id',
+      ['admin', email, config.otpTtlSeconds]))[0]!.id);
+    return { challengeId: id, expiresIn: config.otpTtlSeconds };
   });
 
   app.post('/v1/admin/auth/verify', {
@@ -56,16 +54,11 @@ export function adminRoutes(app: FastifyInstance, d: { db: Database; mailer: Mai
     rate(req);
     const b = req.body as { challengeId: string; email: string; code: string; totp: string };
     const email = b.email.trim().toLowerCase();
-    // first factor in its own transaction: a wrong code is counted, a right one consumes the challenge
-    const [ff] = await db.tx(null, q => q.query<{ admin_id: string; totp_secret_enc: Buffer | Uint8Array }>(
-      'select * from admin_first_factor($1,$2)', [b.challengeId, otpHash(config.pepper, 'admin', email, b.code)]));
-    if (!ff) throw new ApiError(401, 'invalid_code');
-    let secret: Buffer;
-    try { secret = open(config.totpKey, Buffer.from(ff.totp_secret_enc)); } catch { throw new ApiError(500, 'internal'); }
-    const step = totpStep(secret, b.totp, now());
-    if (step === null) throw new ApiError(401, 'invalid_code');
     const token = newToken();
-    await db.tx(null, q => q.query('select admin_sign_in($1,$2,$3,$4,$5)', [b.challengeId, ff.admin_id, step.toString(), sha256(token), config.adminSessionTtlSeconds]));
+    // one transaction: a correct email code is consumed even if the TOTP is wrong (the function returns no row)
+    const [r] = await db.tx(null, q => q.query<{ session_id: string; role: string }>('select * from admin_sign_in($1,$2,$3,$4,$5,$6)',
+      [b.challengeId, email, b.code, b.totp, sha256(token), config.adminSessionTtlSeconds]));
+    if (!r) throw new ApiError(401, 'invalid_code');
     reply.header('set-cookie', cookie(token, config.adminSessionTtlSeconds));
     return { ok: true };
   });
