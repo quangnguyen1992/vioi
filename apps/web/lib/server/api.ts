@@ -2,7 +2,7 @@
 // and HttpOnly with no CORS). Each function instance builds the Fastify app once and forwards /v1/* to it with
 // inject(). The database is reached only through the two runtime logins; owner credentials stay in the build.
 import pg from 'pg';
-import { buildApp, drainOutbox, loadConfig, pgDatabase, pgMailerDatabase, ResendMailer, MemoryMailer, type Mailer, type MailerDatabase } from '@vioi/api';
+import { SENDER_MAP, buildApp, drainOutbox, loadConfig, pgDatabase, pgMailerDatabase, ResendMailer, MemoryMailer, type Mailer, type MailerDatabase } from '@vioi/api';
 import type { FastifyInstance } from 'fastify';
 
 export const embedded = () => process.env.VIOI_EMBEDDED_API === '1';
@@ -31,7 +31,7 @@ async function start(): Promise<Runtime> {
   // small pools: many short-lived instances share Neon's pooler
   const db = pgDatabase(new pg.Pool({ connectionString: databaseUrl, max: 3, idleTimeoutMillis: 5_000 }));
   const mailDb = pgMailerDatabase(new pg.Pool({ connectionString: mailerDatabaseUrl, max: 1, idleTimeoutMillis: 5_000 }));
-  const mailer: Mailer = resend ? new ResendMailer({ ...resend, otpMinutes: Math.round(config.otpTtlSeconds / 60) }) : new MemoryMailer();
+  const mailer: Mailer = resend ? new ResendMailer({ ...resend, otpMinutes: Math.round(config.otpTtlSeconds / 60), senders: env.VIOI_MAIL_LEGACY_SENDER === '1' ? null : SENDER_MAP, unsubscribeSecret: config.unsubscribeSecret ?? null }) : new MemoryMailer();
   const app = buildApp({ db, config });
   await app.ready();
   return { app, mailDb, mailer };

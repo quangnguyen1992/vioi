@@ -5,12 +5,13 @@ import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { pgDatabase } from './db.ts';
 import { ConsoleMailer, MemoryMailer, ResendMailer } from './mailer.ts';
+import { SENDER_MAP } from './email/senders.ts';
 import { drainOutbox, pgMailerDatabase } from './mail-worker.ts';
 
 const { config, databaseUrl, mailerDatabaseUrl, port, mailer: mailerKind, resend } = loadConfig(process.env);
 const db = pgDatabase(new pg.Pool({ connectionString: databaseUrl, max: 10 }));
 const mailDb = pgMailerDatabase(new pg.Pool({ connectionString: mailerDatabaseUrl, max: 2 }));
-const mailer = resend ? new ResendMailer({ ...resend, otpMinutes: Math.round(config.otpTtlSeconds / 60) })
+const mailer = resend ? new ResendMailer({ ...resend, otpMinutes: Math.round(config.otpTtlSeconds / 60), senders: process.env.VIOI_MAIL_LEGACY_SENDER === '1' ? null : SENDER_MAP, unsubscribeSecret: config.unsubscribeSecret ?? null })
   : mailerKind === 'console' ? new ConsoleMailer() : new MemoryMailer();
 const app = buildApp({ db, config });
 setInterval(() => { drainOutbox(mailDb, mailer).catch(e => console.error('outbox drain failed', (e as Error).message)); }, 2000).unref();

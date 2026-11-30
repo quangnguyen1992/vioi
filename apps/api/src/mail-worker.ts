@@ -4,7 +4,7 @@ import type { PGlite, Transaction } from '@electric-sql/pglite';
 import type pg from 'pg';
 import { pgTypes } from './db.ts';
 import type { Q } from './db.ts';
-import type { Mail, Mailer } from './mailer.ts';
+import { MailSendError, type Mail, type Mailer } from './mailer.ts';
 
 export interface MailerDatabase { tx<T>(fn: (q: Q) => Promise<T>): Promise<T>; close(): Promise<void> }
 
@@ -52,18 +52,33 @@ export async function createPgliteMailerLogin(db: PGlite, login = 'vioi_mail_log
   await db.exec(`create role ${login} login in role vioi_mailer`);
 }
 
+/** Coarse, value-free reason stored with a failed row (never a recipient, key, body or provider message). */
+function reasonOf(e: unknown): { text: string; retry: boolean } {
+  if (e instanceof MailSendError) return { text: e.message, retry: e.retryable };
+  return { text: 'send_failed', retry: true };
+}
+
 /**
- * Claims queued mail, sends it, then marks it sent (erasing the code). A send failure leaves the row claimed;
- * it is retried after the claim expires (5 min) and dropped after 15 min, when the code is useless anyway.
+ * Claims due mail (0011: expired, exhausted and unconsented rows are dead-lettered by the claim itself), sends it,
+ * marks it sent (erasing the payload) or failed. A failure retries with backoff (15 s * 4^(attempt-1), max 1 h) up
+ * to 5 attempts; a permanent failure dead-letters at once. The Resend Idempotency-Key is stable per row, so a
+ * crash between sending and marking cannot deliver twice. Dead letters keep to_email, template and last_error only.
  */
-export async function drainOutbox(db: MailerDatabase, mailer: Mailer, limit = 50): Promise<{ sent: number; failed: number }> {
-  const rows = await db.tx(q => q.query<{ id: string; to_email: string; template: Mail['template']; vars: Record<string, string> }>(
+export async function drainOutbox(db: MailerDatabase, mailer: Mailer, limit = 50): Promise<{ sent: number; failed: number; retried: number; dead: number }> {
+  const rows = await db.tx(q => q.query<{ id: string; to_email: string; template: Mail['template']; category: string; vars: Record<string, string> | null }>(
     'select * from mail_outbox_claim($1)', [limit]));
-  const done: string[] = []; let failed = 0;
+  const done: string[] = [], fails: { id: string; text: string; retry: boolean }[] = [];
   for (const r of rows) {
-    try { await mailer.send({ to: r.to_email, template: r.template, vars: r.vars ?? {} }); done.push(String(r.id)); }
-    catch { failed++; }
+    try {
+      await mailer.send({ to: r.to_email, template: r.template, vars: r.vars ?? {}, idempotencyKey: `vioi-mail-${r.id}`, consentVerified: r.category === 'marketing' });
+      done.push(String(r.id));
+    } catch (e) { fails.push({ id: String(r.id), ...reasonOf(e) }); }
   }
   if (done.length) await db.tx(q => q.query('select mail_outbox_sent($1::bigint[])', [done]));
-  return { sent: done.length, failed };
+  let retried = 0, dead = 0;
+  for (const f of fails) {
+    const [o] = await db.tx(q => q.query<{ s: string }>('select mail_outbox_fail($1::bigint,$2,$3) s', [f.id, f.text, f.retry]));
+    if (o?.s === 'retry') retried++; else if (o?.s === 'dead') dead++;
+  }
+  return { sent: done.length, failed: fails.length, retried, dead };
 }
