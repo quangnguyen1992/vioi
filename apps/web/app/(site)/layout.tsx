@@ -1,4 +1,4 @@
-// Public website shell: quiet header (wordmark, three links, one action), the page, and the legal footer.
+// Public website shell: quiet header (wordmark, four links, one action), the page, and the legal footer.
 import Link from 'next/link';
 import { LEGAL, PAGES } from '../../lib/site.ts';
 import { Wordmark } from './wordmark.tsx';
@@ -12,9 +12,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <div className="wrap head-row">
           <Link href="/" className="home-link" aria-label="Vioi, trang chủ"><Wordmark /></Link>
           <nav aria-label="Trang" className="head-nav">
+            <Link href="/tinh-nang">Tính năng</Link>
             <Link href="/pricing">Bảng giá</Link>
             <Link href="/tools/loan">Công cụ</Link>
-            <Link href="/support">Hỗ trợ</Link>
+            <Link href="/gioi-thieu">Về Vioi</Link>
           </nav>
           <Link href="/app/dang-nhap" className="btn small">Đăng nhập</Link>
         </div>

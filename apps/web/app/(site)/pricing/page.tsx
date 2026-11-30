@@ -14,6 +14,7 @@ export default function Pricing() {
         <div className="price">0 ₫</div>
         <ul>
           <li>Thu chi, ngân sách và mục tiêu tiết kiệm</li>
+          <li>Ví ngoại tệ có quy đổi, đối soát với sao kê</li>
           <li>Chia tiền với bạn bè, kèm thông tin VietQR</li>
           <li>Tài sản, khoản vay và lịch trả nợ</li>
           <li>Sổ chung với gia đình, mục riêng tư vẫn giữ riêng</li>

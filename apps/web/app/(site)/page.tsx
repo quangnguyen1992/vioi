@@ -1,22 +1,15 @@
-// Home. Only features that have shipped (FEATURES status 'live') are described; nothing about bank sync,
-// valuation or AI. The moment is the quick-add card: a sentence typed in Vietnamese becomes an entry.
+// Home. Only features that have shipped are described (lib/features.ts status 'live', plus multi-currency and
+// reconciliation inside Money); nothing about bank sync, market rates, valuation or AI. The one bright moment
+// is the hero scene: a sentence typed in Vietnamese becoming an entry in the month. Every figure is synthetic.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FEATURES } from '../../lib/features.ts';
-import { vnd } from '../../lib/format.ts';
+import { Icon } from '../app/icons.tsx';
 import { WaitlistForm } from './forms.tsx';
+import { AssetsVignette, CalendarVignette, FxVignette, HeroScene, PlanVignette, SplitVignette } from './vignettes.tsx';
 
 export const metadata: Metadata = {
   title: { absolute: 'Vioi · Hiểu tiền, vui sống.' },
-  description: 'Ứng dụng tài chính cá nhân cho người Việt: ghi thu chi bằng tiếng Việt quen thuộc, đặt ngân sách, chia tiền với bạn bè, theo dõi tài sản và khoản vay.',
-};
-
-const COPY: Record<string, string> = {
-  money: 'Gõ “cà phê 45k” hay “lương 25tr”, Vioi điền sẵn số tiền và danh mục. Có sẵn tệp CSV từ ngân hàng thì nhập một lần.',
-  together: 'Chia tiền đi chơi, ăn uống với bạn bè. Vioi tính ai cần trả ai, ít lần chuyển nhất, kèm thông tin VietQR.',
-  plan: 'Đặt hạn mức chi theo từng danh mục mỗi tháng và mục tiêu tiết kiệm có hạn. Thấy ngay còn bao nhiêu.',
-  assets: 'Ghi tài sản và khoản vay để thấy tài sản ròng. Giá trị chưa biết để trống, không bị tính thành 0.',
-  loans: 'Lịch trả nợ từng tháng, tách gốc và lãi, theo dư nợ giảm dần hoặc trả đều.',
+  description: 'Sổ thu chi cho người Việt: ghi bằng tiếng Việt quen thuộc, ngoại tệ có quy đổi, đối soát với sao kê, ngân sách, chia tiền với bạn bè, tài sản và khoản vay của cả nhà.',
 };
 
 const JSON_LD = {
@@ -24,66 +17,104 @@ const JSON_LD = {
   parentOrganization: { '@type': 'Organization', name: 'Công ty Cổ phần Học thuật Thông minh', alternateName: 'Clever Academy', taxID: '0106793422' },
 };
 
+const ROWS = [
+  {
+    id: 'ghi', eyebrow: 'Vioi Money', title: 'Ghi một khoản chi trong vài giây',
+    body: 'Gõ “phở 50k” hay “lương 25tr”, hoặc bấm trên bàn phím số có sẵn phép cộng trừ nhân chia. Lịch tháng cho thấy ngày nào tiêu nhiều, bấm vào là thấy từng khoản.',
+    points: ['Hiểu cách viết 45k, 2,5tr, 1 tỷ', 'Nhập sao kê CSV, nhập lại không bị trùng', 'Báo cáo theo danh mục và cả năm'],
+    art: <CalendarVignette />,
+  },
+  {
+    id: 'ngoai-te', eyebrow: 'Ngoại tệ và đối soát', title: 'Tiêu bằng đô, sổ vẫn tính bằng đồng',
+    body: 'Ví USD, EUR, JPY và 12 loại tiền khác. Ghi khoản chi bằng ngoại tệ theo tỷ giá bạn được áp, Vioi quy ra đồng và giữ cả hai con số. Cuối tháng, đối chiếu từng ví với sao kê ngân hàng.',
+    points: ['Tỷ giá do bạn nhập, Vioi nhớ tỷ giá lần trước', 'Đối soát cho thấy giao dịch từ lần khớp trước', 'Bút toán điều chỉnh chỉ ghi khi bạn chọn'],
+    art: <FxVignette />,
+  },
+  {
+    id: 'ke-hoach', eyebrow: 'Vioi Plan', title: 'Biết còn bao nhiêu trước khi tiêu',
+    body: 'Đặt hạn mức cho từng danh mục mỗi tháng và mục tiêu tiết kiệm có hạn chót. Vioi cho thấy phần còn lại và khoản nào đã vượt.',
+    points: ['Hạn mức riêng cho từng danh mục', 'Mục tiêu có số tiền và ngày cần đạt', 'Tổng quan so với tháng trước'],
+    art: <PlanVignette />,
+  },
+  {
+    id: 'chia-tien', eyebrow: 'Vioi Together', title: 'Đi chơi xong, chia tiền không ngại',
+    body: 'Ai trả gì cứ ghi vào nhóm. Vioi tính mỗi người còn nợ bao nhiêu và gợi ý cách trả ít lần chuyển khoản nhất, kèm thông tin VietQR của người nhận.',
+    points: ['Chia đều hoặc theo phần', 'Bạn bè không cần cài Vioi', 'Đánh dấu đã trả khi chuyển xong'],
+    art: <SplitVignette />,
+  },
+  {
+    id: 'tai-san', eyebrow: 'Vioi Assets', title: 'Cả nhà có bao nhiêu, nợ bao nhiêu',
+    body: 'Ghi tài sản và khoản vay để thấy tài sản ròng. Lịch trả nợ tách gốc và lãi từng tháng, theo dư nợ giảm dần hoặc trả đều. Giá trị chưa biết để trống, không bị tính thành 0.',
+    points: ['Lịch trả nợ làm tròn đến đồng', 'Ví ngoại tệ quy đổi theo tỷ giá mới nhất', 'Sổ chung với gia đình, mục riêng vẫn riêng'],
+    art: <AssetsVignette />,
+  },
+];
+
 export default function Home() {
-  const live = FEATURES.filter(f => f.status === 'live' && COPY[f.key]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-      <section className="wrap hero">
-        <div>
-          <h1>Hiểu tiền, vui sống.</h1>
-          <p className="lede">Vioi giúp bạn ghi thu chi bằng tiếng Việt quen thuộc, chia tiền với bạn bè và theo dõi tài sản, khoản vay của cả nhà ở một nơi.</p>
-          <div className="actions">
-            <Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link>
-            <a href="#nhan-tin" className="textlink">Nhận tin ra mắt</a>
+      <section className="hero-band">
+        <div className="wrap hero">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="dot" aria-hidden="true" />Sổ thu chi cho người Việt</p>
+            <h1>Hiểu tiền, vui sống.</h1>
+            <p className="lede">Vioi ghi thu chi bằng tiếng Việt quen thuộc, quy đổi ngoại tệ, đối soát với sao kê, chia tiền với bạn bè và theo dõi tài sản của cả nhà ở một nơi.</p>
+            <div className="actions">
+              <Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link>
+              <Link href="/tinh-nang" className="textlink">Xem các tính năng</Link>
+            </div>
+            <ul className="facts">
+              <li><Icon name="check" size={16} />Miễn phí khi thử nghiệm</li>
+              <li><Icon name="check" size={16} />Không hỏi mật khẩu ngân hàng</li>
+            </ul>
           </div>
+          <HeroScene />
         </div>
-        <figure className="moment" aria-label="Ví dụ: gõ cà phê 45k để ghi một khoản chi">
-          <div className="typed">cà phê 45k<span className="caret" aria-hidden="true" /></div>
-          <div className="arrow" aria-hidden="true">Vioi hiểu là</div>
-          <div className="entry">
-            <div className="top"><span>Cà phê</span><span>{vnd(-45_000)}</span></div>
-            <div className="meta">Ăn uống · Hôm nay · Ví tiền mặt</div>
-          </div>
-          <div className="tally">
-            <div><small>Ăn uống tháng này</small><strong>{vnd(1_845_000)}</strong><div className="bar"><span style={{ width: '62%' }} /></div></div>
-            <div><small>Còn trong ngân sách</small><strong>{vnd(1_155_000)}</strong></div>
-          </div>
-          <figcaption className="hp">Số liệu minh hoạ</figcaption>
-        </figure>
       </section>
 
-      <section className="band" aria-labelledby="f-h">
+      <nav className="wrap jump" aria-label="Các phần chính">
+        {ROWS.map(r => <a key={r.id} href={`#${r.id}`}>{r.eyebrow}</a>)}
+      </nav>
+
+      {ROWS.map((r, i) => (
+        <section key={r.id} id={r.id} className={`wrap row-feature${i % 2 ? ' flip' : ''}`} aria-labelledby={`${r.id}-h`}>
+          <div className="rf-copy">
+            <p className="eyebrow"><span className="dot" aria-hidden="true" />{r.eyebrow}</p>
+            <h2 id={`${r.id}-h`}>{r.title}</h2>
+            <p>{r.body}</p>
+            <ul className="ticks">{r.points.map(p => <li key={p}><Icon name="check" size={16} />{p}</li>)}</ul>
+          </div>
+          <div className="rf-art">{r.art}</div>
+        </section>
+      ))}
+
+      <section className="ledger-band" aria-labelledby="l-h">
         <div className="wrap">
-          <h2 id="f-h">Những việc Vioi làm được hôm nay</h2>
-          <div className="features">
-            {live.map(f => (
-              <div key={f.key} className="feature">
-                <div className="name">{f.name}</div>
-                <h3>{f.subtitle}</h3>
-                <p>{COPY[f.key]}</p>
-              </div>
-            ))}
+          <h2 id="l-h">Sổ sách tính như kế toán, đọc như nhật ký</h2>
+          <div className="ledger-grid">
+            <div><span className="big">Số nguyên</span><h3>cho mọi số tiền</h3><p>Số tiền lưu bằng đồng hoặc xu, không dùng số thập phân trôi nổi. Phép chia và quy đổi làm tròn một lần, theo cùng một quy tắc ở máy chủ và trong ứng dụng.</p></div>
+            <div><span className="big">Hai vế</span><h3>cho mỗi giao dịch</h3><p>Tiền ra khỏi ví nào thì vào danh mục đó, luôn cân bằng. Cơ sở dữ liệu từ chối mọi bút toán lệch.</p></div>
+            <div><span className="big">Một lần</span><h3>dù lỡ bấm hai lần</h3><p>Mạng chập chờn hay lỡ bấm đúp, Vioi vẫn chỉ ghi một lần. Muốn sửa thì đảo bút toán, bản gốc vẫn còn để đối chiếu.</p></div>
           </div>
         </div>
       </section>
 
-      <section className="band" aria-labelledby="p-h">
-        <div className="wrap">
-          <h2 id="p-h">Tiền của bạn, dữ liệu của bạn</h2>
-          <ul className="promises">
-            <li><h3>Không giữ tiền</h3><p>Vioi không phải ví điện tử hay ngân hàng. Tiền của bạn vẫn ở chỗ cũ.</p></li>
-            <li><h3>Không cần mật khẩu ngân hàng</h3><p>Bạn tự ghi hoặc nhập tệp CSV. Vioi không đăng nhập vào tài khoản ngân hàng nào.</p></li>
-            <li><h3>Không bán dữ liệu</h3><p>Mục riêng tư trong sổ chung chỉ mình bạn thấy. Số liệu khoản vay là ước tính để tham khảo, không phải tư vấn đầu tư.</p></li>
-          </ul>
-        </div>
+      <section className="wrap promises-band" aria-labelledby="p-h">
+        <h2 id="p-h">Tiền của bạn, dữ liệu của bạn</h2>
+        <ul className="promises">
+          <li><Icon name="wallet" size={20} /><h3>Không giữ tiền</h3><p>Vioi không phải ví điện tử hay ngân hàng. Tiền của bạn vẫn ở chỗ cũ.</p></li>
+          <li><Icon name="lock" size={20} /><h3>Không cần mật khẩu ngân hàng</h3><p>Bạn tự ghi hoặc nhập tệp CSV. Vioi không đăng nhập vào tài khoản ngân hàng nào.</p></li>
+          <li><Icon name="users" size={20} /><h3>Mục riêng là riêng</h3><p>Trong sổ chung, mục bạn đánh dấu riêng tư chỉ mình bạn thấy, kể cả với chủ sổ.</p></li>
+          <li><Icon name="book" size={20} /><h3>Mang dữ liệu đi lúc nào cũng được</h3><p>Tải dữ liệu của bạn hoặc xoá tài khoản ngay trong phần Cài đặt. Vioi không bán dữ liệu.</p></li>
+        </ul>
       </section>
 
-      <section className="band" id="nhan-tin" aria-labelledby="w-h">
+      <section className="cta-band" id="nhan-tin" aria-labelledby="w-h">
         <div className="wrap split">
           <div>
             <h2 id="w-h">Vioi đang thử nghiệm</h2>
-            <p className="lede" style={{ marginBottom: 0 }}>Bản web dùng được ngay, ứng dụng iPhone đang thử nội bộ. Để lại email, Vioi báo bạn một lần khi ra mắt chính thức.</p>
+            <p className="lede">Bản web dùng được ngay, ứng dụng iPhone đang thử nội bộ. Để lại email, Vioi báo bạn một lần khi ra mắt chính thức.</p>
           </div>
           <WaitlistForm />
         </div>

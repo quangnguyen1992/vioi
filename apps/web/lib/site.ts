@@ -15,8 +15,10 @@ export const indexable = () => process.env.VIOI_INDEXABLE === '1';
 /** Public pages, in footer and sitemap order. */
 export const PAGES = [
   { href: '/', label: 'Trang chủ' },
+  { href: '/tinh-nang', label: 'Tính năng' },
   { href: '/pricing', label: 'Bảng giá' },
   { href: '/tools/loan', label: 'Tính lịch trả nợ' },
+  { href: '/gioi-thieu', label: 'Về Vioi' },
   { href: '/careers', label: 'Tuyển dụng' },
   { href: '/support', label: 'Hỗ trợ' },
   { href: '/privacy', label: 'Quyền riêng tư' },
