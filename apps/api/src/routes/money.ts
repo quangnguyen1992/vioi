@@ -22,6 +22,12 @@ export function monthRange(month: string): [string, string] {
   return [`${month}-01`, next];
 }
 
+// Reads that are only meaningful for a member: a non-member gets 404 instead of an empty (RLS-filtered) result.
+async function memberOr404(q: { query: <T>(sql: string, p?: unknown[]) => Promise<T[]> }, hid: string) {
+  const [r] = await q.query<{ m: boolean }>('select is_member($1) m', [hid]);
+  if (!r?.m) throw new ApiError(404, 'not_found');
+}
+
 export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }) {
   app.post('/v1/households/:hid/transactions', {
     schema: { params: HID, body: { type: 'object', additionalProperties: false, required: ['kind', 'amount', 'accountId', 'otherAccountId', 'occurredOn', 'idempotencyKey'], properties: {
@@ -147,5 +153,61 @@ export function moneyRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }
       goals: goals.map(g => { const saved = g.account_id ? bal.find(b => b.accountId === g.account_id)?.balance ?? 0 : 0, target = safeInt(g.target_minor);
         return { id: g.id, name: g.name, target, saved, dueOn: g.due_on, percent: Math.min(100, Math.floor(Math.max(0, saved) * 100 / target)) }; }),
     };
+  }));
+
+  // Calendar: income and expense per day of one month, and the month's entries (newest first). Amounts are summed
+  // in SQL per category account, the same rule as the summary (expense = debit − credit, income = credit − debit).
+  app.get('/v1/households/:hid/calendar', {
+    schema: { params: HID, querystring: { type: 'object', additionalProperties: false, required: ['month'], properties: { month: { type: 'string', pattern: '^\\d{4}-\\d{2}$' } } } },
+  }, async req => asUser(req, async q => {
+    const { hid } = req.params as { hid: string };
+    const month = (req.query as { month: string }).month;
+    const [from, to] = monthRange(month);
+    await memberOr404(q, hid);
+    const days = await q.query<{ d: string; income: string; expense: string }>(`
+      select e.occurred_on::text d,
+        coalesce(sum(case when a.type = 'income' then l.credit - l.debit end), 0)::text income,
+        coalesce(sum(case when a.type = 'expense' then l.debit - l.credit end), 0)::text expense
+      from journal_entries e join journal_lines l on l.entry_id = e.id join accounts a on a.id = l.account_id
+      where e.household_id = $1 and e.occurred_on >= $2 and e.occurred_on < $3 and a.type in ('income','expense')
+      group by e.occurred_on order by e.occurred_on`, [hid, from, to]);
+    const fetched = await q.query<{ id: string }>(`select id, occurred_on::text occurred_on, memo, visibility, reverses_entry_id from journal_entries
+      where household_id = $1 and occurred_on >= $2 and occurred_on < $3 order by occurred_on desc, created_at desc limit 501`, [hid, from, to]);
+    const entries = fetched.slice(0, 500);
+    const lines = entries.length ? await q.query<{ entry_id: string; account_id: string; debit: string; credit: string }>(
+      `select entry_id, account_id, debit::text, credit::text from journal_lines where entry_id = any($1::uuid[]) order by id`, [entries.map(x => x.id)]) : [];
+    const out = days.map(r => ({ date: r.d, income: safeInt(r.income), expense: safeInt(r.expense) }));
+    const income = out.reduce((s, r) => s + r.income, 0), expense = out.reduce((s, r) => s + r.expense, 0);
+    if (!Number.isSafeInteger(income) || !Number.isSafeInteger(expense)) throw new ApiError(422, 'invariant_violation', 'amount exceeds safe range');
+    return {
+      month, income, expense, net: income - expense, days: out, truncated: fetched.length > 500,
+      entries: entries.map(x => ({ ...x, lines: lines.filter(l => l.entry_id === x.id).map(l => ({ account_id: l.account_id, debit: safeInt(l.debit), credit: safeInt(l.credit) })) })),
+    };
+  }));
+
+  // Year report: income and expense per month, and each category's total and month-by-month amounts.
+  app.get('/v1/households/:hid/report', {
+    schema: { params: HID, querystring: { type: 'object', additionalProperties: false, required: ['year'], properties: { year: { type: 'integer', minimum: 2000, maximum: 2100 } } } },
+  }, async req => asUser(req, async q => {
+    const { hid } = req.params as { hid: string };
+    const year = (req.query as { year: number }).year;
+    await memberOr404(q, hid);
+    const rows = await q.query<{ id: string; name: string; type: string; m: number; amount: string }>(`
+      select a.id, a.name, a.type, extract(month from e.occurred_on)::int m,
+        (case when a.type = 'expense' then sum(l.debit) - sum(l.credit) else sum(l.credit) - sum(l.debit) end)::text amount
+      from accounts a join journal_lines l on l.account_id = a.id join journal_entries e on e.id = l.entry_id
+      where a.household_id = $1 and a.type in ('income','expense') and e.occurred_on >= $2 and e.occurred_on < $3
+      group by a.id, a.name, a.type, m order by a.type, a.name, m`, [hid, `${year}-01-01`, `${year + 1}-01-01`]);
+    const cats = new Map<string, { accountId: string; name: string; type: string; total: number; byMonth: number[] }>();
+    const months = Array.from({ length: 12 }, (_, i) => ({ month: `${year}-${String(i + 1).padStart(2, '0')}`, income: 0, expense: 0 }));
+    for (const r of rows) {
+      const c = cats.get(r.id) ?? { accountId: r.id, name: r.name, type: r.type, total: 0, byMonth: Array(12).fill(0) };
+      const v = safeInt(r.amount);
+      c.byMonth[r.m - 1] = v; c.total += v; cats.set(r.id, c);
+      if (r.type === 'income') months[r.m - 1]!.income += v; else months[r.m - 1]!.expense += v;
+    }
+    const all = [...cats.values()];
+    for (const v of [...all.map(c => c.total), ...months.flatMap(m => [m.income, m.expense])]) if (!Number.isSafeInteger(v)) throw new ApiError(422, 'invariant_violation', 'amount exceeds safe range');
+    return { year, months, categories: all.sort((a, b) => b.total - a.total) };
   }));
 }

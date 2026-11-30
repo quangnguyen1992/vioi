@@ -88,3 +88,9 @@ export interface SplitGroup {
   balances: Record<string, number> | null;
   plan: { from: string; to: string; amount: number; qr: string | null }[];
 }
+export interface Calendar { month: string; income: number; expense: number; net: number; days: { date: string; income: number; expense: number }[]; truncated: boolean; entries: Entry[] }
+export interface Report {
+  year: number;
+  months: { month: string; income: number; expense: number }[];
+  categories: { accountId: string; name: string; type: 'income' | 'expense'; total: number; byMonth: number[] }[];
+}
