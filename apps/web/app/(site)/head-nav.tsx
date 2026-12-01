@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const LINKS: [string, string][] = [['/tinh-nang', 'Tính năng'], ['/pricing', 'Bảng giá'], ['/tools/loan', 'Công cụ'], ['/gioi-thieu', 'Về Vioi']];
+const LINKS: [string, string][] = [['/tinh-nang', 'Tính năng'], ['/pricing', 'Bảng giá'], ['/tools/loan', 'Công cụ'], ['/blog', 'Blog'], ['/gioi-thieu', 'Về Vioi']];
 
 export function HeadNav() {
   const path = usePathname() ?? '';

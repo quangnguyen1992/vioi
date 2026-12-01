@@ -11,3 +11,4 @@ export { drainOutbox, pgliteMailerDatabase, pgMailerDatabase, createPgliteMailer
 export { AnthropicCategorizer, scrubForAi, AI_MODEL, AI_FREE_MONTHLY, type Categorizer, type CategoryOption } from './ai.ts';
 export { AppleStoreVerifier, IOS_BUNDLE_ID } from './apple-store.ts';
 export { PLUS_PRODUCTS, type StoreVerifier, type StoreTransaction } from './routes/billing.ts';
+export { runJobsTick, crmSettings, crmForm, CRM_CONSENT_TEXT, type CrmSettings, type JobsTickResult } from './jobs-worker.ts';

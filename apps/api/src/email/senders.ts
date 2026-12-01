@@ -8,7 +8,7 @@ export interface Sender { address: string; name: string; replyTo: string; templa
 export type SenderMap = Record<SenderKey, Sender>;
 
 export const SENDER_MAP: SenderMap = {
-  hello:    { address: 'hello@vioi.app',    name: 'Vioi',            replyTo: 'hello@vioi.app',    templates: ['welcome', 'goal-met'] },
+  hello:    { address: 'hello@vioi.app',    name: 'Vioi',            replyTo: 'hello@vioi.app',    templates: ['welcome', 'goal-met', 'apply-received', 'apply-new', 'apply-followup', 'apply-update'] },
   accounts: { address: 'accounts@vioi.app', name: 'Vioi Tài khoản',  replyTo: 'hello@vioi.app',    templates: ['group-invite', 'budget-warning', 'recurring-bill', 'repayment-reminder', 'settlement'] },
   security: { address: 'security@vioi.app', name: 'Vioi Bảo mật',    replyTo: 'security@vioi.app', templates: ['otp', 'admin-otp', 'new-login', 'revoked-session', 'recovery'] },
   digest:   { address: 'digest@vioi.app',   name: 'Vioi Tổng kết',   replyTo: 'hello@vioi.app',    templates: ['weekly-digest'] },

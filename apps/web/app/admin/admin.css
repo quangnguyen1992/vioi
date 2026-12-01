@@ -1,0 +1,42 @@
+/* Internal console. Plain, dense, readable; same tokens as the rest of Vioi so it follows light/dark. */
+.adm { min-height: 100dvh; background: var(--vi-bg); color: var(--vi-text); }
+.adm-wait { padding: 48px 16px; text-align: center; color: var(--vi-text-muted); }
+.adm-signin { max-width: 400px; margin: 10vh auto 0; display: grid; gap: 14px; }
+.adm-signin h1 { margin: 0; font-size: 24px; color: var(--vi-text-strong); }
+.adm-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+.adm-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.adm-head h1 { margin: 2px 0 0; font-size: 28px; color: var(--vi-text-strong); }
+.adm-me { display: flex; gap: 10px; align-items: center; }
+.adm-filters { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 16px; }
+.adm-filters label { min-width: 180px; }
+.adm-grid { display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 20px; align-items: start; }
+.adm-list ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.adm-row { width: 100%; display: grid; gap: 4px; text-align: left; border-radius: 14px; padding: 12px 14px; min-height: 0; background: var(--vi-surface); color: var(--vi-text); border: 1px solid var(--vi-border); font-weight: 400; }
+.adm-row:hover { background: var(--vi-surface-sunken); }
+.adm-row.on { border-color: var(--vi-forest-600); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vi-focus) 25%, transparent); background: var(--vi-surface); }
+.adm-row-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--vi-text-strong); }
+.adm-row .small { overflow-wrap: anywhere; }
+.st { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: var(--vi-radius-pill); background: var(--vi-surface-sunken); color: var(--vi-text-strong); white-space: nowrap; }
+.st-new { background: var(--vi-lime-200); color: var(--vi-forest-800); }
+.st-interview, .st-offer { background: color-mix(in srgb, var(--vi-positive) 18%, transparent); }
+.st-hired { background: var(--vi-positive); color: #fff; }
+.st-rejected, .st-withdrawn { color: var(--vi-text-muted); }
+.adm-detail { position: sticky; top: 16px; }
+.adm-card { background: var(--vi-surface); border: 1px solid var(--vi-border); border-radius: 20px; padding: 24px; box-shadow: var(--vi-shadow-sm); }
+.adm-card h2 { margin: 0; font-size: 22px; color: var(--vi-text-strong); }
+.adm-card h3 { font-size: 15px; margin: 18px 0 6px; color: var(--vi-text-strong); }
+.adm-dl { display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; margin: 16px 0; font-size: 14px; }
+.adm-dl dt { color: var(--vi-text-muted); }
+.adm-dl dd { margin: 0; overflow-wrap: anywhere; }
+.adm-note { white-space: pre-wrap; background: var(--vi-surface-sunken); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; }
+.adm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 820px) {
+  .adm-grid { grid-template-columns: 1fr; }
+  .adm-detail { position: static; }
+  .adm-dl { grid-template-columns: 1fr; gap: 2px; }
+  .adm-dl dd { margin-bottom: 8px; }
+}
+.adm .stack { display: grid; gap: 12px; }
+.adm .eyebrow { font-size: 13px; font-weight: 500; color: var(--vi-text-muted); margin: 0; }
+.adm .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: var(--vi-radius-pill); background: var(--vi-surface-sunken); color: var(--vi-text-strong); }
+.adm label.check { display: flex; align-items: center; gap: 8px; color: var(--vi-text); font-weight: 400; font-size: 14px; }

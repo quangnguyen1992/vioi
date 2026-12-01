@@ -8,6 +8,7 @@ import { newToken, sha256 } from './crypto.ts';
 import { ApiError, toHttp } from './errors.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { adminToolsRoutes } from './routes/admin-tools.ts';
+import { applicationRoutes } from './routes/applications.ts';
 import { ledgerRoutes } from './routes/ledger.ts';
 import { moneyRoutes } from './routes/money.ts';
 import { fxRoutes } from './routes/fx.ts';
@@ -42,6 +43,8 @@ export interface Deps {
   db: Database; config: Config;
   /** Opt-in AI category suggestions (ai.ts). Absent: quick input uses history and rules only. */
   categorizer?: Categorizer;
+  /** Published job openings (slug -> title) that /v1/site/apply accepts. Absent: every application is refused. */
+  jobs?: Readonly<Record<string, string>>;
   /** App Store signed-payload verifier (apple-store.ts). Absent: purchase endpoints answer 503. */
   storeVerifier?: StoreVerifier;
 }
@@ -85,6 +88,7 @@ function cookieValue(req: FastifyRequest, name: string) {
  *   admin.verify.chal   challenge id      8   15 min   (same)
  *   site.ip             client IP        10   1 hour   POST /v1/site/waitlist, /v1/site/contact
  *   site.email          address           5   1 hour   (same)
+ *   site.apply.all      (one global key) 30   1 hour   POST /v1/site/apply, on top of site.ip/site.email
  *   calc.ip             client IP       300   10 min   public calculators
  *   me.delete.user      user id           5   1 hour   POST /v1/me/delete
  *   me.export.user      user id          10   1 hour   GET /v1/me/export (me_export() itself also caps at 5/hour)
@@ -98,7 +102,7 @@ const LIMITS = {
   'auth.verify.ip': [30, 900], 'auth.verify.email': [15, 900], 'auth.verify.chal': [10, 900],
   'admin.start.ip': [10, 900], 'admin.start.email': [5, 3600],
   'admin.verify.ip': [10, 900], 'admin.verify.email': [10, 900], 'admin.verify.chal': [8, 900],
-  'site.ip': [10, 3600], 'site.email': [5, 3600],
+  'site.ip': [10, 3600], 'site.email': [5, 3600], 'site.apply.all': [30, 3600],
   'calc.ip': [300, 600],
   'me.delete.user': [5, 3600], 'me.export.user': [10, 3600],
   'invite.accept.user': [10, 3600], 'invite.accept.ip': [30, 3600],
@@ -121,7 +125,7 @@ function limiter(perMinute: number, now: () => number) {
   };
 }
 
-export function buildApp({ db, config, categorizer, storeVerifier }: Deps): FastifyInstance {
+export function buildApp({ db, config, categorizer, storeVerifier, jobs }: Deps): FastifyInstance {
   const now = config.now ?? Date.now;
   const hops = config.trustProxyHops ?? 0;   // trust exactly N reverse-proxy hops for the client IP
   const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: hops > 0 ? (_addr: string, hop: number) => hop < hops : false, ajv: { customOptions: { removeAdditional: false, allErrors: false } } });
@@ -279,11 +283,12 @@ export function buildApp({ db, config, categorizer, storeVerifier }: Deps): Fast
   assetRoutes(app, { asUser });
   splitRoutes(app, { asUser });
   calcRoutes(app, { rate: async req => { if (!allowCalc(req.ip)) throw new ApiError(429, 'rate_limited'); await dbRate([['calc.ip', req.ip]]); } });
-  siteRoutes(app, { db, email: EMAIL, rate: async (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); await dbRate([['site.ip', req.ip], ['site.email', email]]); } });
+  siteRoutes(app, { db, email: EMAIL, jobs, applyRate: () => dbRate([['site.apply.all', 'all']]), rate: async (req, email) => { if (!allowSite(req.ip) || !allowSite(`email:${email}`)) throw new ApiError(429, 'rate_limited'); await dbRate([['site.ip', req.ip], ['site.email', email]]); } });
   emailRoutes(app, { db, secret: config.unsubscribeSecret ?? null, rate: async req => { if (!allowSite(req.ip)) throw new ApiError(429, 'rate_limited'); await dbRate([['site.ip', req.ip]]); } });
   accountRoutes(app, { asUser, requireUser, now, dbRate, clearCookie: () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.cookieSecure ? '; Secure' : ''}` });
   adminRoutes(app, { db, config, rate, dbRate });
   adminToolsRoutes(app, { db, asUser });
+  applicationRoutes(app, { db });
   return app;
 }
 

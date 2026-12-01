@@ -3,6 +3,7 @@
 // launch (G10): robots.txt disallows everything and every page carries noindex unless VIOI_INDEXABLE=1.
 export const SITE_URL = 'https://vioi.app';
 export const CONTACT_EMAIL = 'hello@vioi.app';
+export const FACEBOOK_URL = 'https://www.facebook.com/vioiapp';
 export const LEGAL = {
   company: 'Công ty Cổ phần Học thuật Thông minh',
   brand: 'Clever Academy',
@@ -18,6 +19,7 @@ export const PAGES = [
   { href: '/tinh-nang', label: 'Tính năng' },
   { href: '/pricing', label: 'Bảng giá' },
   { href: '/tools/loan', label: 'Tính lịch trả nợ' },
+  { href: '/blog', label: 'Blog' },
   { href: '/gioi-thieu', label: 'Về Vioi' },
   { href: '/careers', label: 'Tuyển dụng' },
   { href: '/support', label: 'Hỗ trợ' },

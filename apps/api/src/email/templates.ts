@@ -10,7 +10,8 @@ import type { Spec, Vars } from './vars.ts';
 import { moneyVi, dateVi, dateTimeVi } from './format.ts';
 
 export const TEMPLATE_IDS = ['otp', 'admin-otp', 'welcome', 'new-login', 'revoked-session', 'recovery', 'group-invite', 'budget-warning',
-  'recurring-bill', 'goal-met', 'repayment-reminder', 'settlement', 'weekly-digest', 'ticket-received', 'support-reply'] as const;
+  'recurring-bill', 'goal-met', 'repayment-reminder', 'settlement', 'weekly-digest', 'ticket-received', 'support-reply',
+  'apply-received', 'apply-new', 'apply-followup', 'apply-update'] as const;
 export type TemplateId = typeof TEMPLATE_IDS[number];
 export type Category = 'security' | 'transactional' | 'marketing';
 
@@ -32,6 +33,17 @@ const REASON_MARKETING = 'Bạn nhận được thư này vì đã đồng ý nh
 const greet = (v: Vars) => `Chào ${v.name ?? 'bạn'},`;
 const amounts = (v: Vars) => v.showAmounts === '1';
 const app = (p: string) => `${ORIGIN}${p}`;
+const FACEBOOK = 'https://www.facebook.com/vioiapp';
+const REASON_APPLY = 'Bạn nhận được thư này vì đã ứng tuyển vào Vioi qua vioi.app. Hồ sơ được lưu tối đa 12 tháng; bạn có thể trả lời thư này để rút hồ sơ.';
+const JOB = { kind: 'text', max: 120, required: true } as const;
+const STATUS_COPY: Record<string, string> = {
+  screening: 'Hồ sơ của bạn đang được đội tuyển dụng xem xét kỹ hơn. Chúng tôi sẽ liên hệ ngay khi có bước tiếp theo.',
+  interview: 'Chúc mừng bạn! Hồ sơ của bạn đã qua vòng sàng lọc. Đội tuyển dụng sẽ gửi lịch phỏng vấn trong thư riêng; bạn để ý hộp thư giúp chúng tôi nhé.',
+  offer: 'Chúc mừng bạn! Vioi muốn mời bạn gia nhập đội ngũ. Thư mời chi tiết sẽ được gửi riêng để bạn xem xét.',
+  hired: 'Chào mừng bạn đến với đội ngũ Vioi! Chúng tôi sẽ sớm liên hệ để chuẩn bị cho ngày đầu tiên của bạn.',
+  rejected: 'Cảm ơn bạn đã dành thời gian ứng tuyển. Sau khi cân nhắc, lần này chúng tôi chưa thể tiếp tục cùng bạn ở vị trí này. Hồ sơ của bạn vẫn được lưu để chúng tôi liên hệ khi có cơ hội phù hợp hơn, trong thời hạn 12 tháng.',
+  withdrawn: 'Chúng tôi đã ghi nhận việc bạn rút hồ sơ. Cảm ơn bạn đã quan tâm đến Vioi, mong có dịp đồng hành cùng bạn sau này.',
+};
 const minutesOf = (v: Vars) => v.minutes ?? '10';
 
 const codeSpec: Spec = { code: { kind: 'code', required: true }, minutes: { kind: 'int', min: 1, max: 60 } };
@@ -196,6 +208,57 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
       ...(v.message ? [{ t: 'quote', text: v.message } as Block] : []),
       ...(v.ticketUrl ? [{ t: 'button', label: 'Xem yêu cầu', url: v.ticketUrl } as Block] : []),
       { t: 'p', muted: true, text: 'Bạn có thể trả lời thẳng thư này nếu cần bổ sung thêm.' },
+    ],
+  },
+  'apply-received': {
+    category: 'transactional', subject: 'Vioi đã nhận được hồ sơ của bạn', preheader: 'Cảm ơn bạn đã ứng tuyển. Đây là những gì sẽ diễn ra tiếp theo.',
+    heading: 'Cảm ơn bạn đã ứng tuyển', reason: REASON_APPLY,
+    spec: { name: NAME, ref: { kind: 'ref', required: true }, job: JOB },
+    blocks: v => [
+      { t: 'p', text: greet(v) },
+      { t: 'p', text: `Cảm ơn bạn đã quan tâm đến vị trí ${v.job} tại Vioi. Chúng tôi đã nhận được hồ sơ của bạn và sẽ đọc thật kỹ.` },
+      { t: 'facts', rows: [['Mã hồ sơ', v.ref!], ['Vị trí', v.job!]] },
+      { t: 'p', text: 'Đội tuyển dụng sẽ phản hồi trong khoảng 7 ngày làm việc. Trong lúc chờ, bạn có thể ghé trang Facebook của Vioi để xem đội ngũ đang làm gì, và thử Vioi trên web để hiểu sản phẩm hơn.' },
+      { t: 'button', label: 'Theo dõi Vioi trên Facebook', url: FACEBOOK },
+      { t: 'p', text: `Trải nghiệm Vioi: ${ORIGIN}` },
+      { t: 'p', text: 'Thân mến,\nĐội tuyển dụng Vioi' },
+    ],
+  },
+  'apply-new': {
+    category: 'transactional', subject: 'Có hồ sơ ứng tuyển mới', preheader: 'Một ứng viên vừa nộp hồ sơ qua vioi.app.',
+    heading: 'Hồ sơ ứng tuyển mới', reason: 'Thư nội bộ gửi tới hộp thư tuyển dụng của Vioi.',
+    spec: { name: { kind: 'text', max: 120, required: true }, ref: { kind: 'ref', required: true }, job: JOB },
+    blocks: v => [
+      { t: 'p', text: 'Có một hồ sơ mới vừa được gửi qua trang tuyển dụng.' },
+      { t: 'facts', rows: [['Mã hồ sơ', v.ref!], ['Vị trí', v.job!], ['Ứng viên', v.name!]] },
+      { t: 'button', label: 'Xem trong trang quản trị', url: app('/admin/ung-vien') },
+      { t: 'p', muted: true, text: 'Thông tin liên hệ, CV và ghi chú chỉ xem được trong trang quản trị. Ứng viên đã nhận thư xác nhận tự động.' },
+    ],
+  },
+  'apply-followup': {
+    category: 'transactional', subject: 'Hồ sơ của bạn vẫn đang được xem xét', preheader: 'Cập nhật ngắn về hồ sơ ứng tuyển của bạn tại Vioi.',
+    heading: 'Hồ sơ của bạn đang được xem xét', reason: REASON_APPLY,
+    spec: { name: NAME, ref: { kind: 'ref', required: true }, job: JOB },
+    blocks: v => [
+      { t: 'p', text: greet(v) },
+      { t: 'p', text: `Chúng tôi muốn báo để bạn yên tâm: hồ sơ ${v.ref} cho vị trí ${v.job} vẫn đang được xem xét. Đội tuyển dụng sẽ liên hệ ngay khi có kết quả.` },
+      { t: 'p', text: 'Quy trình của Vioi gồm bốn bước: sàng lọc hồ sơ, trò chuyện 30 phút, bài tập hoặc phỏng vấn chuyên môn, và gặp người quản lý. Mỗi bước chúng tôi đều báo kết quả cho bạn, dù là có hay không.' },
+      { t: 'p', text: 'Nếu muốn hiểu thêm về cách đội ngũ nghĩ về tiền bạc và sản phẩm, bạn có thể đọc blog của Vioi hoặc theo dõi trang Facebook.' },
+      { t: 'button', label: 'Theo dõi Vioi trên Facebook', url: FACEBOOK },
+      { t: 'p', text: `Blog Vioi: ${ORIGIN}/blog` },
+      { t: 'p', text: 'Thân mến,\nĐội tuyển dụng Vioi' },
+    ],
+  },
+  'apply-update': {
+    category: 'transactional', subject: 'Cập nhật về hồ sơ ứng tuyển của bạn', preheader: 'Đội tuyển dụng Vioi có cập nhật mới cho bạn.',
+    heading: 'Cập nhật hồ sơ ứng tuyển', reason: REASON_APPLY,
+    spec: { name: NAME, ref: { kind: 'ref', required: true }, job: JOB, status: { kind: 'enum', values: Object.keys(STATUS_COPY), required: true } },
+    blocks: v => [
+      { t: 'p', text: greet(v) },
+      { t: 'p', text: STATUS_COPY[v.status!]! },
+      { t: 'facts', rows: [['Mã hồ sơ', v.ref!], ['Vị trí', v.job!]] },
+      { t: 'p', muted: true, text: 'Bạn có thể trả lời thẳng thư này nếu có câu hỏi.' },
+      { t: 'p', text: 'Thân mến,\nĐội tuyển dụng Vioi' },
     ],
   },
 };

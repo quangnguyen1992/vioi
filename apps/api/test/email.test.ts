@@ -12,8 +12,8 @@ import { render, ResendMailer, MailSendError } from '../src/mailer.ts';
 const unsub = unsubscribeLink(PREVIEW_UNSUBSCRIBE_SECRET, PREVIEW_RECIPIENT);
 const go = (id: TemplateId, vars: Record<string, string> = SYNTHETIC[id]) => renderEmail(id, vars, { marketingConsent: true, unsubscribeUrl: unsub });
 
-test('all 15 templates render HTML and plain text in Vietnamese with the brand', () => {
-  assert.equal(TEMPLATE_IDS.length, 15);
+test('all 19 templates render HTML and plain text in Vietnamese with the brand', () => {
+  assert.equal(TEMPLATE_IDS.length, 19);
   for (const id of TEMPLATE_IDS) {
     const r = go(id);
     assert.match(r.html, /<html lang="vi"/, id);
@@ -31,7 +31,7 @@ test('all 15 templates render HTML and plain text in Vietnamese with the brand',
 });
 
 test('subjects and preheaders are constants: no variable, amount, code or name can reach them', () => {
-  const sentinels = ['987654321', '482916', 'Minh Anh', 'Quang Huy', 'Chuyến Đà Lạt', 'Quỹ du lịch', 'VH-20481'];
+  const sentinels = ['987654321', '482916', 'Minh Anh', 'Quang Huy', 'Chuyến Đà Lạt', 'Quỹ du lịch', 'VH-20481', 'UV-7K2Q9D', 'Software Developer'];
   for (const id of TEMPLATE_IDS) {
     const r = go(id);
     assert.equal(r.subject, TEMPLATES[id].subject); assert.equal(r.preheader, TEMPLATES[id].preheader);
@@ -105,7 +105,7 @@ test('categories: security templates are locked; marketing needs consent and an 
   const cat = Object.fromEntries(TEMPLATE_IDS.map(i => [i, TEMPLATES[i].category]));
   for (const i of ['otp', 'admin-otp', 'new-login', 'revoked-session', 'recovery'] as const) assert.equal(cat[i], 'security', i);
   assert.equal(cat['weekly-digest'], 'marketing');
-  for (const i of ['welcome', 'group-invite', 'budget-warning', 'recurring-bill', 'goal-met', 'repayment-reminder', 'settlement', 'ticket-received', 'support-reply'] as const) assert.equal(cat[i], 'transactional', i);
+  for (const i of ['welcome', 'group-invite', 'budget-warning', 'recurring-bill', 'goal-met', 'repayment-reminder', 'settlement', 'ticket-received', 'support-reply', 'apply-received', 'apply-new', 'apply-followup', 'apply-update'] as const) assert.equal(cat[i], 'transactional', i);
 
   const d = SYNTHETIC['weekly-digest'];
   assert.throws(() => renderEmail('weekly-digest', d, { unsubscribeUrl: unsub }), /consent/);                                    // no consent
@@ -205,8 +205,8 @@ test('the preview script writes every template to a gitignored folder and refuse
   const run = promisify(execFile);
   const script = new URL('../scripts/email-preview.ts', import.meta.url).pathname;
   const { stdout } = await run(process.execPath, [script], { env: { ...process.env, NODE_ENV: 'development' } });
-  assert.match(stdout, /wrote 15 templates/);
-  const dir = stdout.trim().replace(/^wrote 15 templates to /, '');
+  assert.match(stdout, /wrote 19 templates/);
+  const dir = stdout.trim().replace(/^wrote 19 templates to /, '');
   assert.ok(dir.endsWith('.email-preview'));
   const index = await readFile(`${dir}/index.html`, 'utf8');
   for (const id of TEMPLATE_IDS) { assert.ok(index.includes(`${id}.html`)); assert.match(await readFile(`${dir}/${id}.html`, 'utf8'), /<html lang="vi"/); }

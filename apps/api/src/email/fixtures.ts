@@ -18,6 +18,10 @@ export const SYNTHETIC: Record<TemplateId, Record<string, string>> = {
   'weekly-digest': { name: 'Minh Anh', week: '24–30/11/2026', count: '23', spendChange: '-12', top: 'Ăn uống', spent: '2180000', income: '9000000', showAmounts: '1' },
   'ticket-received': { name: 'Minh Anh', ref: 'VH-20481', topic: 'Câu hỏi về nhóm chia tiền' },
   'support-reply': { name: 'Minh Anh', ref: 'VH-20481', agent: 'Thu Hà', message: 'Chào bạn,\nCảm ơn bạn đã chờ. Bạn có thể vào Chia tiền, chọn nhóm rồi bấm “Tất toán”.\nChúc bạn một ngày vui!', ticketUrl: 'https://vioi.app/support' },
+  'apply-received': { name: 'Minh Anh', ref: 'UV-7K2Q9D', job: 'Software Developer' },
+  'apply-new': { name: 'Minh Anh', ref: 'UV-7K2Q9D', job: 'Software Developer' },
+  'apply-followup': { name: 'Minh Anh', ref: 'UV-7K2Q9D', job: 'Software Developer' },
+  'apply-update': { name: 'Minh Anh', ref: 'UV-7K2Q9D', job: 'Software Developer', status: 'interview' },
 };
 
 /** Fake secret and address for rendering a marketing preview: never a real credential. */

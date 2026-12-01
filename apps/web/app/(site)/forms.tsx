@@ -73,3 +73,39 @@ export function ContactForm({ initialTopic = 'support' }: { initialTopic?: (type
     </form>
   );
 }
+
+/** Apply for one published role. Only a link to the CV is collected (no file upload), plus an optional note. */
+export function ApplyForm({ job, title }: { job: string; title: string }) {
+  const [name, setName] = useState(''), [email, setEmail] = useState(''), [phone, setPhone] = useState('');
+  const [cv, setCv] = useState(''), [note, setNote] = useState(''), [consent, setConsent] = useState(false), [website, setWebsite] = useState('');
+  const [state, setState] = useState<State>({ kind: 'idle' });
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setState({ kind: 'busy' });
+    try {
+      await api('/v1/site/apply', { method: 'POST', body: {
+        job, name: name.trim(), email: email.trim(), phone: phone.trim(), cvUrl: cv.trim(), note: note.trim(),
+        consent: true, locale: 'vi', ...(website ? { website } : {}) } });
+      setState({ kind: 'done' });
+    } catch (err) { setState({ kind: 'error', message: failure(err) }); }
+  };
+  if (state.kind === 'done') return <div role="status" className="note">
+    <strong>Vioi đã nhận hồ sơ của bạn.</strong>
+    <p>Một email xác nhận đang được gửi tới {email.trim()}. Vioi đọc mọi hồ sơ và báo kết quả cho bạn qua email trong khoảng 7 ngày làm việc.</p>
+  </div>;
+  return (
+    <form onSubmit={submit} className="stack" aria-label={`Ứng tuyển ${title}`}>
+      <label>Họ và tên<input value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={120} required /></label>
+      <label>Email<input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required /></label>
+      <label>Số điện thoại <small>(không bắt buộc)</small><input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} maxLength={20} pattern="[0-9 +().\-]{8,20}" /></label>
+      <label>Đường dẫn CV hoặc LinkedIn<input type="url" inputMode="url" value={cv} onChange={e => setCv(e.target.value)} maxLength={500} required
+        placeholder="https://" /><small>Google Drive, Dropbox, LinkedIn hoặc trang cá nhân. Bạn nhớ mở quyền xem cho người có đường dẫn.</small></label>
+      <label>Vài dòng về bạn <small>(không bắt buộc)</small><textarea value={note} onChange={e => setNote(e.target.value)} maxLength={3000} rows={4} /></label>
+      <Consent id="ap-consent" checked={consent} set={setConsent}>
+        Mình đồng ý để Vioi lưu hồ sơ này tối đa 12 tháng cho việc tuyển dụng, chuyển vào hệ thống tuyển dụng của VNIS Group, và gửi email về hồ sơ, theo <Link href="/privacy#ung-vien" className="textlink">chính sách quyền riêng tư</Link>.
+      </Consent>
+      <Honeypot value={website} set={setWebsite} />
+      {state.kind === 'error' && <p role="alert" className="alert">{state.message}</p>}
+      <div><button disabled={state.kind === 'busy' || !consent}>{state.kind === 'busy' ? 'Đang gửi…' : 'Gửi hồ sơ'}</button></div>
+    </form>
+  );
+}

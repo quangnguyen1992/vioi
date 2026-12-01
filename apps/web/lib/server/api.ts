@@ -2,8 +2,9 @@
 // and HttpOnly with no CORS). Each function instance builds the Fastify app once and forwards /v1/* to it with
 // inject(). The database is reached only through the two runtime logins; owner credentials stay in the build.
 import pg from 'pg';
-import { AnthropicCategorizer, AppleStoreVerifier, SENDER_MAP, buildApp, drainOutbox, loadConfig, pgDatabase, pgMailerDatabase, ResendMailer, MemoryMailer, type Mailer, type MailerDatabase } from '@vioi/api';
+import { AnthropicCategorizer, AppleStoreVerifier, SENDER_MAP, buildApp, drainOutbox, loadConfig, pgDatabase, pgMailerDatabase, ResendMailer, MemoryMailer, type Database, type Mailer, type MailerDatabase } from '@vioi/api';
 import type { FastifyInstance } from 'fastify';
+import { publishedJobs } from '../jobs.ts';
 
 export const embedded = () => process.env.VIOI_EMBEDDED_API === '1';
 
@@ -14,7 +15,7 @@ export function loginUrl(baseUrl: string, user: string, password: string): strin
   return u.toString();
 }
 
-interface Runtime { app: FastifyInstance; mailDb: MailerDatabase; mailer: Mailer }
+interface Runtime { app: FastifyInstance; db: Database; mailDb: MailerDatabase; mailer: Mailer }
 let runtime: Promise<Runtime> | null = null;
 
 async function start(): Promise<Runtime> {
@@ -35,9 +36,12 @@ async function start(): Promise<Runtime> {
   // opt-in AI category suggestions; off when ANTHROPIC_API_KEY is not set
   const categorizer = anthropicApiKey ? new AnthropicCategorizer(anthropicApiKey, m => console.warn(m)) : undefined;
   const storeVerifier = appleAppId ? new AppleStoreVerifier(appleAppId) : undefined;
-  const app = buildApp({ db, config, ...(categorizer ? { categorizer } : {}), ...(storeVerifier ? { storeVerifier } : {}) });
+  // openings the apply endpoint accepts: published and not past their closing date
+  const today = new Date().toISOString().slice(0, 10);
+  const jobs = Object.fromEntries(publishedJobs().filter(j => !j.validThrough || j.validThrough >= today).map(j => [j.slug, j.title]));
+  const app = buildApp({ db, config, jobs, ...(categorizer ? { categorizer } : {}), ...(storeVerifier ? { storeVerifier } : {}) });
   await app.ready();
-  return { app, mailDb, mailer };
+  return { app, db, mailDb, mailer };
 }
 
 export function api(): Promise<Runtime> {

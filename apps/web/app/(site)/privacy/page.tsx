@@ -14,6 +14,7 @@ const TOC: TocItem[] = [
   { id: 'ai-thay', label: 'Ai có thể thấy dữ liệu' },
   { id: 'luu-tru', label: 'Lưu trữ bao lâu' },
   { id: 'quyen', label: 'Quyền của bạn' },
+  { id: 'ung-vien', label: 'Ứng viên tuyển dụng' },
   { id: 'bao-mat', label: 'Bảo mật' },
   { id: 'tre-em', label: 'Trẻ em' },
 ];
@@ -76,6 +77,7 @@ export default function Privacy() {
               <li>Số liệu tài khoản: đến khi bạn xoá tài khoản.</li>
               <li>Tin nhắn qua trang hỗ trợ: không quá 24 tháng. Việc xoá do người vận hành Vioi thực hiện.</li>
               <li>Email đăng ký nhận tin: đến khi bạn yêu cầu xoá hoặc khi Vioi đã gửi tin ra mắt.</li>
+              <li>Hồ sơ ứng tuyển: tối đa 12 tháng kể từ ngày nộp, sau đó tự động xoá.</li>
             </ul></section>
 
           <section id="quyen"><h2>Quyền của bạn</h2>
@@ -86,6 +88,15 @@ export default function Privacy() {
               <li><strong>Email giới thiệu và gợi ý bằng AI:</strong> mặc định tắt, bạn bật hoặc tắt trong cùng trang. Trên iPhone, gợi ý bằng AI bật tắt trong phần Tài khoản.</li>
             </ul>
             <p>Với các quyền còn lại, hoặc nếu bạn không dùng được các nút trên, hãy gửi yêu cầu qua <Link href="/support" className="textlink">trang hỗ trợ</Link> (chọn chủ đề Dữ liệu cá nhân và quyền riêng tư) hoặc email {CONTACT_EMAIL}. Vioi sẽ xác minh bạn là chủ tài khoản trước khi xử lý.</p></section>
+
+          <section id="ung-vien"><h2>Ứng viên tuyển dụng</h2>
+            <p>Khi bạn ứng tuyển qua trang <Link href="/careers" className="textlink">Tuyển dụng</Link>, Vioi nhận họ tên, email, số điện thoại (nếu có), đường link CV và lời nhắn bạn gửi. Vioi không nhận tệp tải lên; CV nằm ở nơi bạn chia sẻ link.</p>
+            <ul>
+              <li><strong>Dùng để làm gì:</strong> xét tuyển cho vị trí bạn chọn và liên hệ với bạn về hồ sơ đó.</li>
+              <li><strong>Email:</strong> thư xác nhận khi nhận hồ sơ, một thư cập nhật sau khoảng 3 ngày nếu hồ sơ vẫn đang xem xét, và thư báo mỗi khi trạng thái hồ sơ thay đổi. Các thư này có đường dẫn tới trang Facebook và blog của Vioi, nhưng Vioi không đưa ứng viên vào danh sách nhận thư quảng cáo.</li>
+              <li><strong>Ai thấy:</strong> người phụ trách tuyển dụng của Vioi. Hồ sơ cũng được chuyển sang hệ thống tuyển dụng nội bộ của {LEGAL.group}, tập đoàn mà {LEGAL.company} là thành viên, để xử lý tuyển dụng.</li>
+              <li><strong>Lưu bao lâu:</strong> tối đa 12 tháng, rồi tự động xoá. Bạn có thể rút hồ sơ hoặc yêu cầu xoá sớm bằng cách trả lời thư xác nhận hoặc gửi email tới {CONTACT_EMAIL}.</li>
+            </ul></section>
 
           <section id="bao-mat"><h2>Bảo mật</h2>
             <p>Kết nối được mã hoá, phiên đăng nhập dùng cookie chỉ máy chủ đọc được, mỗi sổ được tách biệt ở tầng cơ sở dữ liệu. Ứng dụng iPhone lưu bản sao tạm trên máy với chế độ bảo vệ tệp của iOS và có thể khoá bằng Face ID.</p></section>

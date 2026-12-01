@@ -5,5 +5,5 @@ import { indexable, SITE_URL } from '../lib/site.ts';
 
 export default function robots(): MetadataRoute.Robots {
   if (!indexable()) return { rules: { userAgent: '*', disallow: '/' } };
-  return { rules: { userAgent: '*', allow: '/', disallow: ['/app', '/v1'] }, sitemap: `${SITE_URL}/sitemap.xml` };
+  return { rules: { userAgent: '*', allow: '/', disallow: ['/app', '/admin', '/v1', '/cron'] }, sitemap: `${SITE_URL}/sitemap.xml` };
 }

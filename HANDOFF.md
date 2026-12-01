@@ -4,6 +4,20 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12 đêm: website (tính năng, blog, banner), tuyển dụng, đồng bộ VNIS CRM. Chưa push, chưa deploy
+- **Cần chủ dự án duyệt trước khi deploy:** đọc lại nội dung 3 tin tuyển dụng (`content/jobs.json`), các bài blog (`lib/posts.ts`) và trang tính năng (`lib/feature-pages.ts`). Tin tuyển dụng ghi lương "Thoả thuận", không bịa con số.
+- **Website:** trang `/tinh-nang` và `/tinh-nang/[slug]`, blog có banner tự sinh (`app/(site)/banner.tsx`, SVG theo seed, không tốn ảnh), link Facebook https://www.facebook.com/vioiapp ở chân trang, sitemap cập nhật. Dữ liệu trang tính năng ở `lib/feature-pages.ts` (`lib/features.ts` là của app shell, đừng ghi đè).
+- **Tuyển dụng:** `/careers` và `/careers/[slug]` (JobPosting schema). Form gửi `POST /v1/site/apply`: link CV (không upload), có honeypot, rate limit `site.ip`/`site.email` và thêm `site.apply.all` 30/giờ toàn site.
+- **Email (gửi từ hello@):** `apply-received` cho ứng viên (kèm FB và vioi.app), `apply-new` báo hello@vioi.app (không chứa liên hệ ứng viên, giới hạn 60/giờ), `apply-followup` ngày 3 nếu hồ sơ còn mới/đang sàng lọc, `apply-update` khi đổi trạng thái.
+- **Console:** `/admin/ung-vien` (owner, support): lọc, xem chi tiết, đổi trạng thái (có ô "không gửi thư"), ghi chú nội bộ, gửi lại CRM, xoá. Đăng nhập email OTP + TOTP như admin cũ.
+- **Migration 0015** (`job_applications`, chưa chạy trên production): bảng có RLS không policy, các hàm security definer, `mail_enqueue` định nghĩa lại (thêm 4 template), `me_account_delete` định nghĩa lại để xoá cả hồ sơ ứng tuyển. Xoá tự động sau 12 tháng.
+- **Cron mới** `/cron/jobs` mỗi 10 phút (`apps/web/vercel.json`, `maxDuration` 60s): thư nhắc ngày 3, đồng bộ CRM, xoá hồ sơ quá hạn.
+- **VNIS CRM** (repo `/Users/alexnguyen/Documents/VNIS CRM/vnis-crm`, không sửa): gửi multipart tới `POST {CRM}/api/v2/public-jobs/apply`, header `X-VNIS-API-KEY`. Tắt (fail closed) cho tới khi chủ dự án đặt trên Vercel 2 biến `VNIS_CRM_URL` (https) và `VNIS_CRM_ATS_KEY`. 429/5xx thử lại tối đa 5 lần; 401/403 trả hồ sơ về hàng đợi không tính lượt và dừng lượt chạy; 4xx khác báo lỗi, admin bấm "Gửi lại".
+- **Việc chủ dự án phải làm:** đặt 2 biến CRM; tạo tài khoản admin production bằng `scripts/admin-create.mjs`; xác nhận `VIOI_TRUST_PROXY_HOPS` đúng trên Vercel (nếu 0, mọi khách chung một bucket IP); duyệt nội dung; duyệt deploy.
+- **Hạn chế CRM (báo, chưa sửa):** CRM không có cột nguồn/brand, nguồn ghi cứng "website" (Vioi ghi "Nguồn: vioi.app, mã UV-..." trong cover note); xoá hồ sơ ở Vioi không xoá bên CRM; CRM không có idempotency key nên lỗi mạng sau khi CRM đã nhận có thể tạo trùng (CRM tự gộp theo email nếu có).
+- **Kiểm tra:** test API (gồm 11 test ứng tuyển mới), test web, typecheck, `next build`. Trên trình duyệt local: nộp hồ sơ giả ở `/careers/software-developer` trả 200, 2 thư được gửi qua console mailer, `/admin/ung-vien` hiện cổng đăng nhập.
+- **Review agent Claude:** đã sửa HIGH (flood form/mail: thêm bucket toàn site, cap `apply-new`; xoá tài khoản bỏ sót hồ sơ ứng tuyển) và MEDIUM (claim CRM kẹt ở pending, key CRM sai làm hỏng hàng loạt, câu "không gửi thư quảng cáo" trên privacy). **Chưa làm:** Turnstile/bot challenge; email `mail_outbox` của ứng viên chưa bị xoá theo 12 tháng; khoá idempotency đổi trạng thái lặp lại (screening → interview → screening) sẽ không gửi thư lần 2; lô thư nhắc có thể kẹt khi một người nhận chạm cap; `cv_url` chưa kiểm ký tự bidi, nhận diện LinkedIn chưa kiểm hostname; danh sách job tính một lần khi khởi động instance.
+
 ### Phiên 01/12 khuya: Design Kit v2, lát 4 (M04 Ghi chi bằng câu nói / giọng nói), chưa push
 - **Đã deploy production (chủ dự án duyệt 01/12):** https://vioi.app, deploy `vioi-owtlpfqss` (commit `4a6c6d9`). Không có migration mới. Sau deploy: `/`, `/privacy`, `/app/dang-nhap`, `/app/thu-chi` trả 200; `/v1/me` trả 401; header `permissions-policy` có `microphone=(self)`; `/privacy` có đoạn giọng nói. API mới (memoKey bỏ từ chỉ ngày) đã chạy cùng bản này.
 - **Tab Ghi có ô "câu ghi nhanh" mới** (`app/app/thu-chi/nhap-nhanh.tsx`), thay cho ô `.quick` cũ.

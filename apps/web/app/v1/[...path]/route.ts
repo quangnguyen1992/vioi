@@ -33,8 +33,8 @@ async function handle(req: Request): Promise<Response> {
     if (DROP_OUT.has(k) || v === undefined) continue;
     for (const one of Array.isArray(v) ? v : [String(v)]) out.append(k, one);
   }
-  // a sign-in request queues a code in the outbox; send it now instead of waiting for the cron
-  if (req.method === 'POST' && (url.pathname === '/v1/auth/email/start' || url.pathname === '/v1/admin/auth/start')) {
+  // a sign-in request queues a code, an application its confirmation: send now instead of waiting for the cron
+  if (req.method === 'POST' && (url.pathname === '/v1/auth/email/start' || url.pathname === '/v1/admin/auth/start' || url.pathname === '/v1/site/apply')) {
     after(() => drainMail().then(r => { if (r.failed) console.error(`mail: ${r.failed} failed`); }).catch(e => console.error('mail drain failed:', (e as Error).message)));
   }
   return new Response(res.statusCode === 204 || req.method === 'HEAD' ? null : new Uint8Array(res.rawPayload), { status: res.statusCode, headers: out });

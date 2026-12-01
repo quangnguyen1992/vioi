@@ -1,13 +1,10 @@
-// Careers reads content/jobs.json and shows only published roles. Every role is a draft today, so the page says
-// no position is open rather than listing drafts (CLAUDE.md: do not auto-publish CMS content or seed jobs).
+// Careers lists only published roles from content/jobs.json (lib/jobs.ts); each links to its own page with the
+// apply form. The owner approved publishing the three current roles on 2026-12-01; drafts never show.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import jobs from '../../../../../content/jobs.json';
+import { JOB_TYPE, publishedJobs } from '../../../lib/jobs.ts';
 
-export const metadata: Metadata = { title: 'Tuyển dụng', description: 'Các vị trí đang tuyển tại Vioi.' };
-
-type Job = { slug: string; title: string; department: string; location: string; type: string; status: string; responsibilities: string[]; requirements: string[] };
-const TYPE: Record<string, string> = { FULL_TIME: 'Toàn thời gian', PART_TIME: 'Bán thời gian', INTERN: 'Thực tập' };
+export const metadata: Metadata = { title: 'Tuyển dụng', description: 'Các vị trí đang tuyển tại Vioi: Software Developer, UI/UX Tester, Financial Supervisor. Ứng tuyển trực tiếp trên trang.', alternates: { canonical: '/careers' } };
 
 const STEPS: [string, React.ReactNode][] = [
   ['Viết đôi dòng về bạn', 'Bạn đang làm gì, giỏi việc gì, và muốn cùng Vioi làm điều gì. Không cần hồ sơ dài.'],
@@ -16,7 +13,7 @@ const STEPS: [string, React.ReactNode][] = [
 ];
 
 export default function Careers() {
-  const open = (jobs as Job[]).filter(j => j.status === 'published');
+  const open = publishedJobs();
   return (
     <>
       <header className="wrap page-hero">
@@ -39,15 +36,16 @@ export default function Careers() {
           </ol>
         </section>
       ) : (
-        <section className="wrap jobs" aria-label="Vị trí đang tuyển">
+        <section className="wrap job-list" aria-label="Vị trí đang tuyển">
           {open.map(j => (
-            <article key={j.slug} className="job rv">
-              <header><h2>{j.title}</h2><p className="muted">{j.department} · {j.location} · {TYPE[j.type] ?? j.type}</p></header>
-              <div className="job-cols">
-                <div><h3>Công việc</h3><ul>{j.responsibilities.map(r => <li key={r}>{r}</li>)}</ul></div>
-                <div><h3>Yêu cầu</h3><ul>{j.requirements.map(r => <li key={r}>{r}</li>)}</ul></div>
+            <Link key={j.slug} href={`/careers/${j.slug}`} className="job-row">
+              <div>
+                <h2>{j.title}</h2>
+                <p className="muted">{j.summary}</p>
+                <div className="tags"><span>{j.department}</span><span>{j.location}</span><span>{JOB_TYPE[j.type] ?? j.type}</span><span>Lương thoả thuận</span></div>
               </div>
-            </article>
+              <span className="go">Xem và ứng tuyển <span aria-hidden="true">→</span></span>
+            </Link>
           ))}
         </section>
       )}
