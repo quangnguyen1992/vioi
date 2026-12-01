@@ -3,6 +3,44 @@
 > Cho chủ dự án: file này giúp một tài khoản Claude Code khác (cùng máy) tiếp tục ngay mà không cần hỏi lại. Phần tóm tắt tiếng Việt ở đầu, chi tiết kỹ thuật tiếng Anh ở dưới.
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
+
+### Phiên 01/12 chiều: Design Kit v2, lát 1 (khung điều hướng console), chưa push
+- **Tài liệu thiết kế chính mới:** `design/ui-kit-v2/` (giải nén từ Vioi_UI_Design_Kit_v2.0.zip). Đọc `CLAUDE-UI-IMPLEMENTATION-PROMPT.md` trước. HTML trong kit chỉ là tham chiếu, không copy; dựng component dùng lại được.
+- **Đã làm (web console):**
+  - `apps/web/lib/modules.ts`: bản đồ 21 module tiếng Anh, có phụ đề tiếng Việt, 4 nhóm. Module nào có màn hình mới có `href`; còn lại hiện "Sắp có", không bấm được.
+  - **Khi ra mắt một module:** thêm `href`, và test `modules.test.ts` sẽ đòi cập nhật danh sách.
+  - `app/app/shell.tsx` và `shell.css` dựng lại khung:
+    - Desktop: sidebar 246px (218px khi ≤1080px).
+    - Điện thoại (≤760px): thanh trên mỏng cùng viên nang kính nổi có 5 tab (Tổng quan, Thu chi, Tài sản, Chia tiền, Tất cả) và nút tròn "Ghi nhanh" mở `/app/thu-chi#ghi`.
+    - Hiệu ứng kính chỉ dùng cho viên nang; có xử lý reduced-transparency, chế độ tối và safe-area. Đã thêm `viewportFit: 'cover'`.
+  - Màn hình mới `/app/them` (Tất cả) liệt kê mọi module không có tab, kèm Sổ & thành viên.
+  - Highlight theo #hash: `ModuleLink` và `hash.ts`. Ví dụ `#bao-cao` sáng Cash Flow, `#danh-muc` sáng Accounts, `#khoan-vay` sáng Loans, `#ngan-sach` sáng Budgets.
+    - Tab trong Thu chi giờ báo cho nav biết.
+    - Back/Forward vẫn khớp.
+    - Mục `#ngan-sach` và `#khoan-vay` tự cuộn tới sau khi dữ liệu tải xong.
+- **Kiểm tra:**
+  - Web: 36 test qua (thêm `modules.test.ts`); typecheck sạch; `next build` qua.
+  - Đã xem trên trình duyệt, đăng nhập bằng tài khoản giả lập trên Postgres cục bộ, ở các cỡ 320, 375, 1024, 1280 và 1440, cả sáng lẫn tối. Không có tràn ngang; vùng bấm ≥44px.
+  - Review bằng agent Claude ra 10 điểm. Đã sửa: tab sáng nhầm "Tất cả" khi đang ở Thu chi#bao-cao; skip link làm reset tab; lỗi khi #hash sai định dạng; độ tương phản của chữ "Sắp có"; dùng `aria-disabled` sai chỗ; `role="list"`; viewport-fit; thêm test cho `currentTab` và cho việc mọi #hash đích có thật.
+  - Còn lại (thấp): một khung hình highlight cũ khi chuyển trang sang trang có #hash; chưa có test hành vi cho `ModuleLink`.
+- **Test đỏ có sẵn từ trước, không do phiên này** (đã chạy lại trên HEAD `0bbb100` sạch):
+  - `scripts/test/upload.test.mjs`: 3 test về hình dạng upload Vercel cũ.
+  - `packages/db`: 2 test (consents; erasure bypass).
+  - Cần xem riêng.
+- **Lệch với kit, giữ nguyên:**
+  - Kit gợi ý Expo/React Native, repo dùng SwiftUI native. Giữ SwiftUI; khung tab tương tự cho iOS là việc sau.
+  - Kit có quick-add bằng giọng nói hoặc camera: chưa làm, không hiện.
+- **Plugin Claude Code (theo ảnh chủ dự án gửi):** đã quét rồi cài Ponytail, Lemo-Opuscar, Agent Reach, SkillSpector. **Không cài FreeLLMAPI** (proxy gom API key LLM miễn phí, rủi ro lộ dữ liệu và key).
+- **Bước tiếp theo theo kit:**
+  - Các màn hình M01–M09 (Home, Money, ...), W01–W05 (desktop), A01–A07 (admin console).
+  - Property Intelligence (chưa có backend; chỉ dựng khi có dữ liệu thật hoặc giả lập rõ ràng).
+  - Mascot Vivi tiết chế.
+  - Mỗi lát: test, xem trên trình duyệt, review, rồi mới commit.
+- **Chạy thử cục bộ có đăng nhập:**
+  - Cách nhanh nhất là Postgres 16 (Homebrew) với `migrate.mjs` (`VIOI_EMBEDDED_API=1`, `DATABASE_URL_UNPOOLED`, hai mật khẩu ngẫu nhiên ≥32 ký tự).
+  - Sau đó chạy API `apps/api` với `VIOI_MAILER=console VIOI_ALLOW_DEV_MAILER=1 VIOI_COOKIE_INSECURE=1`. Mã đăng nhập in ra log API.
+  - Web dev: `VIOI_API_ORIGIN=http://127.0.0.1:<port>`.
+  - Cổng 8787 và 55432 có thể đang bị một phiên khác chiếm.
 - **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups`. **Đã push** (chủ dự án yêu cầu 30/11) và đã mở **PR #1 vào `main`**: https://github.com/quangnguyen1992/vioi/pull/1 (chưa merge).
 - **CI của PR #1 chưa chạy:** GitHub không khởi động job vì lỗi thanh toán hoặc hết hạn mức chi tiêu của Actions. Chủ dự án cần sửa ở GitHub > Settings > Billing & plans, rồi bấm Re-run all jobs. Không merge khi CI chưa xanh. Chỉ chủ dự án merge.
 - **Production web:** https://vioi.app, deploy `vioi-qq33pa1j8`. Migration **0001–0014** đã áp. Lệnh deploy, chạy từ gốc repo: `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json`. Route sức khoẻ: `/health`. Lần deploy này đã nạp `ANTHROPIC_API_KEY` và `VIOI_UNSUBSCRIBE_SECRET`, nên gợi ý AI chạy thật trên production (người dùng phải bật).

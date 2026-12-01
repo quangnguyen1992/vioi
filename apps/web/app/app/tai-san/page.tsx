@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, type Assets, type Loan, type Schedule } from '../../../lib/api.ts';
 import { parseAmountInput, today, vnd } from '../../../lib/format.ts';
 import { useHousehold } from '../../../lib/household.tsx';
+import { useScrollToHash } from '../hash.ts';
 import { percentInput } from '../../../lib/invite.ts';
 
 const KIND: Record<string, string> = { property: 'Bất động sản', vehicle: 'Xe', deposit: 'Tiền gửi', gold: 'Vàng', securities: 'Chứng khoán', other: 'Khác' };
@@ -12,6 +13,7 @@ const KIND: Record<string, string> = { property: 'Bất động sản', vehicle:
 export default function AssetsPage() {
   const { hid, hidden, household } = useHousehold();
   const [d, setD] = useState<Assets | null>(null), [error, setError] = useState<string | null>(null), [ok, setOk] = useState<string | null>(null);
+  useScrollToHash(d !== null);
   const load = useCallback(() => api<Assets>(`/v1/households/${hid}/assets`).then(setD).catch(e => setError((e as Error).message)), [hid]);
   useEffect(() => { setD(null); void load(); }, [load]);
   const m = (n: number | null) => (n == null ? 'Chưa có giá trị' : vnd(n, { hidden }));

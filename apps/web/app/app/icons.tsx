@@ -4,7 +4,8 @@ import type { IconName } from '../../lib/features.ts';
 import type { CatGlyph } from '../../lib/categories.ts';
 
 export type Glyph = IconName | CatGlyph | 'eye' | 'eyeOff' | 'logout' | 'chevronLeft' | 'chevronRight' | 'backspace' | 'check' | 'plus'
-  | 'undo' | 'calendar' | 'pie' | 'pen' | 'upload' | 'equals' | 'search' | 'x';
+  | 'undo' | 'calendar' | 'pie' | 'pen' | 'upload' | 'equals' | 'search' | 'x'
+  | 'cashflow' | 'repeat' | 'compare' | 'digest' | 'grid' | 'menu' | 'user';
 
 const PATHS: Record<Glyph, React.ReactNode> = {
   chevronLeft: <path d="m15 18-6-6 6-6" />,
@@ -13,6 +14,13 @@ const PATHS: Record<Glyph, React.ReactNode> = {
   check: <path d="M20 6 9 17l-5-5" />,
   plus: <><path d="M5 12h14" /><path d="M12 5v14" /></>,
   search: <><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></>,
+  cashflow: <><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="m21 8-4-4-4 4" /><path d="M17 4v16" /></>,
+  repeat: <><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></>,
+  compare: <><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M13 6h3a2 2 0 0 1 2 2v7" /><path d="M11 18H8a2 2 0 0 1-2-2V9" /></>,
+  digest: <><path d="M15 18h-5" /><path d="M18 14h-8" /><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /><rect width="8" height="4" x="10" y="6" rx="1" /></>,
+  grid: <><rect width="7" height="7" x="3" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="14" rx="1.5" /><rect width="7" height="7" x="3" y="14" rx="1.5" /></>,
+  menu: <><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="18" y2="18" /></>,
+  user: <><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></>,
   x: <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>,
   equals: <><line x1="5" x2="19" y1="9" y2="9" /><line x1="5" x2="19" y1="15" y2="15" /></>,
   undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></>,

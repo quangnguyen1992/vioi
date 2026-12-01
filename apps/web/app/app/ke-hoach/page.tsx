@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiFailure, type Account, type Summary } from '../../../lib/api.ts';
 import { currentMonth, monthLabel, parseAmountInput, shiftMonth, vnd } from '../../../lib/format.ts';
 import { useHousehold } from '../../../lib/household.tsx';
+import { useScrollToHash } from '../hash.ts';
 
 const msg = (e: unknown) => e instanceof ApiFailure ? e.message : 'Không kết nối được. Bạn thử lại nhé.';
 
@@ -14,6 +15,7 @@ export default function KeHoach() {
   const base = `/v1/households/${hid}`;
   const [month, setMonth] = useState(currentMonth());
   const [s, setS] = useState<Summary | null>(null), [accounts, setAccounts] = useState<Account[]>([]);
+  useScrollToHash(s !== null);
   const [error, setError] = useState<string | null>(null), [notice, setNotice] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
@@ -75,7 +77,7 @@ export default function KeHoach() {
       {notice && <p role="status" className="note">{notice}</p>}
       {!s ? <p className="muted">Đang tải…</p> : (
         <div className="grid">
-          <section className="card" aria-labelledby="b-h">
+          <section id="ngan-sach" className="card" aria-labelledby="b-h">
             <h2 id="b-h">Ngân sách {monthLabel(month).toLocaleLowerCase('vi')}</h2>
             {s.budgets.length === 0 ? <p className="muted">Chưa đặt ngân sách cho tháng này.</p> : (
               <ul className="list">{s.budgets.map(b => {

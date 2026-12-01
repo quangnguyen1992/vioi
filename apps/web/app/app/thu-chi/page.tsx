@@ -23,10 +23,12 @@ export default function ThuChi() {
   const base = `/v1/households/${hid}`;
   const [tab, setTab] = useState<Tab>('ghi');
   useEffect(() => {
-    const read = () => { const h = location.hash.slice(1); if (TABS.some(t => t.id === h)) setTab(h as Tab); };
+    // no hash = the entry pad, so "Money" in the nav always lands on Ghi; other anchors (skip link) leave the tab alone
+    const read = () => { const h = location.hash.slice(1); if (!h) setTab('ghi'); else if (TABS.some(t => t.id === h)) setTab(h as Tab); };
     read(); window.addEventListener('hashchange', read); return () => window.removeEventListener('hashchange', read);
   }, []);
-  const open = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); };
+  // replaceState fires no hashchange; announce it so the nav highlights Accounts / Cash Flow to match the tab
+  const open = (t: Tab) => { setTab(t); history.replaceState(history.state, '', `#${t}`); window.dispatchEvent(new HashChangeEvent('hashchange')); };
 
   const [fx, setFx] = useState<FxInfo | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]), [entries, setEntries] = useState<Entry[]>([]), [version, setVersion] = useState(0);
