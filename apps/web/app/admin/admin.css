@@ -11,7 +11,7 @@
 .adm-filters label { min-width: 180px; }
 .adm-grid { display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 20px; align-items: start; }
 .adm-list ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
-.adm-row { width: 100%; display: grid; gap: 4px; text-align: left; border-radius: 14px; padding: 12px 14px; min-height: 0; background: var(--vi-surface); color: var(--vi-text); border: 1px solid var(--vi-border); font-weight: 400; }
+.adm-row { width: 100%; display: grid; gap: 4px; text-align: left; border-radius: 10px; padding: 12px 14px; min-height: 0; background: var(--vi-surface); color: var(--vi-text); border: 1px solid var(--vi-border); font-weight: 400; }
 .adm-row:hover { background: var(--vi-surface-sunken); }
 .adm-row.on { border-color: var(--vi-forest-600); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vi-focus) 25%, transparent); background: var(--vi-surface); }
 .adm-row-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--vi-text-strong); }
@@ -22,7 +22,7 @@
 .st-hired { background: var(--vi-positive); color: #fff; }
 .st-rejected, .st-withdrawn { color: var(--vi-text-muted); }
 .adm-detail { position: sticky; top: 16px; }
-.adm-card { background: var(--vi-surface); border: 1px solid var(--vi-border); border-radius: 20px; padding: 24px; box-shadow: var(--vi-shadow-sm); }
+.adm-card { background: var(--vi-surface); border: 1px solid var(--vi-border); border-radius: 12px; padding: 24px; box-shadow: var(--vi-shadow-sm); }
 .adm-card h2 { margin: 0; font-size: 22px; color: var(--vi-text-strong); }
 .adm-card h3 { font-size: 15px; margin: 18px 0 6px; color: var(--vi-text-strong); }
 .adm-dl { display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; margin: 16px 0; font-size: 14px; }

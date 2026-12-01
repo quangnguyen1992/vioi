@@ -17,8 +17,8 @@ test('all 19 templates render HTML and plain text in Vietnamese with the brand',
   for (const id of TEMPLATE_IDS) {
     const r = go(id);
     assert.match(r.html, /<html lang="vi"/, id);
-    assert.ok(r.html.includes('#193C32') && r.html.includes('#8DBE36'), `${id}: forest and lime`);
-    assert.match(r.html, /Be Vietnam Pro/); assert.match(r.html, /Arial,sans-serif/);
+    assert.ok(r.html.includes('#193C32') && r.html.includes('#C8EA7C'), `${id}: forest and the lime-300 wordmark dot`);
+    assert.match(r.html, /Be Vietnam Pro/); assert.match(r.html, /Newsreader,/);         // editorial serif headings assert.match(r.html, /Arial,sans-serif/);
     assert.match(r.html, /<table role="presentation"/);                              // table-based layout
     assert.match(r.html, /name="color-scheme" content="light dark"/); assert.match(r.html, /prefers-color-scheme:dark/);
     assert.match(r.html, /data-ogsc/);                                                // Outlook.com dark mode

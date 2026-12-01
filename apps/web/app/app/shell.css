@@ -57,7 +57,7 @@ main [id] { scroll-margin-top: 16px; }
 /* ---------- More screen ---------- */
 .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-bottom: 28px; }
 .more-grid h2 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 14px; color: var(--vi-text-muted); font-weight: 600; }
-.module-link { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border-radius: 18px;
+.module-link { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border-radius: 12px;
   background: var(--vi-surface); border: 1px solid var(--c-hair); text-decoration: none; color: var(--vi-text-strong); font-weight: 650; font-size: 14px; }
 a.module-link:hover { box-shadow: var(--vi-shadow-sm); }
 a.module-link:active { transform: scale(.98); }

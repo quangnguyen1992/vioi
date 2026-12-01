@@ -95,7 +95,7 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 5. Typography
 
 - **Brand and web:** **Be Vietnam Pro**, designed for Vietnamese diacritics. Weights 400/500/600/700/800, self-hosted (`/fonts`, required by CSP `font-src 'self'`). Licence: SIL OFL.
-- **Display (public website only):** **Newsreader** 500 for h1/h2 on vioi.app marketing pages (Modern Editorial). Self-hosted by `next/font` at build, Vietnamese subset, SIL OFL. Token `font.family.display` / `--vi-font-display`. Site sizes: h1 54/1.12 (hero 64), h2 34/1.18, tracking −0.015em / −0.01em. The console, app and admin keep Be Vietnam Pro for every heading, and amounts are always Be Vietnam Pro tabular.
+- **Display:** **Newsreader** 500 for page titles (Modern Editorial): h1/h2 on the public site, h1 in the app, admin, sign-in and 404, and email headings (system serif fallback in mail clients). Self-hosted by `next/font` at build, Vietnamese subset, SIL OFL. Token `font.family.display` / `--vi-font-display`. Site sizes: h1 54/1.12 (hero 64), h2 34/1.18, tracking −0.015em / −0.01em. Card headings, UI text and amounts stay Be Vietnam Pro (amounts always tabular).
 - **iOS:** SF Pro (system) with Dynamic Type. Use Be Vietnam Pro only for marketing headlines inside the app.
 - **Android:** Be Vietnam Pro bundled, scaled with `sp`.
 - **Numbers:** always `font-variant-numeric: tabular-nums` for amounts and tables.
@@ -122,7 +122,7 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 6. Layout, shape, elevation
 
 - **Spacing:** 4-pt base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- **Radius:** 8 (inputs, chips) · 12 (tiles, nav items) · 16 (small cards) · 20 (cards) · 24–36 (hero panels) · pill (buttons). The public website (`.site`) uses tighter editorial corners: 4 · 8 · 12 (cards, panels) · 16 (largest), buttons 6.
+- **Radius:** 8 (inputs, chips) · 12 (tiles, nav items) · 16 (small cards) · 20 (cards) · 24–36 (hero panels) · pill (buttons). **Web (all surfaces, Dec 2026):** tighter editorial corners override the token scale: 4 · 8 · 12 (cards, panels) · 16 (largest), buttons 6; the mobile tab capsule stays a pill. Email: cards 12, buttons 6.
 - **Grid:** web max width 1200 (marketing), 1100 (console content), 1440 (admin). 12 columns, 24 px gutters. Mobile gutter 16 px.
 - **Touch targets:** at least 44×44 pt (iOS) and 48×48 dp (Android).
 - **Elevation:** prefer borders over shadows. Shadows only for floating elements (`shadow.md` for menus, `shadow.lg` for hero mockups).

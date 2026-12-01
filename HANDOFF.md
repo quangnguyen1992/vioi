@@ -4,7 +4,13 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
-### Phiên 01/12: logo và design system hướng B · Editorial. Chưa deploy, chưa push
+### Phiên 01/12 (tiếp): áp hướng B cho mọi giao diện
+- Chủ dự án yêu cầu "update lại vào web và tca các giao diện" (qua phiên chính). Đã áp cho: app sau đăng nhập, console admin (gồm `/admin/ung-vien`), trang đăng nhập/OTP, trang 404 mới (`app/not-found.tsx`), template email (`apps/api/src/email/layout.ts`: tiêu đề serif, chấm lime-300, bo 12/6), icon app iOS (`AppIcon.appiconset/icon-1024.png`) và Android (`ic_launcher_foreground.png`). Banner blog không có logo nên không đổi.
+- `globals.css`: h1 dùng Newsreader, bo góc theo token editorial (4/8/12/16), nút 6px; thanh tab mobile vẫn dạng viên thuốc. Thẻ, số tiền và chữ giao diện giữ Be Vietnam Pro.
+- Test email đổi điều kiện màu từ `#8DBE36` sang `#C8EA7C` (chấm header) và thêm kiểm tra `Newsreader`.
+- Kiểm tra: 185 test API, 40 test web, typecheck API và web, `next build` qua. Trình duyệt (bản build): admin, 404, đăng nhập ở mobile tối; email mẫu render bằng Chrome headless. **Chưa xem bằng mắt các màn hình sau đăng nhập** (cần API và phiên đăng nhập); chưa build app iOS/Android.
+
+### Phiên 01/12: logo và design system hướng B · Editorial. (phiên đầu)
 - **Chủ dự án đã chọn hướng "B · Editorial"** trong ba hướng A/B/C (làm theo skill logo-design-skill của kaankiziltug, đã đọc mã trước khi chạy, script chỉ chạy cục bộ và không tải gì). Commit `674e222` trên `feat/m3-assets-groups`.
 - **Logo mới:** chữ v nét đậm bên trái và nét mảnh bên phải, chữ i cắt vát ở đầu, chữ o nét dày hai bên hông, dấu chấm cuối màu lime (lime-500 trên nền sáng, lime-300 trên nền tối). Lưới 236×100. Hình giống hệt nhau ở `brand/logo.svg` và `apps/web/app/(site)/wordmark.tsx`.
 - **Đã thay:** mọi SVG trong `brand/logo`, `brand/icons`, `brand/social` (og, fb cover); xuất lại PNG trong `brand/png`; web có favicon mới `app/icon.svg`, thêm `app/apple-icon.png` và `app/opengraph-image.png` (trước đây web chưa có ảnh OG).
