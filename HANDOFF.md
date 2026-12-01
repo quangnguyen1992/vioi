@@ -9,6 +9,7 @@
 - `globals.css`: h1 dùng Newsreader, bo góc theo token editorial (4/8/12/16), nút 6px; thanh tab mobile vẫn dạng viên thuốc. Thẻ, số tiền và chữ giao diện giữ Be Vietnam Pro.
 - Test email đổi điều kiện màu từ `#8DBE36` sang `#C8EA7C` (chấm header) và thêm kiểm tra `Newsreader`.
 - Kiểm tra: 185 test API, 40 test web, typecheck API và web, `next build` qua. Trình duyệt (bản build): admin, 404, đăng nhập ở mobile tối; email mẫu render bằng Chrome headless. **Chưa xem bằng mắt các màn hình sau đăng nhập** (cần API và phiên đăng nhập); chưa build app iOS/Android.
+- **Đã deploy production** (`vioi-nthjvdmr7`, commit `417f7e2`) và push nhánh. Kiểm tra trên vioi.app: `/`, `/careers`, `/blog`, `/tinh-nang`, `/admin/ung-vien` trả 200; `/v1/me` trả 401; trang không tồn tại trả 404; `icon.svg`, `apple-icon.png`, ảnh OG trả 200. `favicon.ico` trả 404, vì repo chưa bao giờ có file đó (trang dùng `icon.svg`).
 
 ### Phiên 01/12: logo và design system hướng B · Editorial. (phiên đầu)
 - **Chủ dự án đã chọn hướng "B · Editorial"** trong ba hướng A/B/C (làm theo skill logo-design-skill của kaankiziltug, đã đọc mã trước khi chạy, script chỉ chạy cục bộ và không tải gì). Commit `674e222` trên `feat/m3-assets-groups`.
