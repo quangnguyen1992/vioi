@@ -4,7 +4,8 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
-### Phiên 01/12: Việt hóa toàn bộ và biên tập nội dung (nhánh `feat/vi-localization`, chưa push, chưa deploy)
+### Phiên 01/12: Việt hóa toàn bộ và biên tập nội dung (nhánh `feat/vi-localization`, đã push, đã deploy)
+- **Đã deploy production** theo yêu cầu "Push deploy đi" của chủ dự án (01/12): deploy `vioi-4nm8cboi9` (commit `44da96b`, đã gồm lát 5), alias vioi.app. Không có migration mới. Sau deploy: `/`, `/pricing`, `/terms`, `/app/tai-san`, `/app/tai-san/kha-nang-mua` trả 200; `/v1/me` 401; URL lạ 404; bảng giá có "Miễn phí và Plus dùng được ngay", điều khoản ngày 01/12/2026. Từ nay production đi theo nhánh `feat/vi-localization` (chứa toàn bộ `feat/m3-assets-groups`); worktree `vioi-l10n` đã được link Vercel (`.vercel/project.json`, bị ignore). Bản điều khoản `2026-12-01.1`: người dùng cũ sẽ thấy nút đồng ý lại trong Cài đặt.
 - **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-l10n`, tách từ `feat/m3-assets-groups` @ 3a01d32. Chỉ đổi chữ hiển thị: không đổi công thức, schema, route, API contract, giá, quyền lợi gói, migration.
 - **Tài liệu** ở `docs/localization/`:
   - `VIETNAMESE_STYLE_GUIDE.md`, `VIETNAMESE_GLOSSARY.md`: quy chuẩn và thuật ngữ, dùng cho mọi chuỗi mới.
@@ -236,7 +237,7 @@ Toolchain on this machine: Node 26, pnpm 10.28, Xcode 27.2, Android SDK, Gradle,
 - Team **vnis-group** (VNIS Group, Pro), project **vioi**, domains `vioi.app` + `www.vioi.app` (Vercel DNS, bought 2026-11-30, renews 2027-11-30).
 - CLI is logged in as the owner's Vercel user on this machine. `.vercel/` links the folder.
 - **Since 2026-11-30 the project builds `apps/web`** (Root Directory `apps/web`, framework Next.js, region `sin1`) with the Fastify API embedded at `/v1/*` (`apps/web/app/v1/[...path]`). Owner authorised deploying the web and real email sending on 2026-11-30.
-- Deploy from the repo root of the `vioi-m2` worktree: `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json` (`-A` is required: otherwise the CLI applies the alpha's root `vercel.json`). `.vercelignore` paths are anchored with `/`.
+- Deploy from the repo root of the `vioi-l10n` worktree (branch `feat/vi-localization`, since 01/12; `vioi-m2` is behind it): `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json` (`-A` is required: otherwise the CLI applies the alpha's root `vercel.json`). `.vercelignore` paths are anchored with `/`.
 - Database: Neon `vioi-db` (Vercel Marketplace, Free plan, Singapore), Production only. The build runs `apps/web/scripts/migrate.mjs` as the owner (advisory lock, checksums) and creates/rotates the runtime logins `vioi_api` and `vioi_mail_login` from `VIOI_DB_APP_PASSWORD` / `VIOI_DB_MAILER_PASSWORD` (Vercel Secrets). Preview deployments have no database: pages work, `/v1` does not.
 - Email: Resend, `Vioi <no-reply@vioi.app>`, reply-to `hello@vioi.app`. Sign-in codes are sent right after `/v1/auth/email/start`; `/cron/mail` (every minute, `CRON_SECRET`) is the backstop. Resend DNS records for vioi.app were already on Vercel DNS.
 - Rollback to the static alpha: `vercel rollback https://vioi-gu48ivmkr-vnis-group.vercel.app --scope vnis-group` (project settings would also need the old root/build settings for a fresh alpha build).
