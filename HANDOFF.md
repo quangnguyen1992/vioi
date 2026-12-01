@@ -4,6 +4,16 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12: logo và design system hướng B · Editorial. Chưa deploy, chưa push
+- **Chủ dự án đã chọn hướng "B · Editorial"** trong ba hướng A/B/C (làm theo skill logo-design-skill của kaankiziltug, đã đọc mã trước khi chạy, script chỉ chạy cục bộ và không tải gì). Commit `674e222` trên `feat/m3-assets-groups`.
+- **Logo mới:** chữ v nét đậm bên trái và nét mảnh bên phải, chữ i cắt vát ở đầu, chữ o nét dày hai bên hông, dấu chấm cuối màu lime (lime-500 trên nền sáng, lime-300 trên nền tối). Lưới 236×100. Hình giống hệt nhau ở `brand/logo.svg` và `apps/web/app/(site)/wordmark.tsx`.
+- **Đã thay:** mọi SVG trong `brand/logo`, `brand/icons`, `brand/social` (og, fb cover); xuất lại PNG trong `brand/png`; web có favicon mới `app/icon.svg`, thêm `app/apple-icon.png` và `app/opengraph-image.png` (trước đây web chưa có ảnh OG).
+- **Token:** thêm `font.family.display` (Newsreader) thành `--vi-font-display`. Web tải Newsreader 500 qua `next/font` (tự host, có bộ tiếng Việt, OFL).
+- **Chỉ áp cho website công khai (`.site`):** h1/h2 dùng Newsreader; bo góc 4/8/12, nút bo 6px. Console, app và admin giữ Be Vietnam Pro và bộ bo góc mềm cũ. `brand/BRAND.md` đã ghi lại các điều này.
+- **Kiểm tra:** 7 test token/brand, 40 test web, typecheck, `next build` đều qua. Đã mở bản build (`next start`) trên trình duyệt: trang chủ và `/tinh-nang` ở desktop, chế độ tối; `/blog` và `/app/dang-nhap` ở mobile 375, chế độ sáng; không có lỗi console.
+- **Lưu ý:** dev server cổng 3002 (của phiên khác) vẫn giữ chunk wordmark cũ. Muốn thấy logo mới thì khởi động lại server đó.
+- **Chưa làm (việc sau):** icon app iOS/Android trong `apps/ios`, `apps/android`; font khẩu hiệu ở ảnh bìa LinkedIn và Facebook; `brand/png/linkedin-cover` và `vivi@3x` chưa xuất lại; chưa tra cứu nhãn hiệu cho logo mới.
+
 ### Phiên 01/12 đêm: website (tính năng, blog, banner), tuyển dụng, đồng bộ VNIS CRM. Đã deploy, đã push nhánh
 - **Đã deploy production (chủ dự án duyệt 01/12, "Duyệt. Làm tất"):** https://vioi.app, deploy `vioi-r6l6jdso4` (commit `cbd5c49`). Build đã áp **migration 0015** (15 migration). Sau deploy: `/`, `/tinh-nang`, `/blog`, `/careers`, `/careers/software-developer` (có JobPosting), `/privacy`, `/admin/ung-vien` trả 200; `/v1/me` 401; `/cron/jobs` không có secret trả 404; apply với job lạ trả 404 `unknown_job`. Chưa nộp hồ sơ thật trên production. Ghi chú: `apps/web` không có route `/health` (dòng "Route sức khoẻ: `/health`" bên dưới là của bản alpha cũ).
 - Nội dung (chủ dự án đã duyệt cùng deploy): đọc lại nội dung 3 tin tuyển dụng (`content/jobs.json`), các bài blog (`lib/posts.ts`) và trang tính năng (`lib/feature-pages.ts`). Tin tuyển dụng ghi lương "Thoả thuận", không bịa con số.
