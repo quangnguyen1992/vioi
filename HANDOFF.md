@@ -11,6 +11,9 @@
   - `#ghi` vẫn mở bàn phím ghi (nút + và "Ghi khoản chi đầu tiên" trỏ vào đó). "Xem tất cả" ở Tổng quan trỏ vào `#giao-dich`.
   - Trên điện thoại, thanh 5 tab cuộn ngang và tự đưa tab đang mở vào giữa.
 - **Kiểm tra:** 38 test qua, typecheck sạch, `next build` qua. Đã xem trên trình duyệt ở 320 (tối) và 1280 (sáng): không tràn ngang, ẩn số tiền không lộ số (thanh nhóm để đều 100%), lọc nhóm và lọc loại đúng, tháng trước đúng.
+- **Đã deploy production (chủ dự án duyệt 01/12):** https://vioi.app, deploy `vioi-ldbxau73y` (commit `ea2ab6a`, gồm cả lát 1–3 của kit v2). Không có migration mới. Kiểm tra sau deploy: `/`, `/app/dang-nhap`, `/app/thu-chi` trả 200; `/v1/me` trả 401 khi chưa đăng nhập (API chạy).
+  - Lưu ý 1: `/health` và `/v1/health` đều trả 404 trên production (route nằm trong Fastify nhưng không khớp đường dẫn khi nhúng dưới `/v1`). Dòng "Route sức khoẻ: `/health`" bên dưới không còn đúng; dùng `/v1/me` (401) để kiểm tra.
+  - Lưu ý 2: biến `VIOI_INDEXABLE` đã được thêm vào Production khoảng 15 giờ trước lần deploy này (không phải phiên này đặt). Vì vậy trang công khai `/` **không còn noindex** và robots.txt cho phép index; `/app` vẫn noindex. Chủ dự án cần xác nhận đây là chủ ý (G10). Nếu không, xoá biến và deploy lại.
 - **Review bằng agent Claude:** không có lỗi nặng. Đã sửa: vùng chạm 44px, dữ liệu cũ khi đổi sổ, tỷ lệ thanh lộ khi ẩn số tiền, ghi chú bộ lọc khi tháng quá 500 giao dịch, câu chữ. Chưa sửa: khi tải lỗi, tab chỉ hiện "Đang tải…" (lỗi vẫn báo ở thanh thông báo chung).
 
 ### Phiên 01/12 tối: Design Kit v2, lát 2 (M01 Đăng nhập, M02 Tổng quan), chưa push
