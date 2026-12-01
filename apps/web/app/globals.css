@@ -338,11 +338,30 @@ p.alert, p.note { margin: 0 0 20px; }
   .keypad { position: static; }
   .split-cal { grid-template-columns: minmax(0, 1fr); }
 }
+/* ---------- Giao dịch (M03) ---------- */
+.gd { display: grid; gap: 16px; }
+.gd .period { margin-bottom: 0; }
+.gd-io { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gd-stat { display: flex; flex-direction: column; gap: 6px; }
+.gd-stat.lime { background: var(--tile-lime); border-color: transparent; }
+.gd-stat .label { font-size: 14px; color: var(--vi-text-muted); font-weight: 500; }
+.gd-stat strong { text-align: left; font-size: 26px; font-weight: 700; letter-spacing: -.01em; color: var(--vi-text-strong); overflow-wrap: anywhere; }
+.gd-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
+.gd-cols > .card { display: grid; gap: 12px; min-width: 0; }
+.gd-cols h2 { margin: 0; }
+.gd-list-head { gap: 12px; flex-wrap: wrap; }
+.chip.on { background: var(--vi-primary); color: var(--vi-on-primary); border-color: var(--vi-primary); min-height: 36px; }
+@media (max-width: 1080px) { .gd-cols { grid-template-columns: minmax(0, 1fr); } }
+
 @media (max-width: 760px) {
   .tabs-head { gap: 12px; margin-bottom: 20px; }
   .tabs { display: flex; width: 100%; }
   .tabs button { flex: 1; justify-content: center; padding: 8px 6px; gap: 6px; font-size: 13px; }
   .tabs button .icon { display: none; }
+  .tabs { overflow-x: auto; scrollbar-width: none; } .tabs button { flex: 1 0 auto; font-size: 13px; padding: 8px 10px; }
+  .gd-io { gap: 8px; } .gd-stat { padding: 14px; } .gd-stat strong { font-size: clamp(16px, 5.2vw, 22px); }
+  .gd-cols > .card { padding: 16px; } .gd .seg { display: flex; } .gd .seg button { flex: 1 1 0; min-width: 0; min-height: 40px; justify-content: center; padding: 4px 2px; font-size: 12.5px; white-space: normal; line-height: 1.15; text-align: center; }
+  .gd .stepper .icon-btn, .tabs button { min-height: 44px; } .gd .stepper .icon-btn { width: 44px; } .chip.on { min-height: 44px; }
   .composer { gap: 20px; }
   .compose-top { flex-direction: column; align-items: stretch; }
   .compose-top .seg { display: flex; } .compose-top .seg button { flex: 1; justify-content: center; padding: 8px 4px; }

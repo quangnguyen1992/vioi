@@ -4,6 +4,15 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12 tối: Design Kit v2, lát 3 (M03 Thu chi & giao dịch)
+- **Tab mới "Giao dịch" (`app/app/thu-chi/giao-dich.tsx`) là tab mặc định của `/app/thu-chi`:**
+  - Chọn tháng, thẻ Thu nhập / Chi tiêu (từ `/calendar`), "Chi theo nhóm" (5 nhóm chi lớn nhất từ `/summary`), và danh sách giao dịch.
+  - Bấm một nhóm để lọc danh sách theo nhóm đó. Bộ lọc loại: Tất cả / Khoản chi / Khoản thu / Chuyển tiền.
+  - `#ghi` vẫn mở bàn phím ghi (nút + và "Ghi khoản chi đầu tiên" trỏ vào đó). "Xem tất cả" ở Tổng quan trỏ vào `#giao-dich`.
+  - Trên điện thoại, thanh 5 tab cuộn ngang và tự đưa tab đang mở vào giữa.
+- **Kiểm tra:** 38 test qua, typecheck sạch, `next build` qua. Đã xem trên trình duyệt ở 320 (tối) và 1280 (sáng): không tràn ngang, ẩn số tiền không lộ số (thanh nhóm để đều 100%), lọc nhóm và lọc loại đúng, tháng trước đúng.
+- **Review bằng agent Claude:** không có lỗi nặng. Đã sửa: vùng chạm 44px, dữ liệu cũ khi đổi sổ, tỷ lệ thanh lộ khi ẩn số tiền, ghi chú bộ lọc khi tháng quá 500 giao dịch, câu chữ. Chưa sửa: khi tải lỗi, tab chỉ hiện "Đang tải…" (lỗi vẫn báo ở thanh thông báo chung).
+
 ### Phiên 01/12 tối: Design Kit v2, lát 2 (M01 Đăng nhập, M02 Tổng quan), chưa push
 - Lưu ý: trong kit, M01 = Đăng nhập & Passkey, M02 = Tổng quan (không phải Home/Money).
 - **M01 `/app/dang-nhap`:**

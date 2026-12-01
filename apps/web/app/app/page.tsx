@@ -136,7 +136,7 @@ function Board({ d, month, hidden, onHide, splits }: { d: Data; month: string; h
     </div>
 
     <section className="card" aria-labelledby="rc-h">
-      <div className="row between"><h2 id="rc-h">{isNow ? 'Gần đây' : `Giao dịch cuối ${monthLabel(month).toLowerCase()}`}</h2>{recent.length > 0 && isNow && <ModuleLink className="ov-more" href="/app/thu-chi#lich">Xem tất cả<Icon name="chevronRight" size={16} /></ModuleLink>}</div>
+      <div className="row between"><h2 id="rc-h">{isNow ? 'Gần đây' : `Giao dịch cuối ${monthLabel(month).toLowerCase()}`}</h2>{recent.length > 0 && isNow && <ModuleLink className="ov-more" href="/app/thu-chi#giao-dich">Xem tất cả<Icon name="chevronRight" size={16} /></ModuleLink>}</div>
       <EntryList entries={recent} reversedIds={reversedIds} accounts={accounts} hidden={hidden}
         empty={<div className="empty"><span>{isNow ? 'Tháng này chưa có giao dịch nào.' : 'Tháng này không có giao dịch nào.'}</span>{isNow && <ModuleLink href="/app/thu-chi#ghi">Ghi khoản đầu tiên</ModuleLink>}</div>} />
     </section>
@@ -161,7 +161,7 @@ function Board({ d, month, hidden, onHide, splits }: { d: Data; month: string; h
     <div className="ov-row">
       <section className="card" aria-labelledby="cat-h">
         <div className="row between"><h2 id="cat-h">Chi nhiều nhất</h2>{top.length > 0 && <Link className="ov-more" href="/app/thu-chi#bao-cao">Báo cáo<Icon name="chevronRight" size={16} /></Link>}</div>
-        {top.length === 0 ? <div className="empty"><span>Chưa có khoản chi nào trong tháng này.</span><Link href="/app/thu-chi">Ghi khoản chi đầu tiên</Link></div> :
+        {top.length === 0 ? <div className="empty"><span>Chưa có khoản chi nào trong tháng này.</span><Link href="/app/thu-chi#ghi">Ghi khoản chi đầu tiên</Link></div> :
           <ul className="ov-cats">{top.slice(0, 6).map((c, i) => {
             const ch = change(c.amount, before.get(c.accountId) ?? 0);
             return <li key={c.accountId}>
