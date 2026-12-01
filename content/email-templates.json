@@ -43,6 +43,7 @@
     "id": "invoice-received",
     "locale": "vi",
     "status": "draft",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "subject": "Vioi đã nhận được thư của bạn",
     "body": "Vioi sẽ chuẩn bị bản nháp từ thông tin nhận được. Bạn vui lòng kiểm tra trước khi lưu.",
     "cta": "Xem hộp thư"
@@ -51,6 +52,7 @@
     "id": "property-report",
     "locale": "vi",
     "status": "draft",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "subject": "Báo cáo nhà đất đã sẵn sàng",
     "body": "Bạn có thể xem nguồn dữ liệu, những giả định và các thông tin cần xác minh trong báo cáo.",
     "cta": "Xem báo cáo"
@@ -83,6 +85,7 @@
     "id": "reward",
     "locale": "vi",
     "status": "draft",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "subject": "Bạn có phần thưởng từ Vioi",
     "body": "Cảm ơn bạn đã giới thiệu Vioi cho bạn bè. Bạn có thể xem tình trạng phần thưởng trong ứng dụng.",
     "cta": "Xem phần thưởng"

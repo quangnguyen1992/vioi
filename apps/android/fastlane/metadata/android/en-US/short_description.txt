@@ -1,1 +1,1 @@
-Log spending in one line. See assets, loans and shared bills in one place.
+Personal and family money app. The Android version is being finished.

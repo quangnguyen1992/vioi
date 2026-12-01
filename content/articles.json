@@ -224,6 +224,7 @@
     "title": "Apple Pay và việc theo dõi chi tiêu",
     "locale": "vi",
     "status": "draft-brief",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "editorial_requirements": [
       "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
       "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
@@ -235,6 +236,7 @@
     "title": "Ghi chi tiêu bằng Siri và Shortcuts",
     "locale": "vi",
     "status": "draft-brief",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "editorial_requirements": [
       "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
       "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
@@ -246,6 +248,7 @@
     "title": "Open Banking tại Việt Nam là gì?",
     "locale": "vi",
     "status": "draft-brief",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "editorial_requirements": [
       "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
       "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
@@ -268,6 +271,7 @@
     "title": "Quản lý nhiều tài khoản ngân hàng",
     "locale": "vi",
     "status": "draft-brief",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "editorial_requirements": [
       "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
       "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
@@ -312,6 +316,7 @@
     "title": "Nhập sao kê ngân hàng vào ứng dụng",
     "locale": "vi",
     "status": "draft-brief",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "editorial_requirements": [
       "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
       "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",
@@ -323,6 +328,7 @@
     "title": "Quản lý hóa đơn điện tử bằng email",
     "locale": "vi",
     "status": "draft-brief",
+    "note": "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó.",
     "editorial_requirements": [
       "Giải thích bằng ví dụ gần gũi và có giả định rõ ràng.",
       "Kiểm tra nguồn chính thức, ghi ngày cập nhật và duyệt trước khi đăng.",

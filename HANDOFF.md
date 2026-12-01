@@ -13,7 +13,7 @@
   - `QA_REPORT.md`, `LOCALIZATION_KNOWN_ISSUES.md`.
 - **Thay đổi chính:**
   - Sidebar app hiện nhãn tiếng Việt; trước đây hiện tên tiếng Anh.
-  - Bảng giá ghi Plus "Chưa mở đăng ký" vì app iPhone chưa lên App Store.
+  - Bảng giá: Plus đăng ký trong app iPhone (không có nút mua trên web).
   - "Đảo bút toán" → "Hủy giao dịch" ở web và memo API.
   - "Nhóm" → "danh mục"; bảng lỗi web viết lại.
   - Chính tả kiểu mới (hóa, xóa, hủy).
@@ -23,14 +23,14 @@
   - Đã qua: typecheck; web 40/40 (sửa 1 test theo câu lỗi 429 mới); finance-core 55/55; API 185 qua, 3 bỏ qua; `next build`; iOS build và test.
   - Android chưa chạy.
   - Trình duyệt: trang công khai ở 320/390/1440, sáng và tối; sidebar đo bằng CSS thật. Chưa xem màn app sau đăng nhập.
-- **Chủ dự án cần quyết** (chi tiết ở KNOWN_ISSUES mục A):
-  - trạng thái Plus;
-  - câu khóa giá;
-  - "Tôi đồng ý" ở ô đồng ý;
-  - điều khoản;
-  - cam kết trong email ứng tuyển và jobs;
-  - mô tả Google Play (P0 trước khi đăng);
-  - tab "Kế hoạch" trên thanh tab di động.
+- **Chủ dự án đã quyết mục A** (chi tiết ở KNOWN_ISSUES mục A, đã áp ở commit sau `e4fcabb`):
+  - Plus đã mở đăng ký: bỏ nhãn chưa mở; bảng giá ghi "đăng ký trong ứng dụng Vioi trên iPhone". **Chưa có nút "Đăng ký Plus" trên web** vì repo chỉ có luồng StoreKit trong app iOS; cần chủ dự án xác nhận app đã lên App Store và cho đường dẫn.
+  - Tăng `CONSENT_VERSION` → `2026-12` và `LEGAL_VERSIONS.terms` → `2026-12-01.1` (người dùng sẽ được mời đồng ý lại điều khoản).
+  - Điều khoản: ngày 01/12/2026, giá viết "29.000 ₫", "chưa được bán" → "chưa mở đăng ký".
+  - Google Play viết lại theo đúng app Android (màn chào mừng, còn lại "sắp ra mắt").
+  - "Tất toán" → "thanh toán xong" trong email; bỏ chữ ký thừa ở email mã; mẫu email và brief bài viết nháp có trường `note`.
+  - Giữ: câu khóa giá, nội dung tuyển dụng, 5 tab, câu về quyền riêng tư (chính sách đã ghi).
+  - Kiểm tra lại: typecheck, web 40/40, API 185 qua/3 bỏ qua, `next build` qua.
 - **Launch config:** `web-l10n` (cổng 3003, `next start`, cần `pnpm --dir vioi-l10n/apps/web build` trước) đã thêm vào `/Users/alexnguyen/Code/vioi/.claude/launch.json`.
 
 ### Phiên 01/12 (tiếp): Design Kit v2, lát 5 (M05 Danh mục tài sản, M09 Khả năng mua & vay). Đã push, đã deploy

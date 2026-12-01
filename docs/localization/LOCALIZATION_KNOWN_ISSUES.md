@@ -2,22 +2,21 @@
 
 Cập nhật 01/12/2026, nhánh `feat/vi-localization`.
 
-## A. Cần chủ dự án quyết (có thể đổi nghĩa pháp lý, cam kết hoặc sản phẩm)
+## A. Quyết định của chủ dự án (đã áp dụng 01/12/2026)
 
-| # | Vấn đề | Nơi | Đề xuất |
+| # | Vấn đề | Quyết định | Đã làm |
 |---|---|---|---|
-| A1 | Trạng thái Vioi Plus. Bảng giá nay ghi "Chưa mở đăng ký" và "Plus mở đăng ký cùng ứng dụng iPhone" | `(site)/pricing/page.tsx` | Xác nhận. Khi app lên App Store, bỏ nhãn `pending` của Plus |
-| A2 | Câu khóa giá: "Người đăng ký Plus ở mức giá đầu tiên…" là cam kết thương mại | `pricing/page.tsx` (PROMISES) | Xác nhận còn giữ cam kết này |
-| A3 | Ô đồng ý "Mình đồng ý" → "Tôi đồng ý" (3 form). Câu thứ nhất cũng đổi "gửi tin" → "gửi thông báo" | `(site)/forms.tsx` | Duyệt. Nếu văn bản đồng ý có phiên bản lưu trữ, cần tăng phiên bản |
-| A4 | Điều khoản ghi "chưa được bán" và "29.000đ" (không theo định dạng "29.000 ₫") | `(site)/terms/page.tsx` | Văn bản pháp lý, chưa sửa. Sửa cùng lần cập nhật điều khoản |
-| A5 | Email ứng tuyển hứa "lưu tối đa 12 tháng", "phản hồi trong khoảng 7 ngày làm việc". `CRM_CONSENT_TEXT` gửi sang VNIS Group (đổi chữ phải tăng `CONSENT_VERSION`) | `apps/api/src/email/templates.ts`, `jobs-worker.ts` | Xác nhận quy trình tuyển dụng thật |
-| A6 | `jobs.json`: "Dùng miễn phí gói trả phí của Vioi" (gói chưa mở bán), bảo hiểm, 12 ngày phép | `content/jobs.json` | Xác nhận với HR |
-| A7 | Mẫu email nháp mô tả tính năng chưa phát hành (invoice-received, property-report, reward). Brief bài viết nói Open Banking, Apple Pay, Siri… | `content/email-templates.json`, `content/articles.json` | Duyệt khi viết thật, không gửi khi tính năng chưa có |
-| A8 | Mô tả Google Play (vi-VN, en-US) nói nhiều tính năng app Android chưa có | `apps/android/fastlane/metadata` | **P0 trước khi đăng:** viết lại hoặc dùng mô tả ngắn "đang hoàn thiện" |
-| A9 | Cam kết "không bán dữ liệu", "không đọc tài khoản ngân hàng" ở cửa hàng ứng dụng và màn Plus | iOS PlusView, metadata | Đối chiếu chính sách quyền riêng tư đang deploy |
-| A10 | Brief yêu cầu thanh tab: Tổng quan, Thu chi, Kế hoạch, Chia tiền, Tài sản, Thêm. Web đang có 5 tab (không có Kế hoạch). iOS có 5 tab, dùng nút hồ sơ thay cho "Thêm" | `lib/modules.ts` `MOBILE_TABS`, iOS MainTabs | Đổi cấu trúc, cần thiết kế duyệt. Không làm trong đợt chỉnh nội dung |
-| A11 | "Tất toán" (email settlement, fixtures API) khác glossary "Thanh toán khoản chia" | `apps/api` | Chốt một từ. App web không còn dùng "Tất toán" |
-| A12 | Email OTP ký "Vioi / Hiểu tiền, vui sống." trong khi chân thư cũng có khẩu hiệu | `templates.ts`, `layout.ts` | Có thể bỏ một trong hai |
+| A1 | Trạng thái Vioi Plus | Đã mở đăng ký | Bỏ nhãn "Chưa mở đăng ký" và câu "mở đăng ký cùng ứng dụng iPhone". Bảng giá ghi "đăng ký trong ứng dụng Vioi trên iPhone, thanh toán qua Apple". **Không thêm nút "Đăng ký Plus" trên web:** repo chỉ có luồng mua StoreKit trong app iOS (`apps/ios/Vioi/Core/Store.swift` → `/v1/billing/apple/transactions`), không có trang thanh toán web hay đường dẫn App Store. HANDOFF vẫn ghi bản 1.0.0 ở trạng thái PREPARE_FOR_SUBMISSION. **Còn mở:** chủ dự án xác nhận app đã lên App Store và cho đường dẫn, khi đó mới thêm nút |
+| A2 | Câu khóa giá Plus | Giữ | Không đổi |
+| A3 | "Tôi đồng ý", "gửi thông báo" | Duyệt | `CONSENT_VERSION` `2026-11` → `2026-12` (`apps/api/src/routes/site.ts`). Không test nào khẳng định giá trị này. `CRM_CONSENT_TEXT` giữ nguyên (cùng nghĩa với form, A5 giữ) |
+| A4 | Điều khoản | Sửa | "Cập nhật ngày 01/12/2026"; "29.000 ₫", "249.000 ₫", "49.000 ₫"; "chưa được bán" → "chưa mở đăng ký" (Pro, Gia đình, báo cáo nhà đất vẫn chưa mua được nên giữ nghĩa). `LEGAL_VERSIONS.terms` → `2026-12-01.1`: người dùng sẽ được mời đồng ý lại điều khoản ở Cài đặt. Không đổi điều khoản khác |
+| A5, A6 | Nội dung tuyển dụng | Giữ | Không đổi |
+| A7 | Mẫu email và brief bài viết mô tả tính năng chưa có | Giữ làm nháp | Thêm trường `note` "Bản nháp… chỉ dùng khi tính năng đã có trong bản phát hành" cho `invoice-received`, `property-report`, `reward` và article-21, 22, 23, 25, 29, 30. Hai file không được mã nào đọc |
+| A8 | Mô tả Google Play | Viết lại | vi-VN và en-US: chỉ nói bản Android hiện có màn hình chào mừng; các tính năng khác ghi "Sắp ra mắt trên Android". Mô tả ngắn: "Bản Android đang được hoàn thiện". Tên app không đổi |
+| A9 | "Không bán dữ liệu", "không đọc tài khoản ngân hàng" | Đối chiếu chính sách | Trang quyền riêng tư đã ghi cả hai ("không kết nối vào tài khoản ngân hàng", "không bán dữ liệu của bạn") nên giữ ở App Store, Google Play, PlusView |
+| A10 | Thanh tab | Giữ 5 tab | Không đổi |
+| A11 | "Tất toán" | "Thanh toán khoản chia" | Email settlement: "Một khoản chia tiền đã được thanh toán xong". Fixture support-reply dùng đúng nhãn nút web "Ghi nhận đã trả". Không đổi tên field, route, enum (`settlement`, `/settlements`) |
+| A12 | Chữ ký trong email OTP | Bỏ | Bỏ dòng "Vioi / Hiểu tiền, vui sống." trong thân email mã; chân thư giữ khẩu hiệu |
 
 ## B. Dữ liệu đã lưu (không sửa được bằng đổi chuỗi)
 

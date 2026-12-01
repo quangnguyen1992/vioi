@@ -429,3 +429,18 @@ Số dòng theo file hiện tại; diff đầy đủ xem `git diff -- apps/ios a
 | android/.../vi-VN/full_description.txt | "theo nhóm"; "Khoá"; "xoá" | "theo danh mục"; "Khóa"; "xóa" | Chính tả, thuật ngữ (xem mục 3 về nội dung) | P2 |
 
 Đã kiểm, giữ nguyên: nhãn tab (Tổng quan, Thu chi, Chia tiền, Kế hoạch, Tài sản; dài nhất 9 ký tự, vừa 5 tab trên SE 320pt; thứ tự khớp `MOBILE_TABS` web), `Vioi.storekit` (tên, mô tả, giá, product ID), tên/phụ đề/từ khóa/ghi chú phát hành vi, `values/strings.xml`, SignInView, "Hiểu tiền, vui sống.", dữ liệu mẫu DemoServer.
+
+## Đợt 2 (01/12/2026): áp quyết định của chủ dự án, mục A
+
+| Nơi | Trước | Sau | Lý do | Mức |
+|---|---|---|---|---|
+| `(site)/pricing/page.tsx` thẻ Plus | Nhãn "Chưa mở đăng ký"; "Plus mở đăng ký cùng ứng dụng iPhone" | Bỏ nhãn; "Đăng ký trong ứng dụng Vioi trên iPhone, thanh toán qua Apple." | A1. Không thêm nút web vì chỉ mua được bằng StoreKit trong app iOS | P0 |
+| pricing: lede, h2, metadata | "…Plus mở đăng ký cùng ứng dụng iPhone"; h2 nói Plus chưa mở | "Vioi Plus đăng ký trong ứng dụng Vioi trên iPhone"; "Bốn gói: Miễn phí và Plus dùng được ngay, Pro và Gia đình sắp có" | A1 | P0 |
+| `apps/api/src/routes/site.ts` | `CONSENT_VERSION = '2026-11'` | `'2026-12'` | A3: văn bản đồng ý đổi chữ | P1 |
+| `(site)/terms/page.tsx` | "Cập nhật ngày 30/11/2026"; "29.000đ", "249.000đ", "49.000đ"; "chưa được bán" | "01/12/2026"; "29.000 ₫", "249.000 ₫", "49.000 ₫"; "chưa mở đăng ký" | A4 | P1 |
+| `apps/web/lib/site.ts` | `LEGAL_VERSIONS.terms = '2026-11-30.2'` | `'2026-12-01.1'` | A4: điều khoản có ngày hiệu lực mới | P1 |
+| `content/email-templates.json`, `content/articles.json` | (không có ghi chú) | Trường `note`: "Bản nháp: mô tả tính năng chưa ra mắt. Chỉ dùng khi tính năng đã có trong bản phát hành; không gửi hoặc đăng trước đó." | A7 | P1 |
+| `apps/api/src/email/templates.ts` settlement | "Một khoản chia tiền đã được tất toán"; "Khoản chia tiền đã tất toán"; "đã được tất toán vào…" | "…đã được thanh toán xong"; "Khoản chia tiền đã thanh toán xong"; "đã được thanh toán xong vào…" | A11, glossary | P2 |
+| `apps/api/src/email/fixtures.ts` support-reply | bấm “Tất toán” | bấm “Ghi nhận đã trả” (nhãn nút thật trên web) | A11 | P2 |
+| templates.ts email mã (OTP, đăng nhập) | Dòng cuối thân thư "Vioi / Hiểu tiền, vui sống." | Bỏ; chân thư vẫn có khẩu hiệu | A12 | P3 |
+| Google Play vi-VN, en-US (`full_description`, `short_description`) | Liệt kê ghi thu chi, ngân sách, VietQR, khóa vân tay, xuất dữ liệu… | Bản Android mới có màn hình chào mừng; tính năng khác ghi "Sắp ra mắt trên Android"; mô tả ngắn "Bản Android đang được hoàn thiện" | A8 | P0 |

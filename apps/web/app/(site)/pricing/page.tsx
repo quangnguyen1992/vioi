@@ -1,12 +1,12 @@
 // Pricing: the full plan ladder from docs/PRICING.md, with what exists today kept apart from what is coming.
-// Only Free can be used today; Vioi Plus is priced but opens with the App Store release (`pending` mark); every line marked `soon` and the Pro and Family plans render with the
+// Vioi Plus is bought only inside the iPhone app (StoreKit), so no web button leads to it; every line marked `soon` and the Pro and Family plans render with the
 // hollow "Sắp có" mark, carry an expected price and no way to pay. Plus figures must match apps/api/src/ai.ts
 // (AI_FREE_MONTHLY / AI_PLUS_MONTHLY) and the App Store prices set by `fastlane ios asc_plus`.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RoadmapStages, Soon } from '../roadmap-view.tsx';
 
-export const metadata: Metadata = { title: 'Bảng giá', description: 'Quản lý tài chính miễn phí trên Vioi. Vioi Plus 29.000 ₫/tháng hoặc 249.000 ₫/năm cho người dùng đăng ký sớm, mở đăng ký cùng ứng dụng iPhone. Vioi Pro, Vioi Gia đình và báo cáo nhà đất sắp có.' };
+export const metadata: Metadata = { title: 'Bảng giá', description: 'Quản lý tài chính miễn phí trên Vioi. Vioi Plus 29.000 ₫/tháng hoặc 249.000 ₫/năm cho người dùng đăng ký sớm, đăng ký trong ứng dụng Vioi trên iPhone. Vioi Pro, Vioi Gia đình và báo cáo nhà đất sắp có.' };
 
 const LINES = [
   'Thu chi, ngân sách và mục tiêu',
@@ -17,7 +17,7 @@ const LINES = [
 ];
 
 type Line = { t: string; soon?: true };
-type Plan = { key: string; name: string; price: string; per: string; alt?: string; note: string; soon?: true; /** status mark for a plan that exists but cannot be bought yet */ pending?: string; items: Line[] };
+type Plan = { key: string; name: string; price: string; per: string; alt?: string; note: string; soon?: true; items: Line[] };
 
 const PLANS: Plan[] = [
   { key: 'free', name: 'Miễn phí', price: '0 ₫', per: 'mãi mãi', note: 'Đăng nhập bằng email là dùng được, không cần thẻ.',
@@ -28,8 +28,8 @@ const PLANS: Plan[] = [
       { t: 'Vioi Inbox và chụp hóa đơn, vài lượt mỗi tháng', soon: true },
       { t: 'Bản tin thu chi hằng tháng', soon: true },
     ] },
-  { key: 'plus', name: 'Vioi Plus', price: '29.000 ₫', per: 'mỗi tháng', alt: 'hoặc 249.000 ₫ mỗi năm. Giá cho người dùng đăng ký sớm.', pending: 'Chưa mở đăng ký',
-    note: 'Mở đăng ký cùng ứng dụng Vioi trên App Store, thanh toán qua Apple. Hạn mức áp dụng cho tài khoản, dùng được cả trên web.',
+  { key: 'plus', name: 'Vioi Plus', price: '29.000 ₫', per: 'mỗi tháng', alt: 'hoặc 249.000 ₫ mỗi năm. Giá cho người dùng đăng ký sớm.',
+    note: 'Đăng ký trong ứng dụng Vioi trên iPhone, thanh toán qua Apple. Hạn mức áp dụng cho tài khoản, dùng được cả trên web.',
     items: [
       { t: 'Tất cả những gì bản miễn phí có' },
       { t: '300 lượt gợi ý danh mục bằng AI mỗi tháng' },
@@ -67,7 +67,7 @@ export default function Pricing() {
         <div>
           <p className="eyebrow rise"><span className="dot" aria-hidden="true" />Bảng giá</p>
           <h1 className="rise" style={{ ['--d' as string]: 1 }}>Quản lý tài chính miễn phí. Nâng cấp khi bạn cần nhiều hơn.</h1>
-          <p className="lede rise" style={{ ['--d' as string]: 2 }}>Bắt đầu với các tính năng quản lý tài chính miễn phí của Vioi, không giới hạn thời gian, không cần thẻ. Khi cần thêm công cụ tự động hóa và phân tích chuyên sâu, bạn có thể chọn gói phù hợp với nhu cầu của mình. Hôm nay bạn dùng được bản Miễn phí. Vioi Plus sẽ mở đăng ký cùng ứng dụng iPhone; các gói còn lại đang được phát triển.</p>
+          <p className="lede rise" style={{ ['--d' as string]: 2 }}>Bắt đầu với các tính năng quản lý tài chính miễn phí của Vioi, không giới hạn thời gian, không cần thẻ. Khi cần thêm công cụ tự động hóa và phân tích chuyên sâu, bạn có thể chọn gói phù hợp với nhu cầu của bạn. Vioi Plus đăng ký trong ứng dụng Vioi trên iPhone; các gói còn lại đang được phát triển.</p>
           <div className="actions rise" style={{ ['--d' as string]: 3 }}><Link href="/app/dang-nhap" className="btn">Bắt đầu miễn phí</Link><a href="#goi" className="textlink">So sánh các gói</a></div>
         </div>
 
@@ -86,13 +86,13 @@ export default function Pricing() {
 
       <section className="wrap plans-band" id="goi" aria-labelledby="goi-h">
         <div className="plans-head">
-          <h2 id="goi-h" className="rv">Bốn gói: Miễn phí dùng ngay, Plus mở đăng ký cùng ứng dụng iPhone</h2>
+          <h2 id="goi-h" className="rv">Bốn gói: Miễn phí và Plus dùng được ngay, Pro và Gia đình sắp có</h2>
           <p className="plans-key rv"><span className="sr-only">Chú thích: chấm đặc là dùng được, chấm rỗng là sắp có. </span><span className="live-mark"><span className="live-dot" aria-hidden="true" />Có ngay</span><Soon /></p>
         </div>
         <div className="plans four">
           {PLANS.map((p, i) => (
             <article key={p.key} className={`plan rv ${p.key}${p.soon ? ' is-soon' : ''}`} style={{ ['--i' as string]: i }} aria-labelledby={`plan-${p.key}`}>
-              <h3 id={`plan-${p.key}`}>{p.name}{p.soon && <Soon />}{p.pending && <Soon label={p.pending} />}</h3>
+              <h3 id={`plan-${p.key}`}>{p.name}{p.soon && <Soon />}</h3>
               <p className="plan-price"><b className="num">{p.price}</b><span>{p.per}</span></p>
               {p.alt && <p className="plan-alt">{p.alt}</p>}
               <ul>

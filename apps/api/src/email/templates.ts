@@ -51,7 +51,6 @@ const codeBlocks = (lead: string, ignore: string) => (v: Vars): Block[] => [
   { t: 'p', text: 'Chào bạn,' }, { t: 'p', text: lead }, { t: 'code', value: v.code! },
   { t: 'p', text: `Mã có hiệu lực trong ${minutesOf(v)} phút và chỉ dùng được một lần.` },
   { t: 'note', text: `Không chia sẻ mã này với bất kỳ ai. ${ignore}` },
-  { t: 'p', text: 'Vioi\nHiểu tiền, vui sống.' },
 ];
 
 export const TEMPLATES: Record<TemplateId, TemplateDef> = {
@@ -157,13 +156,13 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
     ],
   },
   settlement: {
-    category: 'transactional', subject: 'Một khoản chia tiền đã được tất toán', preheader: 'Khoản chung trong nhóm của bạn đã được ghi nhận.',
-    heading: 'Khoản chia tiền đã tất toán', reason: REASON_ACCOUNT,
+    category: 'transactional', subject: 'Một khoản chia tiền đã được thanh toán xong', preheader: 'Khoản chung trong nhóm của bạn đã được ghi nhận.',
+    heading: 'Khoản chia tiền đã thanh toán xong', reason: REASON_ACCOUNT,
     spec: { name: NAME, group: { kind: 'text', max: 80, required: true }, counterparty: { kind: 'text', max: 60, required: true },
       settledOn: { kind: 'date', required: true }, amount: { kind: 'money' }, showAmounts: SHOW },
     blocks: v => [
       { t: 'p', text: greet(v) },
-      { t: 'p', text: `Khoản chia giữa bạn và ${v.counterparty} trong nhóm “${v.group}” đã được tất toán vào ${dateVi(v.settledOn!)}. Cảm ơn bạn đã giữ mọi thứ rõ ràng.` },
+      { t: 'p', text: `Khoản chia giữa bạn và ${v.counterparty} trong nhóm “${v.group}” đã được thanh toán xong vào ${dateVi(v.settledOn!)}. Cảm ơn bạn đã giữ mọi thứ rõ ràng.` },
       ...(amounts(v) && v.amount ? [{ t: 'facts', rows: [['Số tiền', moneyVi(v.amount)]] } as Block] : []),
       { t: 'button', label: 'Xem nhóm', url: app('/app/chia-tien') },
     ],

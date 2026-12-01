@@ -10,7 +10,7 @@ import { enqueueEmail } from '../email/queue.ts';
 const BAD_TEXT = /[\p{Cc}\u200b-\u200f\u202a-\u202e\u2066-\u2069\u2028\u2029\ufeff]/u;
 export const RECRUIT_INBOX = 'hello@vioi.app';
 
-export const CONSENT_VERSION = '2026-11';
+export const CONSENT_VERSION = '2026-12';
 const NAME = { type: 'string', minLength: 1, maxLength: 120 } as const;
 const LOCALE = { enum: ['vi', 'en'] } as const;
 const CONSENT = { const: true } as const;

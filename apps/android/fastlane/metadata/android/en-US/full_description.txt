@@ -1,26 +1,15 @@
 Vioi helps you understand your money, from a cup of coffee to the home you dream of.
 
-SPENDING, MADE CLEAR
-• Log a spend in one everyday line: “coffee 65k”, “salary 25 million”.
-• Review by category, set monthly budgets and get a heads-up before you go over.
-• Recurring bills such as rent, tuition and utilities are logged for you.
+THE ANDROID APP IS BEING FINISHED
+This version shows a welcome screen that follows your phone's light or dark mode. You cannot log spending or sign in on Android yet.
 
-ASSETS AND LOANS
-• Track assets, savings and debts to see your net worth.
-• Values you don't know yet stay blank instead of counting as zero.
-• A month-by-month repayment schedule with principal and interest.
+COMING SOON TO ANDROID
+• Log a spend in one everyday line, such as “coffee 65k”.
+• Track assets, savings and loans.
+• Split shared costs with friends and family.
+• Check whether a home is affordable. These are estimates for reference, not investment advice.
 
-SPLIT WITH OTHERS
-• Share costs with friends and family and see who has paid.
-• Show a VietQR code for quick transfers.
-
-BEFORE YOU COMMIT
-• Check whether a home is affordable, with a reserve, fees and a rate-rise scenario.
-• These are estimates for your reference, not investment advice.
-
-PRIVATE BY DEFAULT
-• Vioi does not read your bank accounts and never sells your data.
-• Lock the app with your fingerprint or face and hide amounts when you need to.
-• Export or delete all your data at any time.
+PRIVATE
+• Vioi does not connect to or read your bank accounts and never sells your data.
 
 Vioi is developed by Clever Academy Joint Stock Company, a member of VNIS Group.

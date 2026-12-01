@@ -28,4 +28,4 @@ export const PAGES = [
 ] as const;
 
 /** Versions of the legal drafts a user can record as accepted (the "Cập nhật ngày" stamp on each page). */
-export const LEGAL_VERSIONS = { terms: '2026-11-30.2', privacy: '2026-11-30.1' } as const;   // terms .2: Plus price lock, coming plans; .1: Vioi Plus, AI processor, named hosts
+export const LEGAL_VERSIONS = { terms: '2026-12-01.1', privacy: '2026-11-30.1' } as const;   // terms 2026-12-01.1: price format, wording; .2: Plus price lock, coming plans; .1: Vioi Plus, AI processor, named hosts

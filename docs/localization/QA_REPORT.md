@@ -45,3 +45,7 @@ Bản build production (`next start`, cổng 3003), so sánh với nhánh gốc 
   - Các chuỗi này đã qua typecheck, build và rà thủ công. Sidebar đã đo riêng.
 - **Admin console, email HTML** chưa xem trên trình duyệt. Email đã qua test API.
 - **Android** chưa chạy.
+
+## 3. Đợt 2: áp quyết định mục A (01/12/2026)
+
+Chạy lại sau khi sửa: `pnpm -r typecheck` qua; web 40/40; API 188 test, 185 qua, 0 lỗi, 3 bỏ qua (cần Postgres thật); `pnpm --dir apps/web build` qua (45 trang). Không test nào khẳng định `CONSENT_VERSION`, `LEGAL_VERSIONS` hay chữ "tất toán" nên không phải sửa test. Đợt này không mở lại trình duyệt; Android vẫn chưa build.

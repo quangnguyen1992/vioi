@@ -24,7 +24,7 @@ export default function Terms() {
       <header className="wrap page-hero legal-hero">
         <p className="eyebrow rise"><span className="dot" aria-hidden="true" />Pháp lý</p>
         <h1 className="rise" style={{ ['--d' as string]: 1 }}>Điều khoản sử dụng</h1>
-        <p className="stamp rise" style={{ ['--d' as string]: 2 }}>Cập nhật ngày 30/11/2026</p>
+        <p className="stamp rise" style={{ ['--d' as string]: 2 }}>Cập nhật ngày 01/12/2026</p>
       </header>
 
       <div className="wrap legal">
@@ -48,10 +48,10 @@ export default function Terms() {
 
           <section id="plus"><h2>Vioi Plus</h2>
             <ul>
-              <li>Mọi tính năng ghi chép của Vioi đều miễn phí. Vioi Plus là gói đăng ký tự gia hạn, mua trong ứng dụng Vioi trên iPhone, giá 29.000đ mỗi tháng hoặc 249.000đ mỗi năm (giá trên App Store Việt Nam, đã gồm thuế). Plus nâng lượt gợi ý danh mục bằng AI từ 30 lên 300 mỗi tháng.</li>
+              <li>Mọi tính năng ghi chép của Vioi đều miễn phí. Vioi Plus là gói đăng ký tự gia hạn, mua trong ứng dụng Vioi trên iPhone, giá 29.000 ₫ mỗi tháng hoặc 249.000 ₫ mỗi năm (giá trên App Store Việt Nam, đã gồm thuế). Plus nâng lượt gợi ý danh mục bằng AI từ 30 lên 300 mỗi tháng.</li>
               <li>Apple thu tiền qua tài khoản Apple của bạn. Gói tự gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc, trong Cài đặt &gt; Apple ID &gt; Đăng ký. Sau khi hủy, gói vẫn dùng được đến hết kỳ đã trả.</li>
-              <li>Giá cho người đăng ký mới có thể tăng khi Plus có thêm tính năng (dự kiến 49.000đ mỗi tháng). Nếu bạn đang đăng ký và gia hạn liên tục, bạn giữ giá đã mua. Nếu gói hết hạn hoặc đã hủy rồi đăng ký lại, giá lúc đăng ký lại sẽ được áp dụng.</li>
-              <li>Vioi Pro, Vioi Gia đình và báo cáo nhà đất chưa được bán. Giá nêu trên trang Bảng giá chỉ là dự kiến; khi ra mắt, Vioi sẽ cập nhật điều khoản này trước khi thu tiền.</li>
+              <li>Giá cho người đăng ký mới có thể tăng khi Plus có thêm tính năng (dự kiến 49.000 ₫ mỗi tháng). Nếu bạn đang đăng ký và gia hạn liên tục, bạn giữ giá đã mua. Nếu gói hết hạn hoặc đã hủy rồi đăng ký lại, giá lúc đăng ký lại sẽ được áp dụng.</li>
+              <li>Vioi Pro, Vioi Gia đình và báo cáo nhà đất chưa mở đăng ký. Giá nêu trên trang Bảng giá chỉ là dự kiến; khi ra mắt, Vioi sẽ cập nhật điều khoản này trước khi thu tiền.</li>
               <li>Hoàn tiền do Apple xử lý theo chính sách của Apple, tại reportaproblem.apple.com.</li>
               <li>Gói gắn với tài khoản Vioi đã mua. Xóa tài khoản Vioi không tự hủy gói trên Apple, bạn cần hủy trong Cài đặt của iPhone.</li>
               <li>Ngoài các điều khoản này, việc mua còn theo <a className="textlink" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Thỏa thuận cấp phép tiêu chuẩn của Apple</a>.</li>

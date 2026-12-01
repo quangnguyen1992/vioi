@@ -21,14 +21,14 @@ Ngày 01/12/2026, nhánh `feat/vi-localization` (tách từ `feat/m3-assets-grou
 
 ## Phát hiện chính
 
-### P0 (8 chỗ trên web, 2 chỗ trên mobile; đã sửa hết trừ một chỗ cần chủ dự án)
+### P0 (8 chỗ trên web, 2 chỗ trên mobile; đã sửa hết)
 
 | Phát hiện | Nơi | Xử lý |
 |---|---|---|
 | Sidebar desktop hiện tên tiếng Anh (Dashboard, Money, Plan…) | `app/app/shell.tsx`, `lib/modules.ts` | Hiện nhãn tiếng Việt (`m.vi`): Thu chi, Kế hoạch tài chính, Chia tiền, Tài sản, Hộp thư giao dịch, Kết nối ngân hàng, Phân tích nhà đất, Trợ lý tài chính AI. Trang Thêm bỏ dòng tên tiếng Anh |
-| Bảng giá nói "Hôm nay bạn dùng được… Vioi Plus" và có nút mua, trong khi Plus chỉ mua qua StoreKit và app iPhone chưa lên App Store | `(site)/pricing/page.tsx` | Tiêu đề theo brief; nhãn "Chưa mở đăng ký" trên thẻ Plus; "mở bán" → "mở đăng ký"; chỉ giữ nút "Bắt đầu miễn phí". Giá không đổi |
+| Bảng giá nói "Hôm nay bạn dùng được… Vioi Plus" và có nút mua, trong khi Plus chỉ mua qua StoreKit và app iPhone chưa lên App Store | `(site)/pricing/page.tsx` | Tiêu đề theo brief; theo quyết định A1, thẻ Plus ghi "đăng ký trong ứng dụng Vioi trên iPhone"; không có nút mua trên web vì chưa có luồng mua ngoài app iOS. Giá không đổi |
 | Mô tả App Store (vi, en-US) nói app iPhone đặt được ngân sách, có lịch trả nợ chi tiết, hiện VietQR | `apps/ios/fastlane/metadata` | Viết lại theo đúng tính năng app iPhone |
-| Mô tả Google Play nói nhiều tính năng app Android chưa có (app mới là màn chào) | `apps/android/fastlane/metadata` | **Chưa viết lại**: chỉ sửa chính tả. Phải viết lại trước khi đăng (KNOWN_ISSUES) |
+| Mô tả Google Play nói nhiều tính năng app Android chưa có (app mới là màn chào) | `apps/android/fastlane/metadata` | Viết lại theo quyết định A8: chỉ nói màn hình chào mừng, phần còn lại "Sắp ra mắt trên Android" |
 
 ### P1 (66 chỗ trên web)
 
@@ -46,16 +46,11 @@ Thuật ngữ theo glossary: thời hạn (mục tiêu, khoản vay), tỷ giá 
 
 ### P3 (32 chỗ trên web)
 
-"&" → "và" ở tiêu đề; bỏ "nhé" dồn dập; "Mình đồng ý" → "Tôi đồng ý" ở ô đồng ý (chờ chủ dự án duyệt); dấu câu.
+"&" → "và" ở tiêu đề; bỏ "nhé" dồn dập; "Mình đồng ý" → "Tôi đồng ý" ở ô đồng ý (chủ dự án đã duyệt, tăng `CONSENT_VERSION`); dấu câu.
 
 ## Chưa xử lý
 
-Xem [LOCALIZATION_KNOWN_ISSUES.md](LOCALIZATION_KNOWN_ISSUES.md). Tóm tắt các việc chủ dự án cần quyết:
-- trạng thái Plus;
-- văn bản pháp lý và văn bản đồng ý;
-- mô tả Google Play;
-- tab "Kế hoạch" trên thanh tab di động;
-- các câu cam kết trong email ứng tuyển và tuyển dụng.
+Chủ dự án đã quyết toàn bộ mục A ngày 01/12/2026 (xem [LOCALIZATION_KNOWN_ISSUES.md](LOCALIZATION_KNOWN_ISSUES.md)). Còn mở: nút đăng ký Plus trên web chờ xác nhận app đã lên App Store; mục B và C.
 
 ## Kiến trúc chuỗi
 
