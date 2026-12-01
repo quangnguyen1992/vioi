@@ -165,6 +165,7 @@ export const tokens = {
   "font": {
     "family": {
       "sans": "\"Be Vietnam Pro\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+      "display": "Newsreader, \"Iowan Old Style\", Charter, Georgia, serif",
       "mono": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
       "ios": "SF Pro (system) with Dynamic Type",
       "android": "Be Vietnam Pro (bundled) or Roboto fallback"

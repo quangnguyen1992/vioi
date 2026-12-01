@@ -42,6 +42,9 @@ Source of truth for every Vioi surface: website, user console (web app), admin c
 | `brand/icons/*` | App icon (iOS 1024 square, the OS applies the mask), Android adaptive foreground and monochrome, favicon. |
 | `brand/png/*` | Raster exports (app icons, favicon, OG image, wordmark @4x). |
 
+### Construction (Editorial cut, v1.1, Dec 2026)
+Drawn letters, not a typeface: a **v** with a thick left stroke and a hairline right stroke, **i** stems with an angled flag cut at the top, an **o** with vertical stress (thin top and bottom, thick sides), and a round full stop that is the brand signature. Grid: 236 × 100, x-height 30–88. The full stop is lime-500 on light and lime-300 on dark; the letters follow the text colour. `brand/logo.svg` and `apps/web/app/(site)/wordmark.tsx` must keep the same geometry.
+
 ### Rules
 - **The dot is part of the name.** "vioi." is always lowercase with a trailing dot. In running text, write **Vioi** (capital V, no dot).
 - **Clear space:** at least the height of the "i" dot (9/100 of the logo height) on all sides. Use 2× on busy backgrounds.
@@ -92,6 +95,7 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 5. Typography
 
 - **Brand and web:** **Be Vietnam Pro**, designed for Vietnamese diacritics. Weights 400/500/600/700/800, self-hosted (`/fonts`, required by CSP `font-src 'self'`). Licence: SIL OFL.
+- **Display (public website only):** **Newsreader** 500 for h1/h2 on vioi.app marketing pages (Modern Editorial). Self-hosted by `next/font` at build, Vietnamese subset, SIL OFL. Token `font.family.display` / `--vi-font-display`. Site sizes: h1 54/1.12 (hero 64), h2 34/1.18, tracking −0.015em / −0.01em. The console, app and admin keep Be Vietnam Pro for every heading, and amounts are always Be Vietnam Pro tabular.
 - **iOS:** SF Pro (system) with Dynamic Type. Use Be Vietnam Pro only for marketing headlines inside the app.
 - **Android:** Be Vietnam Pro bundled, scaled with `sp`.
 - **Numbers:** always `font-variant-numeric: tabular-nums` for amounts and tables.
@@ -118,7 +122,7 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 6. Layout, shape, elevation
 
 - **Spacing:** 4-pt base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- **Radius:** 8 (inputs, chips) · 12 (tiles, nav items) · 16 (small cards) · 20 (cards) · 24–36 (hero panels) · pill (buttons).
+- **Radius:** 8 (inputs, chips) · 12 (tiles, nav items) · 16 (small cards) · 20 (cards) · 24–36 (hero panels) · pill (buttons). The public website (`.site`) uses tighter editorial corners: 4 · 8 · 12 (cards, panels) · 16 (largest), buttons 6.
 - **Grid:** web max width 1200 (marketing), 1100 (console content), 1440 (admin). 12 columns, 24 px gutters. Mobile gutter 16 px.
 - **Touch targets:** at least 44×44 pt (iOS) and 48×48 dp (Android).
 - **Elevation:** prefer borders over shadows. Shadows only for floating elements (`shadow.md` for menus, `shadow.lg` for hero mockups).

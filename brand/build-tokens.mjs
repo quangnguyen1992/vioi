@@ -19,7 +19,7 @@ for (const [k, v] of Object.entries(t.radius)) root.push(`--vi-radius-${k}:${v}p
 for (const [k, v] of Object.entries(t.shadow)) root.push(`--vi-shadow-${k}:${v}`);
 for (const [k, v] of Object.entries(t.motion.duration)) root.push(`--vi-duration-${k}:${v}ms`);
 for (const [k, v] of Object.entries(t.motion.easing)) root.push(`--vi-ease-${k}:${v}`);
-root.push(`--vi-font-sans:${t.font.family.sans}`, `--vi-font-mono:${t.font.family.mono}`);
+root.push(`--vi-font-sans:${t.font.family.sans}`, `--vi-font-display:${t.font.family.display}`, `--vi-font-mono:${t.font.family.mono}`);
 for (const [k, s] of Object.entries(t.font.scale)) root.push(`--vi-text-${kebab(k)}:${s.weight} ${s.size / 16}rem/${s.line} var(--vi-font-sans)`, `--vi-tracking-${kebab(k)}:${s.tracking}em`);
 t.dataviz.categorical.forEach((c, i) => root.push(`--vi-viz-${i + 1}:${c}`));
 const sem = m => Object.entries(t.semantic[m]).map(([k, v]) => `--vi-${kebab(k)}:${v}`).join(';');

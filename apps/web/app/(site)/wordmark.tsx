@@ -1,10 +1,11 @@
-// The Vioi wordmark; the letters take the text colour, the dot stays lime (the brand signature).
+// The Vioi wordmark (Modern Editorial cut: thick/thin v, flag-cut i, vertical-stress o). The letters take the text
+// colour, the full stop stays lime (the brand signature). Geometry matches brand/logo.svg.
 export function Wordmark({ height = 28 }: { height?: number }) {
   return (
-    <svg viewBox="0 0 240 100" height={height} role="img" aria-label="Vioi" className="wordmark">
-      <g fill="currentColor"><path d="M8 29h18l15 43 15-43h18L49 88H33z" /><rect x="84" y="29" width="16" height="59" rx="3" /><circle cx="92" cy="13" r="9" />
-        <path fillRule="evenodd" d="M143 27a31 31 0 1 0 0 62 31 31 0 0 0 0-62zm0 15a16 16 0 1 1 0 32 16 16 0 0 1 0-32z" /><rect x="185" y="29" width="16" height="59" rx="3" /><circle cx="193" cy="13" r="9" /></g>
-      <circle cx="222" cy="80" r="9" className="dot" />
+    <svg viewBox="0 0 236 100" height={height} role="img" aria-label="Vioi" className="wordmark">
+      <g fill="currentColor"><path d="M4.4 30h19.6l22 49 18-49h8L47 90h-8z" /><path d="M84 36l16-6v58H84z" /><circle cx="92" cy="13" r="8.5" />
+        <path fillRule="evenodd" d="M143 28.5a30 30.5 0 1 0 0 61 30 30.5 0 0 0 0-61zm0 8.5a15 22 0 1 1 0 44 15 22 0 0 1 0-44z" /><path d="M183 36l16-6v58h-16z" /><circle cx="191" cy="13" r="8.5" /></g>
+      <circle cx="221" cy="79.5" r="9" className="dot" />
     </svg>
   );
 }
