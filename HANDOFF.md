@@ -4,6 +4,13 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12 (tiếp): Design Kit v2, lát 5 (M05 Danh mục tài sản, M09 Khả năng mua & vay). Chưa push, chưa deploy
+- `app/app/tai-san/page.tsx` làm lại theo M05: thẻ forest "Tài sản ròng ước tính" có nút ẩn số và thanh cơ cấu theo loại (số thật, có danh sách % bằng chữ đi kèm, không có biểu đồ mẫu); hai thẻ Tổng tài sản / Tổng nợ; "Bạn đang sở hữu" nhóm theo loại, ô màu pastel, số mục và tổng nhóm (tính bằng `netWorth` của finance-core trên trình duyệt; nhóm toàn mục chưa có giá trị hiện "Chưa có giá trị", không hiện 0); mục đang theo dõi tách thành phần riêng, không tính vào tài sản ròng. Khoản vay, lịch trả và hai form giữ nguyên.
+- Màn mới `/app/tai-san/kha-nang-mua` (M09): tính bằng `affordability()` của finance-core ngay trên máy, không gửi dữ liệu đi. Hiện trả góp/tháng, còn lại/tháng, tỷ lệ trả nợ, kịch bản lãi +3 điểm, tình trạng (dưới 35% / 35–50% / áp lực). Luôn ghi rõ không phải thẩm định hay cam kết cho vay, chưa gồm chi phí sở hữu. Đường vào: link dưới phần Khoản vay (chưa có mục riêng trong `lib/modules.ts`).
+- Nút "Xoá"/"Lịch trả" trong danh sách tăng lên cao 44px (trước là 32px) cho đúng quy tắc chạm, có hiệu lực ở mọi trang dùng `ul.list`.
+- Kiểm tra: typecheck, 40 test web, `next build` qua. Trình duyệt với DB dev và dữ liệu giả: 320/390/1440px, sáng và tối, không tràn ngang, không lỗi console. Số trả góp đối chiếu độc lập bằng công thức annuity (19.574.755 ₫ và 23.858.952 ₫ cho 2,1 tỷ, 9,5%, 20 năm) khớp. Đã có reviewer độc lập; đã sửa: gõ "0" ở ô tuỳ chọn bị báo lỗi, ô bắt buộc sai định dạng không báo lỗi, số năm hiển thị nguyên văn, câu trống mời thêm tài sản với vai trò chỉ xem.
+- Chưa làm: M06–M08 (Property Intelligence, sổ đỏ) vì chưa có backend/dữ liệu; điền sẵn thu nhập từ dữ liệu thu chi cho M09.
+
 ### Phiên 01/12 (tiếp): áp hướng B cho mọi giao diện
 - **Đã deploy production (chủ dự án cho phép trong phiên này, "Cấp quyền cho Claude"):** https://vioi.app, deploy `vioi-hbjgdnna8` (commit `417f7e2`), không có migration mới. Sau deploy: `/` và `/careers` trả 200, `/v1/me` trả 401, URL lạ trả 404 (trang 404 mới); `/icon.svg` là logo mới, `/opengraph-image.png` và `/apple-icon.png` trả 200; trang chủ có wordmark viewBox 236. Nhánh đã push lên origin.
 - Chủ dự án yêu cầu "update lại vào web và tca các giao diện" (qua phiên chính). Đã áp cho: app sau đăng nhập, console admin (gồm `/admin/ung-vien`), trang đăng nhập/OTP, trang 404 mới (`app/not-found.tsx`), template email (`apps/api/src/email/layout.ts`: tiêu đề serif, chấm lime-300, bo 12/6), icon app iOS (`AppIcon.appiconset/icon-1024.png`) và Android (`ic_launcher_foreground.png`). Banner blog không có logo nên không đổi.

@@ -92,7 +92,7 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 button.link { background: none; border: 0; padding: 0 4px; min-height: 32px; color: var(--vi-text-muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 button.link:hover { color: var(--vi-text-strong); background: none; }
 /* row actions: compact, quieter than form buttons */
-ul.list button.ghost, table button.ghost, .row > .num + button.ghost { min-height: 32px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+ul.list button.ghost, table button.ghost, .row > .num + button.ghost { min-height: 44px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
 
 .alert, .note { border-radius: 12px; padding: 12px 16px; font-size: 14px; }
 .alert { background: var(--vi-negative-bg); color: var(--vi-negative); }
@@ -589,3 +589,26 @@ a.ov-kpi:hover { box-shadow: var(--vi-shadow-sm); }
   .recon-sum dd { margin: 0; }
 }
 .recon .small-btn { margin-top: 8px; min-height: 36px; font-size: 13px; }
+
+/* Tài sản (M05): net worth hero with the mix by kind, groups with a pastel tile */
+.ts-mix { margin: 0; display: grid; gap: 12px; align-content: start; }
+.ts-mix .label { font-size: 13px; color: var(--c-moment-muted); }
+.ts-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.ts-bar .tile { width: auto; height: 100%; border-radius: 0; min-width: 4px; }
+.ts-mix ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ts-mix li { display: flex; align-items: center; gap: 10px; color: var(--c-moment-text); font-size: 15px; }
+.ts-mix li .tile { width: 12px; height: 12px; border-radius: 4px; }
+.ts-mix li .num { margin-left: auto; font-weight: 600; }
+.ts-mix-empty { margin: 0; align-self: end; color: var(--c-moment-muted); font-size: 14px; max-width: 34ch; }
+.ts-group + .ts-group { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--vi-border); }
+.ts-ghead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-bottom: 4px; }
+.ts-ghead .num { font-weight: 600; }
+/* Khả năng mua (M09): form beside the result, butter stress card */
+.ka { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+@media (max-width: 860px) { .ka { grid-template-columns: minmax(0, 1fr); } }
+.ka-stress { background: var(--tile-butter); border-color: transparent; color: var(--tile-ink); }
+.ka-stress p { margin: 0 0 8px; } .ka-stress p:last-child { margin: 0; }
+/* the hero is forest in both themes, so its swatches keep the light pastels */
+.ts-mix .tile.lime { background: var(--vi-lime-100); } .ts-mix .tile.sky { background: var(--vi-sky-200); } .ts-mix .tile.butter { background: var(--vi-butter-200); }
+.ts-mix .tile.peach { background: var(--vi-terracotta-200); } .ts-mix .tile.lavender { background: #E1DEF5; } .ts-mix .tile.sage { background: var(--vi-sage-200); }
+@media (max-width: 420px) { .ts-kpis { grid-template-columns: minmax(0, 1fr); } }
