@@ -4,8 +4,9 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
-### Phiên 01/12 đêm: website (tính năng, blog, banner), tuyển dụng, đồng bộ VNIS CRM. Chưa push, chưa deploy
-- **Cần chủ dự án duyệt trước khi deploy:** đọc lại nội dung 3 tin tuyển dụng (`content/jobs.json`), các bài blog (`lib/posts.ts`) và trang tính năng (`lib/feature-pages.ts`). Tin tuyển dụng ghi lương "Thoả thuận", không bịa con số.
+### Phiên 01/12 đêm: website (tính năng, blog, banner), tuyển dụng, đồng bộ VNIS CRM. Đã deploy, chưa push
+- **Đã deploy production (chủ dự án duyệt 01/12, "Duyệt. Làm tất"):** https://vioi.app, deploy `vioi-r6l6jdso4` (commit `cbd5c49`). Build đã áp **migration 0015** (15 migration). Sau deploy: `/`, `/tinh-nang`, `/blog`, `/careers`, `/careers/software-developer` (có JobPosting), `/privacy`, `/admin/ung-vien` trả 200; `/v1/me` 401; `/cron/jobs` không có secret trả 404; apply với job lạ trả 404 `unknown_job`. Chưa nộp hồ sơ thật trên production. Ghi chú: `apps/web` không có route `/health` (dòng "Route sức khoẻ: `/health`" bên dưới là của bản alpha cũ).
+- Nội dung (chủ dự án đã duyệt cùng deploy): đọc lại nội dung 3 tin tuyển dụng (`content/jobs.json`), các bài blog (`lib/posts.ts`) và trang tính năng (`lib/feature-pages.ts`). Tin tuyển dụng ghi lương "Thoả thuận", không bịa con số.
 - **Website:** trang `/tinh-nang` và `/tinh-nang/[slug]`, blog có banner tự sinh (`app/(site)/banner.tsx`, SVG theo seed, không tốn ảnh), link Facebook https://www.facebook.com/vioiapp ở chân trang, sitemap cập nhật. Dữ liệu trang tính năng ở `lib/feature-pages.ts` (`lib/features.ts` là của app shell, đừng ghi đè).
 - **Tuyển dụng:** `/careers` và `/careers/[slug]` (JobPosting schema). Form gửi `POST /v1/site/apply`: link CV (không upload), có honeypot, rate limit `site.ip`/`site.email` và thêm `site.apply.all` 30/giờ toàn site.
 - **Email (gửi từ hello@):** `apply-received` cho ứng viên (kèm FB và vioi.app), `apply-new` báo hello@vioi.app (không chứa liên hệ ứng viên, giới hạn 60/giờ), `apply-followup` ngày 3 nếu hồ sơ còn mới/đang sàng lọc, `apply-update` khi đổi trạng thái.
