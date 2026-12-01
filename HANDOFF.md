@@ -2,8 +2,9 @@
 
 > Cho chủ dự án: file này giúp một tài khoản Claude Code khác (cùng máy) tiếp tục ngay mà không cần hỏi lại. Phần tóm tắt tiếng Việt ở đầu, chi tiết kỹ thuật tiếng Anh ở dưới.
 
-## Trạng thái mới nhất (30/11/2026, khuya), đọc phần này trước
-- **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups` (chưa push, chưa merge `main`).
+## Trạng thái mới nhất (01/12/2026), đọc phần này trước
+- **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-m2`, nhánh `feat/m3-assets-groups`. **Đã push** (chủ dự án yêu cầu 30/11) và đã mở **PR #1 vào `main`**: https://github.com/quangnguyen1992/vioi/pull/1 (chưa merge).
+- **CI của PR #1 chưa chạy:** GitHub không khởi động job vì lỗi thanh toán hoặc hết hạn mức chi tiêu của Actions. Chủ dự án cần sửa ở GitHub > Settings > Billing & plans, rồi bấm Re-run all jobs. Không merge khi CI chưa xanh. Chỉ chủ dự án merge.
 - **Production web:** https://vioi.app, deploy `vioi-qq33pa1j8`. Migration **0001–0014** đã áp. Lệnh deploy, chạy từ gốc repo: `vercel deploy --prod --yes --scope vnis-group -A apps/web/vercel.json`. Route sức khoẻ: `/health`. Lần deploy này đã nạp `ANTHROPIC_API_KEY` và `VIOI_UNSUBSCRIBE_SECRET`, nên gợi ý AI chạy thật trên production (người dùng phải bật).
 - **iOS / ASC:** build TestFlight **263341514** đã gắn vào phiên bản 1.0.0 (PREPARE_FOR_SUBMISSION, encryption=false). Paid Apps Agreement, ngân hàng (VND) và thuế đã **Active**. Chạy fastlane phải có `LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8`.
 - **Hai gói Plus:** API báo MISSING_METADATA nhưng web ASC hiện "Prepare for Submission" và không đánh dấu thiếu gì (ảnh chủ dự án gửi 30/11). Ảnh review của cả hai gói là COMPLETE qua API (thumbnail gói tháng trên web hiện trống, có thể chỉ do tải chậm). Banner ASC: gói đầu tiên phải nộp cùng một phiên bản app, nên bước tiếp theo là bấm **Add for Review** ở trang nhóm Vioi Plus rồi nộp cùng 1.0.0.
@@ -24,8 +25,8 @@
   - Ngày hết hạn Plus chưa tính grace period và billing retry. Hạn mức AI đếm cả lượt lỗi. `billing_apple_notify` chưa tách vai trò DB.
   - Intent Siri/Phím tắt (`AddExpenseIntent`) có trong build nhưng chưa có `AppShortcutsProvider`; website chưa nhắc đến nó. Nêu lên website sau khi app lên App Store.
   - Email mới chỉ gửi thật mã đăng nhập; chưa có webhook bounce.
-- **Tự phê bình:** lần đầu viết trang tính năng tôi ghi "dùng được trên web và iPhone" khi app chưa phát hành, và để Plus mang nhãn "Có ngay". Reviewer bắt được, đã sửa trước khi deploy. Bài học: đối chiếu từng câu "có ngay" với trạng thái phát hành thật, không chỉ với code.
-- **Quy tắc giữ nguyên:** không ghi hay echo secret; không `git stash` trần; không sửa migration đã áp; không push; chỉ dữ liệu giả lập; reviewer là agent Claude; không nêu tính năng chưa làm; báo cáo bằng tiếng Việt.
+- **Tự phê bình:** lần đầu viết trang tính năng tôi ghi "dùng được trên web và iPhone" khi app chưa phát hành, và để Plus mang nhãn "Có ngay". Reviewer bắt được, đã sửa trước khi deploy. Bài học: đối chiếu từng câu "có ngay" với trạng thái phát hành thật, không chỉ với code. Mô tả PR #1 ghi "mỗi chặng đều được agent Claude review": các chặng M1–M7 cũ có lúc review bằng Codex (xem `docs/reviews/`), nên câu đó chưa chính xác hẳn; nên sửa thành "được review độc lập (Codex hoặc agent Claude)".
+- **Quy tắc giữ nguyên:** không ghi hay echo secret; không `git stash` trần; không sửa migration đã áp; chỉ push khi chủ dự án bảo, không bao giờ merge hay force-push; chỉ dữ liệu giả lập; reviewer là agent Claude; không nêu tính năng chưa làm; báo cáo bằng tiếng Việt.
 
 ---
 
