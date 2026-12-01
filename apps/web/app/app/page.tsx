@@ -5,19 +5,52 @@
 // (computed in SQL on whole đồng); lib/insights.ts only adds, compares and divides what was recorded.
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { api, type Account, type Calendar, type Report, type Summary } from '../../lib/api.ts';
+import { api, type Account, type Calendar, type Report, type SplitGroup, type SplitGroupRow, type Summary } from '../../lib/api.ts';
 import { rankTone } from '../../lib/categories.ts';
-import { compact, currentMonth, monthLabel, shiftMonth, today, vnd } from '../../lib/format.ts';
+import { compact, currentMonth, longDate, monthLabel, shiftMonth, today, vnd } from '../../lib/format.ts';
 import { money as fmt } from '../../lib/fx.ts';
 import { useHousehold } from '../../lib/household.tsx';
-import { cashflow, change, cumulative, dayOfMonth, daysIn, pace, perDayLeft, recurring, type Recurring } from '../../lib/insights.ts';
-import { Icon } from './icons.tsx';
-import { CatTile } from './thu-chi/parts.tsx';
+import { cashflow, change, cumulative, dayOfMonth, daysIn, pace, perDayLeft, recurring, splitTotals, type Recurring } from '../../lib/insights.ts';
+import { Icon, type Glyph } from './icons.tsx';
+import { ModuleLink } from './shell.tsx';
+import { CatTile, EntryList } from './thu-chi/parts.tsx';
 
 interface Data { s: Summary; prev: Summary; cal: Calendar[]; reports: Report[]; accounts: Account[] }
+type Splits = ReturnType<typeof splitTotals>;
+
+const QUICK: { href: string; label: string; icon: Glyph; tile: string }[] = [
+  { href: '/app/thu-chi#ghi', label: 'Ghi thu chi', icon: 'plus', tile: 'lime' },
+  { href: '/app/tai-san', label: 'Tài sản', icon: 'home', tile: 'sky' },
+  { href: '/app/chia-tien', label: 'Chia tiền', icon: 'users', tile: 'butter' },
+  { href: '/app/ke-hoach#ngan-sach', label: 'Ngân sách', icon: 'target', tile: 'sage' },
+];
+
+/** Friends' balances across open groups. Optional: if it fails the card says so, the rest of the page stands. */
+const SPLIT_GROUPS = 12;
+function useSplits(hid: string): Splits | 'error' | null {
+  // keyed by household so a switch never shows the previous book's figures, not even for one frame
+  const [v, setV] = useState<{ hid: string; value: Splits | 'error' } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const base = `/v1/households/${hid}/splits`;
+    api<{ groups: SplitGroupRow[] }>(base).then(async r => {
+      const open = r.groups.filter(g => !g.archived);
+      // one request per group, capped; a group that fails to load counts as unknown, not as settled
+      const got = await Promise.allSettled(open.slice(0, SPLIT_GROUPS).map(g => api<SplitGroup>(`${base}/${g.id}`)));
+      const rows = got.map(x => x.status === 'fulfilled'
+        ? { archived: x.value.group.archived, balances: x.value.balances, meId: x.value.participants.find(p => p.me)?.id ?? null }
+        : { archived: false, balances: null, meId: null });
+      const t = splitTotals(rows);
+      if (live) setV({ hid, value: { ...t, unknown: t.unknown + Math.max(0, open.length - SPLIT_GROUPS) } });
+    }).catch(() => { if (live) setV({ hid, value: 'error' }); });
+    return () => { live = false; };
+  }, [hid]);
+  return v && v.hid === hid ? v.value : null;
+}
 
 export default function Overview() {
-  const { hid, hidden, household } = useHousehold();
+  const { hid, hidden, setHidden, household } = useHousehold();
+  const splits = useSplits(hid);
   const [month, setMonth] = useState(currentMonth());
   const [d, setD] = useState<Data | null>(null), [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -38,7 +71,7 @@ export default function Overview() {
   const atNow = month >= currentMonth();
   return <>
     <header className="page-head">
-      <div><p className="eyebrow">{household.name}</p><h1>Tổng quan</h1></div>
+      <div><p className="eyebrow">{longDate(today())} · {household.name}</p><h1>Tổng quan</h1><p className="ov-greet">Chúc bạn một ngày vui vẻ.</p></div>
       <div className="stepper" role="group" aria-label="Chọn tháng">
         <button type="button" className="icon-btn" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Tháng trước"><Icon name="chevronLeft" size={18} /></button>
         <strong aria-live="polite">{monthLabel(month)}</strong>
@@ -46,11 +79,11 @@ export default function Overview() {
       </div>
     </header>
     {error && <p role="alert" className="alert">{error}</p>}
-    {!d ? !error && <div className="ov-skeleton" aria-busy="true"><div className="card month" /><div className="card" /><div className="card" /></div> : <Board d={d} month={month} hidden={hidden} />}
+    {!d ? !error && <div className="ov-skeleton" aria-busy="true"><div className="card month" /><div className="card" /><div className="card" /></div> : <Board d={d} month={month} hidden={hidden} onHide={() => setHidden(!hidden)} splits={splits} />}
   </>;
 }
 
-function Board({ d, month, hidden }: { d: Data; month: string; hidden: boolean }) {
+function Board({ d, month, hidden, onHide, splits }: { d: Data; month: string; hidden: boolean; onHide: () => void; splits: Splits | 'error' | null }) {
   const { s, prev, cal, reports, accounts } = d;
   const m = (n: number, sign = false) => vnd(n, { hidden, sign });
   const now = today(), day = dayOfMonth(month, now), isNow = month === now.slice(0, 7);
@@ -62,14 +95,16 @@ function Board({ d, month, hidden }: { d: Data; month: string; hidden: boolean }
   const before = new Map(prev.categories.map(c => [c.accountId, c.amount]));
   const top = s.categories.filter(c => c.type === 'expense' && c.amount > 0).sort((a, b) => b.amount - a.amount);
   const used = s.income > 0 ? Math.round(s.expense * 100 / s.income) : null;
+  // the reversal may fall outside the five shown, so strike from the whole month; foreign fx legs are shown via their VND leg
+  const reversedIds = useMemo(() => new Set(cal[3]!.entries.map(e => e.reverses_entry_id).filter((x): x is string => !!x)), [cal]);
+  const recent = useMemo(() => cal[3]!.entries.filter(e => e.fx?.role !== 'foreign').sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)).slice(0, 5), [cal]);
 
   return <div className="ov">
     <section className="card month ov-hero" aria-label={`Thu chi ${monthLabel(month)}`}>
+      <button type="button" className="ov-eye" onClick={onHide} aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'}>
+        <Icon name={hidden ? 'eye' : 'eyeOff'} size={20} /></button>
       <div className="ov-figures">
         <div className="stat lead"><div className="label">{isNow ? 'Còn lại tháng này' : `Còn lại ${monthLabel(month).toLowerCase()}`}</div><div className={`value ${s.net < 0 ? 'neg' : ''}`}>{m(s.net, true)}</div></div>
-        {left && (left.daysLeft > 1
-          ? <p className="ov-left">Có thể chi khoảng <strong className="num">{m(left.perDay)}</strong> mỗi ngày trong {left.daysLeft} ngày còn lại</p>
-          : <p className="ov-left">Hôm nay là ngày cuối tháng, bạn còn <strong className="num">{m(left.perDay)}</strong></p>)}
         {isNow && s.net < 0 && <p className="ov-left">Tháng này đã chi nhiều hơn thu {m(-s.net)}</p>}
         <dl className="ov-io">
           <div><dt>Thu</dt><dd className="num">{m(s.income)}</dd></div>
@@ -78,6 +113,32 @@ function Board({ d, month, hidden }: { d: Data; month: string; hidden: boolean }
         </dl>
       </div>
       <PaceChart cur={cur} last={last} day={day} hidden={hidden} pace={p} isNow={isNow} />
+    </section>
+
+    <nav className="ov-quick" aria-label="Thao tác nhanh">
+      {QUICK.map(q => <ModuleLink key={q.href} href={q.href}><span className={`tile ${q.tile}`}><Icon name={q.icon} /></span><span>{q.label}</span></ModuleLink>)}
+    </nav>
+
+    <div className="ov-kpis">
+      <div className="card ov-kpi lime">
+        {isNow && left ? <><span className="label">Có thể chi mỗi ngày</span><strong className="num">{m(left.perDay)}</strong>
+            <span className="muted small">{left.daysLeft > 1 ? `trong ${left.daysLeft} ngày còn lại của tháng` : 'Hôm nay là ngày cuối tháng'}</span></>
+          : isNow && s.income === 0 ? <><span className="label">Có thể chi mỗi ngày</span><strong>Chưa tính được</strong>
+            <span className="muted small">Ghi khoản thu của tháng để Vioi chia đều số còn lại theo ngày</span></>
+          : isNow ? <><span className="label">Còn lại tháng này</span><strong className={`num${s.net < 0 ? ' neg' : ''}`}>{m(s.net, true)}</strong>
+            <span className="muted small">{s.net < 0 ? 'Đã chi nhiều hơn thu, chưa còn khoản để chia theo ngày' : 'Đã chi vừa đúng bằng số thu'}</span></>
+          : <><span className="label">Còn lại cuối tháng</span><strong className={`num${s.net < 0 ? ' neg' : ''}`}>{m(s.net, true)}</strong><span className="muted small">{monthLabel(month)}</span></>}
+      </div>
+      <Link className="card ov-kpi" href="/app/chia-tien">
+        <span className="label">Chia tiền</span>
+        <SplitKpi v={splits} hidden={hidden} />
+      </Link>
+    </div>
+
+    <section className="card" aria-labelledby="rc-h">
+      <div className="row between"><h2 id="rc-h">{isNow ? 'Gần đây' : `Giao dịch cuối ${monthLabel(month).toLowerCase()}`}</h2>{recent.length > 0 && isNow && <ModuleLink className="ov-more" href="/app/thu-chi#lich">Xem tất cả<Icon name="chevronRight" size={16} /></ModuleLink>}</div>
+      <EntryList entries={recent} reversedIds={reversedIds} accounts={accounts} hidden={hidden}
+        empty={<div className="empty"><span>{isNow ? 'Tháng này chưa có giao dịch nào.' : 'Tháng này không có giao dịch nào.'}</span>{isNow && <ModuleLink href="/app/thu-chi#ghi">Ghi khoản đầu tiên</ModuleLink>}</div>} />
     </section>
 
     <div className="ov-row wide">
@@ -147,6 +208,22 @@ function Board({ d, month, hidden }: { d: Data; month: string; hidden: boolean }
       </section>
     </div>
   </div>;
+}
+
+function SplitKpi({ v, hidden }: { v: Splits | 'error' | null; hidden: boolean }) {
+  if (v === null) return <><strong className="num muted">…</strong><span className="muted small">Đang tải</span></>;
+  if (v === 'error') return <><strong>Chưa tải được</strong><span className="muted small">Mở Chia tiền để xem</span></>;
+  const note = v.unknown > 0 ? ` · ${v.unknown} nhóm chưa tính được` : '';
+  if (v.owed === 0 && v.owe === 0) {
+    if (v.unknown > 0) return <><strong>Chưa tính hết</strong><span className="muted small">{v.unknown} nhóm chưa tính được, mở Chia tiền để xem</span></>;
+    if (v.open === 0) return <><strong>Chưa có nhóm</strong><span className="muted small">Chia tiền ăn, chuyến đi với bạn bè</span></>;
+    return <><strong>Đã xong hết</strong><span className="muted small">Không ai nợ ai</span></>;
+  }
+  return <>
+    {v.owed > 0 && <span className="ov-kpi-line"><span className="muted small">Bạn được nhận</span><strong className="num pos">{vnd(v.owed, { hidden })}</strong></span>}
+    {v.owe > 0 && <span className="ov-kpi-line"><span className="muted small">Bạn cần trả</span><strong className="num">{vnd(v.owe, { hidden })}</strong></span>}
+    <span className="muted small">{v.open} nhóm đang mở{note}</span>
+  </>;
 }
 
 const PW = 520, PH = 200, PX = 4, PT = 16, PB = 26;

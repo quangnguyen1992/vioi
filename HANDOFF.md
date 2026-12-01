@@ -4,6 +4,31 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12 tối: Design Kit v2, lát 2 (M01 Đăng nhập, M02 Tổng quan), chưa push
+- Lưu ý: trong kit, M01 = Đăng nhập & Passkey, M02 = Tổng quan (không phải Home/Money).
+- **M01 `/app/dang-nhap`:**
+  - Wordmark, mascot Vivi (`app/app/vivi.tsx`, vẽ theo màu theme, chỉ trang trí), lời chào, đăng nhập bằng email OTP như cũ.
+  - Thẻ "Tiền của bạn. Dữ liệu của bạn." dùng đúng câu đã có trên site.
+  - Có link Điều khoản và Quyền riêng tư; ô nhập mã tự focus.
+  - **Không vẽ nút Passkey, Apple, Google** vì chưa có (chờ quyết định IdP B1). Trang chỉ ghi "Hiện Vioi chỉ hỗ trợ đăng nhập bằng email."
+- **M02 `/app`:**
+  - Thêm ngày tiếng Việt (`longDate`), lời chào và nút ẩn số tiền ngay trên thẻ lớn.
+  - 4 thao tác nhanh: Ghi thu chi, Tài sản, Chia tiền, Ngân sách. Không có Nhà đất hay Hỏi Vioi vì chưa có màn hình.
+  - Hai thẻ số liệu:
+    - "Có thể chi mỗi ngày": xử lý riêng các trường hợp chưa có thu, thu = chi, chi > thu, và tháng cũ.
+    - "Chia tiền": `splitTotals`. Nhóm lỗi, không có "tôi" hoặc số ngoài khoảng an toàn được tính là "chưa tính được", không coi là 0. Tối đa 12 nhóm, dùng `allSettled`, gắn theo household.
+  - Danh sách "Gần đây": 5 giao dịch của tháng đang chọn; đánh dấu đảo bút toán theo cả tháng.
+  - Phần cũ giữ nguyên: dòng tiền, tài sản ròng, chi nhiều nhất, ngân sách, định kỳ, mục tiêu.
+  - **Chưa làm:** biểu đồ tài sản ròng theo thời gian (1M/3M/1Y/All) như trong kit, vì API chưa có lịch sử tài sản ròng. Không tự suy ngược từ dòng tiền vì dễ sai khi có tỷ giá hoặc định giá lại. Cần endpoint snapshot.
+  - **Chưa làm:** gộp tài sản nhập tay (`/assets`) vào tài sản ròng ở Tổng quan, vì có nguy cơ tính trùng với ví tiền gửi.
+- **Kiểm tra:**
+  - Web: 38 test qua; typecheck sạch; `next build` qua.
+  - Đã xem trên trình duyệt, với dữ liệu giả lập (thu chi và nhóm "Đà Lạt cuối tuần"), ở các cỡ 320, 375 và 1280, cả sáng lẫn tối.
+  - Đăng nhập OTP chạy hết vòng.
+  - Bật ẩn số tiền không còn số nào lộ ra; tháng trước hiển thị đúng nhãn.
+  - Review bằng agent Claude ra 11 điểm (5 vừa, 6 nhẹ); đã sửa hết, trừ việc chưa xét `calendar.truncated` (tháng trên 500 giao dịch).
+- **Ý cho lát sau:** endpoint `GET /splits/summary` để khỏi gọi từng nhóm.
+
 ### Phiên 01/12 chiều: Design Kit v2, lát 1 (khung điều hướng console), chưa push
 - **Tài liệu thiết kế chính mới:** `design/ui-kit-v2/` (giải nén từ Vioi_UI_Design_Kit_v2.0.zip). Đọc `CLAUDE-UI-IMPLEMENTATION-PROMPT.md` trước. HTML trong kit chỉ là tham chiếu, không copy; dựng component dùng lại được.
 - **Đã làm (web console):**

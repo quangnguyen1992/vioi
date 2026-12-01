@@ -63,3 +63,21 @@ test('recurring needs three months, similar amounts, and skips reversals', () =>
   // amounts more than 10% apart do not count as the same bill
   assert.equal(recurring([months[0]!, months[1]!, { month: '2026-10', entries: [e('c2', '2026-10-05', 300_000)] }], new Set([E])).length, 0);
 });
+
+test('splitTotals: my side across open groups; unknown balances are not zero', async () => {
+  const { splitTotals } = await import('../lib/insights.ts');
+  assert.deepEqual(splitTotals([
+    { archived: false, meId: 'a', balances: { a: 250_000, b: -250_000 } },
+    { archived: false, meId: 'a', balances: { a: -40_000, c: 40_000 } },
+    { archived: false, meId: 'a', balances: { a: 0, c: 0 } },
+    { archived: true, meId: 'a', balances: { a: 999 } },
+    { archived: false, meId: null, balances: { x: 5 } },
+    { archived: false, meId: 'a', balances: null },
+    { archived: false, meId: 'a', balances: { a: 1.5 } },
+  ]), { owed: 250_000, owe: 40_000, open: 3, unknown: 3 });
+  assert.deepEqual(splitTotals([
+    { archived: false, meId: 'a', balances: { a: Number.MAX_SAFE_INTEGER } },
+    { archived: false, meId: 'a', balances: { a: 1 } },
+  ]), { owed: Number.MAX_SAFE_INTEGER, owe: 0, open: 1, unknown: 1 });
+  assert.deepEqual(splitTotals([]), { owed: 0, owe: 0, open: 0, unknown: 0 });
+});

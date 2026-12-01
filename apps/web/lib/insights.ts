@@ -96,3 +96,20 @@ export function recurring(months: { month: string; entries: Entry[] }[], expense
   }
   return out.sort((a, b) => a.day - b.day);
 }
+
+/** Across open split groups, from my side: what others owe me and what I owe. A group that could not be loaded,
+ *  has no balances, has no "me" participant or holds an out-of-range figure is counted as unknown, never as zero.
+ *  `open` is every unarchived group I take part in. Whole đồng; the API already netted each group. */
+export function splitTotals(groups: { archived: boolean; balances: Record<string, number> | null; meId: string | null }[]):
+  { owed: number; owe: number; open: number; unknown: number } {
+  let owed = 0, owe = 0, open = 0, unknown = 0;
+  for (const g of groups) {
+    if (g.archived) continue;
+    const b = g.meId && g.balances ? g.balances[g.meId] ?? 0 : null;
+    if (b === null || !Number.isSafeInteger(b)) { unknown++; continue; }
+    const o = b > 0 ? owed + b : owed, w = b < 0 ? owe - b : owe;
+    if (!Number.isSafeInteger(o) || !Number.isSafeInteger(w)) { unknown++; continue; }
+    owed = o; owe = w; open++;
+  }
+  return { owed, owe, open, unknown };
+}

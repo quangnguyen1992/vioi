@@ -51,3 +51,10 @@ test('pickHousehold: remembered if still a member, else personal, else first, el
   assert.equal(pickHousehold([hs[0]!], null)!.id, 'g');
   assert.equal(pickHousehold([], null), null);
 });
+
+test('longDate: Vietnamese weekday and day of month', async () => {
+  const { longDate } = await import('../lib/format.ts');
+  assert.equal(longDate('2026-12-01'), 'Thứ ba, 1 tháng 12');
+  assert.equal(longDate('2026-11-29'), 'Chủ nhật, 29 tháng 11');
+  assert.equal(longDate('2024-02-29'), 'Thứ năm, 29 tháng 2');
+});

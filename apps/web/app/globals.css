@@ -101,6 +101,20 @@ p.alert, p.note { margin: 0 0 20px; }
 .auth .brand { margin: 0 0 28px; }
 .auth h1 { font-size: 26px; margin-bottom: 20px; }
 .auth form { gap: 16px; }
+.signin .auth { text-align: left; }
+.signin .auth .brand { display: flex; justify-content: center; margin-bottom: 20px; }
+.signin .auth h1 { text-align: center; margin-bottom: 6px; }
+.auth-sub { text-align: center; color: var(--vi-text-muted); margin: 0 0 24px; }
+.vivi { display: block; margin: 0 auto 12px; color: var(--vi-text-strong); }
+.vivi-eye { fill: var(--vi-surface); } .vivi-smile { stroke: var(--vi-lime-300); } .vivi-dot { fill: var(--vi-sage-400); }
+.auth-go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; }
+.auth-trust { display: grid; gap: 4px; margin-top: 24px; padding: 14px 16px; border-radius: 16px; font-size: 14px;
+  background: color-mix(in srgb, var(--vi-lime-200) 40%, var(--vi-surface)); color: var(--vi-text); }
+.auth-trust strong { color: var(--vi-text-strong); }
+.auth-legal { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--vi-text-muted); }
+.auth-legal a { color: inherit; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .auth-trust { background: color-mix(in srgb, var(--vi-lime-400) 14%, var(--vi-surface)); } }
+:root[data-theme="dark"] .auth-trust { background: color-mix(in srgb, var(--vi-lime-400) 14%, var(--vi-surface)); }
 
 /* ---------- overview: the month card (the one rich moment) ---------- */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
@@ -352,9 +366,28 @@ p.alert, p.note { margin: 0 0 20px; }
 .ov-row { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 .ov-row.wide { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 .ov-row > .card { height: 100%; }
+.ov-greet { margin: 4px 0 0; color: var(--vi-text-muted); font-size: 15px; }
+.ov-hero { position: relative; }
+.ov-eye { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--c-moment-text); cursor: pointer; }
+.ov-eye:hover { background: color-mix(in srgb, var(--c-moment-text) 12%, transparent); }
+.ov-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ov-quick a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 18px; background: var(--vi-surface);
+  border: 1px solid var(--c-hair); color: var(--vi-text-strong); font-weight: 600; font-size: 14px; text-decoration: none;
+  transition: box-shadow var(--vi-duration-fast) var(--vi-ease-standard), transform var(--vi-duration-fast) var(--vi-ease-standard); }
+.ov-quick a:hover { box-shadow: var(--vi-shadow-sm); }
+.ov-quick a:active { transform: scale(.97); }
+.ov-kpis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.ov-kpi { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--vi-text-strong); }
+.ov-kpi.lime { background: var(--tile-lime); border-color: transparent; }
+.ov-kpi .label { font-size: 14px; color: var(--vi-text-muted); font-weight: 500; }
+.ov-kpi strong { text-align: left; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.ov-kpi-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ov-kpi-line strong { font-size: 22px; }
+a.ov-kpi:hover { box-shadow: var(--vi-shadow-sm); }
 .ov h2 { margin: 0 0 16px; font-size: 17px; }
 .ov .row.between { align-items: baseline; }
-.ov-more { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 500; color: var(--vi-text-muted); text-decoration: none; }
+.ov-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 13px; font-weight: 500; color: var(--vi-text-muted); text-decoration: none; }
 .ov-more:hover { color: var(--vi-text-strong); }
 .ov-skeleton { display: grid; gap: 20px; }
 .ov-skeleton .card { min-height: 180px; } .ov-skeleton .card.month { min-height: 300px; }
@@ -448,6 +481,16 @@ p.alert, p.note { margin: 0 0 20px; }
 }
 @media (max-width: 760px) {
   .ov-row { grid-template-columns: minmax(0, 1fr); }
+  .ov-hero .stat.lead { padding-right: 40px; }
+  .ov-quick { gap: 4px; }
+  .ov-quick a { flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 80px; padding: 4px 2px; background: transparent; border: 0;
+    font-size: 12.5px; text-align: center; line-height: 1.25; }
+  .ov-quick a:hover { box-shadow: none; }
+  .ov-quick .tile { width: 54px; height: 54px; border-radius: 20px; }
+  .ov-kpis { gap: 12px; }
+  .ov-kpi { padding: 16px; }
+  .ov-kpi strong { font-size: 20px; }
+  .ov-kpi-line strong { font-size: 18px; }
   .ov-figures .stat.lead .value { font-size: 34px; }
   .ov-io { gap: 20px; } .ov-io dd { font-size: 16px; }
 }
