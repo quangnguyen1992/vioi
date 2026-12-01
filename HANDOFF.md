@@ -25,7 +25,7 @@
   - Ngày hết hạn Plus chưa tính grace period và billing retry. Hạn mức AI đếm cả lượt lỗi. `billing_apple_notify` chưa tách vai trò DB.
   - Intent Siri/Phím tắt (`AddExpenseIntent`) có trong build nhưng chưa có `AppShortcutsProvider`; website chưa nhắc đến nó. Nêu lên website sau khi app lên App Store.
   - Email mới chỉ gửi thật mã đăng nhập; chưa có webhook bounce.
-- **Tự phê bình:** lần đầu viết trang tính năng tôi ghi "dùng được trên web và iPhone" khi app chưa phát hành, và để Plus mang nhãn "Có ngay". Reviewer bắt được, đã sửa trước khi deploy. Bài học: đối chiếu từng câu "có ngay" với trạng thái phát hành thật, không chỉ với code. Mô tả PR #1 ghi "mỗi chặng đều được agent Claude review": các chặng M1–M7 cũ có lúc review bằng Codex (xem `docs/reviews/`), nên câu đó chưa chính xác hẳn; nên sửa thành "được review độc lập (Codex hoặc agent Claude)".
+- **Tự phê bình:** lần đầu viết trang tính năng tôi ghi "dùng được trên web và iPhone" khi app chưa phát hành, và để Plus mang nhãn "Có ngay". Reviewer bắt được, đã sửa trước khi deploy. Bài học: đối chiếu từng câu "có ngay" với trạng thái phát hành thật, không chỉ với code. Mô tả PR #1 ban đầu ghi mọi chặng do agent Claude review, trong khi M1–M7 có lúc dùng Codex; đã sửa mô tả PR.
 - **Quy tắc giữ nguyên:** không ghi hay echo secret; không `git stash` trần; không sửa migration đã áp; chỉ push khi chủ dự án bảo, không bao giờ merge hay force-push; chỉ dữ liệu giả lập; reviewer là agent Claude; không nêu tính năng chưa làm; báo cáo bằng tiếng Việt.
 
 ---
