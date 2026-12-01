@@ -120,6 +120,9 @@ language plpgsql security definer set search_path = pg_catalog, pg_temp as $$
 declare n int; begin
   delete from public.job_applications where created_at < pg_catalog.now() - interval '12 months';
   get diagnostics n = row_count;
+  -- the applicant mails (address and name in vars) go with them
+  delete from public.mail_outbox where template in ('apply-received', 'apply-new', 'apply-followup', 'apply-update')
+     and created_at < pg_catalog.now() - interval '12 months';
   if n > 0 then insert into public.audit_events(action, target, meta) values ('retention.purge', 'job_applications', pg_catalog.jsonb_build_object('count', n)); end if;
   return n;
 end $$;

@@ -65,7 +65,7 @@ export function applicationRoutes(app: FastifyInstance, { db }: { db: Database }
       let mailed = false;
       // the applicant hears about every real change except back to 'new'; the admin may hold the mail with notify: false
       if (r.changed && r.status !== 'new' && b.notify !== false) {
-        await enqueueEmail(q, { to: r.email, template: 'apply-update', key: `apply:${r.ref}:status:${r.status}`,
+        await enqueueEmail(q, { to: r.email, template: 'apply-update', key: `apply:${r.ref}:status:${r.status}:${Date.now()}`,   // a status may come back later (screening again): mail it again
           vars: { name: r.name.slice(0, 60).trim(), ref: r.ref, job: r.job_title, status: r.status } });
         mailed = true;
       }

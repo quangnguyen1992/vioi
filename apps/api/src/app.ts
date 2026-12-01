@@ -44,7 +44,7 @@ export interface Deps {
   /** Opt-in AI category suggestions (ai.ts). Absent: quick input uses history and rules only. */
   categorizer?: Categorizer;
   /** Published job openings (slug -> title) that /v1/site/apply accepts. Absent: every application is refused. */
-  jobs?: Readonly<Record<string, string>>;
+  jobs?: Readonly<Record<string, string>> | (() => Readonly<Record<string, string>>);
   /** App Store signed-payload verifier (apple-store.ts). Absent: purchase endpoints answer 503. */
   storeVerifier?: StoreVerifier;
 }

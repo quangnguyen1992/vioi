@@ -19,9 +19,9 @@ const mailer = resend ? new ResendMailer({ ...resend, otpMinutes: Math.round(con
 const categorizer = anthropicApiKey ? new AnthropicCategorizer(anthropicApiKey, m => console.warn(m)) : undefined;
 const storeVerifier = appleAppId ? new AppleStoreVerifier(appleAppId) : undefined;
 // published, still-open job openings from content/jobs.json (the web app builds the same map from lib/jobs.ts)
-const today = new Date().toISOString().slice(0, 10);
-const jobs = Object.fromEntries((JSON.parse(readFileSync(new URL('../../../content/jobs.json', import.meta.url), 'utf8')) as { slug: string; title: string; status: string; posted?: string; validThrough?: string }[])
-  .filter(j => j.status === 'published' && j.posted && (!j.validThrough || j.validThrough >= today)).map(j => [j.slug, j.title]));
+const allJobs = JSON.parse(readFileSync(new URL('../../../content/jobs.json', import.meta.url), 'utf8')) as { slug: string; title: string; status: string; posted?: string; validThrough?: string }[];
+const jobs = () => { const today = new Date().toISOString().slice(0, 10);
+  return Object.fromEntries(allJobs.filter(j => j.status === 'published' && j.posted && (!j.validThrough || j.validThrough >= today)).map(j => [j.slug, j.title])); };
 const app = buildApp({ db, config, jobs, ...(categorizer ? { categorizer } : {}), ...(storeVerifier ? { storeVerifier } : {}) });
 setInterval(() => { drainOutbox(mailDb, mailer).catch(e => console.error('outbox drain failed', (e as Error).message)); }, 2000).unref();
 await app.listen({ port, host: '127.0.0.1' });

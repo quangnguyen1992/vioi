@@ -20,8 +20,8 @@ export function siteRoutes(app: FastifyInstance, { db, email: EMAIL, rate, apply
   db: Database; email: string; rate: (req: FastifyRequest, email: string) => void | Promise<void>;
   /** Site-wide cap on applications per hour, so a rotating-address flood cannot fill hello@ or the mail queue. */
   applyRate?: () => Promise<void>;
-  /** Published openings, slug -> title. Applications to anything else are refused. */
-  jobs?: Readonly<Record<string, string>>;
+  /** Published openings, slug -> title (or a function, re-read per request). Applications to anything else are refused. */
+  jobs?: Readonly<Record<string, string>> | (() => Readonly<Record<string, string>>);
 }) {
   const emailSchema = { type: 'string', maxLength: 254, pattern: EMAIL } as const;
   const store = (kind: 'waitlist' | 'contact', b: { email: string; name?: string; topic?: string; message?: string; locale?: 'vi' | 'en' }) =>
@@ -62,10 +62,11 @@ export function siteRoutes(app: FastifyInstance, { db, email: EMAIL, rate, apply
   }, async (req, reply) => {
     const b = req.body as { job: string; name: string; email: string; phone?: string; cvUrl: string; note?: string; locale?: 'vi' | 'en'; website?: string };
     if (b.website) return { ok: true };
-    const title = Object.hasOwn(jobs, b.job) ? jobs[b.job] : undefined;
+    const open = typeof jobs === 'function' ? jobs() : jobs;
+    const title = Object.hasOwn(open, b.job) ? open[b.job] : undefined;
     if (!title) return reply.code(404).send({ error: 'unknown_job' });
     const email = b.email.trim().toLowerCase(), name = b.name.trim();
-    if (!name || BAD_TEXT.test(name) || BAD_TEXT.test(b.note?.replace(/[\r\n\t]/g, '') ?? '')) return reply.code(400).send({ error: 'invalid_text' });
+    if (!name || BAD_TEXT.test(name) || BAD_TEXT.test(b.note?.replace(/[\r\n\t]/g, '') ?? '') || BAD_TEXT.test(b.cvUrl) || BAD_TEXT.test(b.phone ?? '')) return reply.code(400).send({ error: 'invalid_text' });
     await rate(req, email);
     await applyRate?.();
     await db.tx(null, async q => {

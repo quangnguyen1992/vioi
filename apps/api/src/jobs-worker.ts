@@ -28,13 +28,17 @@ export function crmSettings(env: Record<string, string | undefined>): CrmSetting
 
 interface Claimed { id: string; ref: string; job_slug: string; job_title: string; name: string; email: string; phone: string | null; cv_url: string; note: string | null; locale: string }
 
+function isLinkedIn(u: string) {
+  try { const h = new URL(u).hostname.toLowerCase(); return h === 'linkedin.com' || h.endsWith('.linkedin.com'); } catch { return false; }
+}
+
 export function crmForm(a: Claimed): FormData {
   const f = new FormData();
   f.set('public_token', '');
   f.set('full_name', a.name);
   f.set('email', a.email);
   if (a.phone) f.set('phone', a.phone);
-  if (/linkedin\.com\//i.test(a.cv_url)) f.set('linkedin_url', a.cv_url);
+  if (isLinkedIn(a.cv_url)) f.set('linkedin_url', a.cv_url);
   f.set('cover_note', [`Nguồn: vioi.app (mã hồ sơ ${a.ref})`, `Vị trí: ${a.job_title}`, `CV: ${a.cv_url}`, ...(a.note ? ['', a.note] : [])].join('\n').slice(0, 8000));
   f.set('language', a.locale === 'en' ? 'en' : 'vi');
   f.set('desired_position', `Vioi – ${a.job_title}`.slice(0, 190));
@@ -66,10 +70,16 @@ export async function runJobsTick(db: Database, opts: { crm?: CrmSettings | null
     const due = await q.query<{ ref: string; name: string; email: string; job_title: string }>('select * from job_followups_due(20)');
     let n = 0;
     for (const a of due) {
+      // a savepoint per mail: one recipient over the per-address cap (P0429) must not roll back the whole batch
+      await q.query('savepoint followup');
       try {
         await enqueueEmail(q, { to: a.email, template: 'apply-followup', key: `apply:${a.ref}:d3`, vars: { name: a.name.slice(0, 60).trim(), ref: a.ref, job: a.job_title } });
+        await q.query('release savepoint followup');
         n++;
-      } catch (e) { if (!(e instanceof EmailValidationError || e instanceof EmailPolicyError)) throw e; }   // unusable name or address: skip, stay marked
+      } catch (e) {   // unusable name or address, or too much mail to that address: skip, stay marked
+        if (!(e instanceof EmailValidationError || e instanceof EmailPolicyError || (e as { code?: unknown })?.code === 'P0429')) throw e;
+        await q.query('rollback to savepoint followup');
+      }
     }
     return n;
   });

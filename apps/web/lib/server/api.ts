@@ -37,8 +37,8 @@ async function start(): Promise<Runtime> {
   const categorizer = anthropicApiKey ? new AnthropicCategorizer(anthropicApiKey, m => console.warn(m)) : undefined;
   const storeVerifier = appleAppId ? new AppleStoreVerifier(appleAppId) : undefined;
   // openings the apply endpoint accepts: published and not past their closing date
-  const today = new Date().toISOString().slice(0, 10);
-  const jobs = Object.fromEntries(publishedJobs().filter(j => !j.validThrough || j.validThrough >= today).map(j => [j.slug, j.title]));
+  // (re-evaluated per request, so a long-lived instance stops accepting a role after its closing date)
+  const jobs = () => { const today = new Date().toISOString().slice(0, 10); return Object.fromEntries(publishedJobs().filter(j => !j.validThrough || j.validThrough >= today).map(j => [j.slug, j.title])); };
   const app = buildApp({ db, config, jobs, ...(categorizer ? { categorizer } : {}), ...(storeVerifier ? { storeVerifier } : {}) });
   await app.ready();
   return { app, db, mailDb, mailer };
