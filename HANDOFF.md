@@ -4,7 +4,8 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
-### Phiên 01/12 (tiếp): Design Kit v2, lát 5 (M05 Danh mục tài sản, M09 Khả năng mua & vay). Chưa push, chưa deploy
+### Phiên 01/12 (tiếp): Design Kit v2, lát 5 (M05 Danh mục tài sản, M09 Khả năng mua & vay). Đã push, đã deploy
+- **Đã deploy production** theo yêu cầu "Push và deploy" của chủ dự án: deploy `vioi-hpzwf7s8o` (commit `e0ea6b6`), alias vioi.app, www, api. Không có migration mới. Sau deploy: `/`, `/app/tai-san`, `/app/tai-san/kha-nang-mua` trả 200; `/v1/me` trả 401; URL lạ trả 404.
 - `app/app/tai-san/page.tsx` làm lại theo M05: thẻ forest "Tài sản ròng ước tính" có nút ẩn số và thanh cơ cấu theo loại (số thật, có danh sách % bằng chữ đi kèm, không có biểu đồ mẫu); hai thẻ Tổng tài sản / Tổng nợ; "Bạn đang sở hữu" nhóm theo loại, ô màu pastel, số mục và tổng nhóm (tính bằng `netWorth` của finance-core trên trình duyệt; nhóm toàn mục chưa có giá trị hiện "Chưa có giá trị", không hiện 0); mục đang theo dõi tách thành phần riêng, không tính vào tài sản ròng. Khoản vay, lịch trả và hai form giữ nguyên.
 - Màn mới `/app/tai-san/kha-nang-mua` (M09): tính bằng `affordability()` của finance-core ngay trên máy, không gửi dữ liệu đi. Hiện trả góp/tháng, còn lại/tháng, tỷ lệ trả nợ, kịch bản lãi +3 điểm, tình trạng (dưới 35% / 35–50% / áp lực). Luôn ghi rõ không phải thẩm định hay cam kết cho vay, chưa gồm chi phí sở hữu. Đường vào: link dưới phần Khoản vay (chưa có mục riêng trong `lib/modules.ts`).
 - Nút "Xoá"/"Lịch trả" trong danh sách tăng lên cao 44px (trước là 32px) cho đúng quy tắc chạm, có hiệu lực ở mọi trang dùng `ul.list`.
