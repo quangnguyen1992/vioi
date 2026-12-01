@@ -59,6 +59,9 @@ test('custom category names are matched by concept, an exact default name wins',
 test('memo key ignores amount and accents', () => {
   assert.equal(memoKey('Cà phê sáng 45k'), 'ca phe sang');
   assert.equal(memoKey('ca phe sang 50.000đ'), 'ca phe sang');
+  assert.equal(memoKey('65k Highlands sáng nay'), 'highlands');
+  assert.equal(memoKey('ăn phở tối hôm qua 50k'), 'an pho');
+  assert.equal(memoKey('hoa quả 30k'), 'hoa qua');
   assert.equal(memoKey('Tiền nhà 5tr rưỡi'), 'tien nha');
   assert.equal(memoKey('1 triệu 2'), '');
 });

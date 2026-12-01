@@ -4,6 +4,37 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12 khuya: Design Kit v2, lát 4 (M04 Ghi chi bằng câu nói / giọng nói), chưa push, chưa deploy
+- **Tab Ghi có ô "câu ghi nhanh" mới** (`app/app/thu-chi/nhap-nhanh.tsx`), thay cho ô `.quick` cũ.
+  - Gõ hoặc nói một câu (ví dụ "65k Highlands sáng nay"), rồi bấm "Đọc câu". Câu được gửi tới `/quick-parse` có sẵn; số tiền vẫn do parser tất định đọc.
+  - Kết quả hiện thành **thẻ nháp**: số tiền, nội dung, nhóm, ví, ngày. Người dùng bấm "Xác nhận lưu" (POST `/transactions` kèm idempotency key), "Sửa số tiền" (chuyển sang bàn phím) hoặc "Bỏ". Không có gì được lưu nếu chưa xác nhận.
+  - `lib/draft.ts` đọc từ chỉ ngày ("hôm qua", "tối hôm qua", "sáng nay", "hôm kia") ra ngày cụ thể, và bỏ số tiền cùng từ chỉ ngày khỏi nội dung.
+  - `memoKey` (finance-core) giờ cũng bỏ từ chỉ ngày, để câu "65k Highlands sáng nay" vẫn khớp lịch sử "Highlands". **API cần deploy lại thì gợi ý theo lịch sử mới có hiệu lực.**
+- **Giọng nói (chủ dự án chọn "Bật kèm cảnh báo"):**
+  - Dùng Web Speech API của trình duyệt. Nút micro chỉ hiện khi trình duyệt hỗ trợ.
+  - Lần đầu bấm, Vioi hỏi đồng ý và nói rõ tiếng nói do nhà phát triển trình duyệt xử lý. Lựa chọn được nhớ trong localStorage `vioi.voice.consent.v1`.
+  - Chữ nghe được **chỉ điền vào ô**, người dùng đọc lại rồi mới bấm "Đọc câu".
+  - `Permissions-Policy` đổi `microphone=()` thành `microphone=(self)` (`apps/web/next.config.mjs`). Nếu không đổi, micro bị chính header của Vioi chặn.
+  - Trang `/privacy` có thêm đoạn "Ghi bằng giọng nói trên web" và đổi ngày cập nhật thành 01/12/2026.
+  - **Chưa thử với micro thật**: trình duyệt trong app không có micro.
+- **Kiểm tra:**
+  - Test: 40 web và 55 finance-core qua. Typecheck sạch, `next build` qua.
+  - Trên trình duyệt với dữ liệu giả: đã thử câu chi, câu thu, lưu, "Sửa số tiền", "Bỏ" và bảng hỏi micro, xem cả 320px (tối) lẫn 1280.
+  - Không còn tràn ngang. Lỗi tràn ở 320px do ô câu đã sửa.
+- **Review bằng agent Claude:**
+  - Đã sửa 2 lỗi HIGH: header chặn micro, và câu nói tự gửi đi trước khi người dùng xem lại.
+  - Đã sửa các lỗi MEDIUM:
+    - Gỡ handler khi huỷ nghe.
+    - Chặn gửi hai lần; câu trả lời cũ không đè thẻ nháp mới.
+    - Lịch sử không khớp khi câu có từ chỉ ngày.
+    - Dòng "do AI gợi ý" vẫn hiện sau khi người dùng đổi nhóm.
+    - Nội dung còn sót "tối" trong "tối hôm qua".
+    - Focus cho bảng hỏi, thẻ nháp và ô câu.
+  - Đã sửa các lỗi LOW về câu chữ, nhãn micro và số tiền dài ở 320px.
+  - **Chưa làm (LOW):**
+    - Chưa có công tắc rút lại đồng ý micro (phải xoá dữ liệu trang).
+    - Thẻ nháp chưa đổi được thu/chi; người dùng đổi qua "Sửa số tiền".
+
 ### Phiên 01/12 tối: Design Kit v2, lát 3 (M03 Thu chi & giao dịch)
 - **Tab mới "Giao dịch" (`app/app/thu-chi/giao-dich.tsx`) là tab mặc định của `/app/thu-chi`:**
   - Chọn tháng, thẻ Thu nhập / Chi tiêu (từ `/calendar`), "Chi theo nhóm" (5 nhóm chi lớn nhất từ `/summary`), và danh sách giao dịch.

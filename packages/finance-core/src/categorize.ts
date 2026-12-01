@@ -127,5 +127,7 @@ export function memoKey(text: string): string {
   return plain(text.normalize('NFC'))
     .replace(/\d+(?:[.,]\d+)*\s*(?:trieu|cu|tr|nghin|ngan|k|canh|dong|vnd|d)?(?![a-z])/g, ' ')
     .replace(/\b(?:ruoi)\b/g, ' ')
+    // day words ("hom qua", "toi hom qua", "sang nay") say when, not what; the web draft drops them from the memo too
+    .replace(/\b(?:(?:sang|trua|chieu|toi|dem)\s+)?(?:hom|bua)\s+(?:qua|nay|kia)\b|\b(?:sang|trua|chieu|toi|dem)\s+(?:qua|nay)\b/g, ' ')
     .replace(/[^a-z]+/g, ' ').trim().replace(/\s+/g, ' ');
 }

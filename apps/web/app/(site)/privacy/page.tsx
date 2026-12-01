@@ -25,7 +25,7 @@ export default function Privacy() {
       <header className="wrap page-hero legal-hero">
         <p className="eyebrow rise"><span className="dot" aria-hidden="true" />Pháp lý</p>
         <h1 className="rise" style={{ ['--d' as string]: 1 }}>Chính sách quyền riêng tư</h1>
-        <p className="stamp rise" style={{ ['--d' as string]: 2 }}>Cập nhật ngày 30/11/2026</p>
+        <p className="stamp rise" style={{ ['--d' as string]: 2 }}>Cập nhật ngày 01/12/2026</p>
       </header>
 
       <div className="wrap legal">
@@ -68,7 +68,8 @@ export default function Privacy() {
               <li><strong>Google Workspace:</strong> hộp thư Vioi dùng để trả lời bạn.</li>
               <li><strong>Anthropic:</strong> chỉ khi bạn bật gợi ý danh mục bằng AI. Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khoá quen thuộc, nội dung bạn vừa gõ (đã bỏ mọi con số, nên không có số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để chọn một danh mục. Anthropic không nhận email, số dư hay các giao dịch khác của bạn. Nội dung gõ được gửi nguyên văn (trừ con số), nên nếu ghi chú có tên người khác thì tên đó cũng được gửi. AI chỉ gợi ý, bạn luôn là người chọn, và bạn tắt được bất cứ lúc nào.</li>
               <li><strong>Apple:</strong> xử lý thanh toán khi bạn mua Vioi Plus trong ứng dụng iPhone.</li>
-            </ul></section>
+            </ul>
+            <p><strong>Ghi bằng giọng nói trên web:</strong> khi bạn bấm micro, Vioi dùng tính năng nhận giọng nói có sẵn của trình duyệt. Tiếng nói do nhà phát triển trình duyệt xử lý theo chính sách của họ (ví dụ Google với Chrome, Apple với Safari, có khi ngay trên máy), không qua máy chủ Vioi. Vioi không nhận và không lưu bản ghi âm. Chữ nghe được chỉ điền vào ô; khi bạn bấm “Đọc câu”, câu đó được xử lý như câu bạn tự gõ, kể cả gợi ý danh mục bằng AI nếu bạn đã bật. Không có gì được lưu cho tới khi bạn xác nhận. Lần đầu dùng, Vioi hỏi bạn trước; nếu không muốn, bạn cứ gõ câu vào ô.</p></section>
 
           <section id="luu-tru"><h2>Lưu trữ bao lâu</h2>
             <ul>

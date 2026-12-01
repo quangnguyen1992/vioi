@@ -10,7 +10,7 @@ const security = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
 ];
 // noindex everywhere until launch is approved (G10); afterwards only the console and the API stay out of search
 const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];

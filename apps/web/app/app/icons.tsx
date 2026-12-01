@@ -5,10 +5,12 @@ import type { CatGlyph } from '../../lib/categories.ts';
 
 export type Glyph = IconName | CatGlyph | 'eye' | 'eyeOff' | 'logout' | 'chevronLeft' | 'chevronRight' | 'backspace' | 'check' | 'plus'
   | 'undo' | 'calendar' | 'pie' | 'pen' | 'upload' | 'equals' | 'search' | 'x'
-  | 'cashflow' | 'repeat' | 'compare' | 'digest' | 'grid' | 'menu' | 'user';
+  | 'cashflow' | 'repeat' | 'compare' | 'digest' | 'grid' | 'menu' | 'user' | 'mic' | 'sparkle';
 
 const PATHS: Record<Glyph, React.ReactNode> = {
   chevronLeft: <path d="m15 18-6-6 6-6" />,
+  mic: <><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></>,
+  sparkle: <path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
   backspace: <><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /><path d="m12 9 6 6" /><path d="m18 9-6 6" /></>,
   check: <path d="M20 6 9 17l-5-5" />,

@@ -1,5 +1,6 @@
 'use client';
-// Ghi: one-hand quick add. Kind, day, wallet and note on top; the amount comes from a calculator keypad
+// Ghi: a sentence box on top (typed or spoken, reviewed as a draft card: see nhap-nhanh.tsx), then the
+// one-hand composer. Kind, day, wallet and note on top; the amount comes from a calculator keypad
 // (exact integer maths, see lib/calc.ts); the category is one tap on the grid. Every save carries a fresh
 // idempotency key made when the form was reset, so a double tap or a retry never posts twice.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,6 +11,8 @@ import { dayLabel, shiftDay, today, vnd } from '../../../lib/format.ts';
 import { BASE, CURRENCIES, expOf, money as fmt, nameOf, parseRate, rateLabel, toBase } from '../../../lib/fx.ts';
 import { Icon } from '../icons.tsx';
 import { CatTile, EntryList, radioKeys, radioTab, Segmented } from './parts.tsx';
+import { DraftCard, SayBox, type Draft } from './nhap-nhanh.tsx';
+import { dayFromText, noteFromText } from '../../../lib/draft.ts';
 
 type Kind = 'expense' | 'income' | 'refund' | 'transfer';
 const KINDS: { value: Kind; label: string }[] = [{ value: 'expense', label: 'Chi' }, { value: 'income', label: 'Thu' }, { value: 'refund', label: 'Hoàn tiền' }, { value: 'transfer', label: 'Chuyển' }];
@@ -29,7 +32,7 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
   const money = useMemo(() => accounts.filter(a => a.type === 'asset' || a.type === 'liability'), [accounts]);
   const [kind, setKind] = useState<Kind>('expense');
   const [expr, setExpr] = useState(''), [accountId, setAccountId] = useState(''), [otherId, setOtherId] = useState('');
-  const [day, setDay] = useState(today()), [memo, setMemo] = useState(''), [quick, setQuick] = useState('');
+  const [day, setDay] = useState(today()), [memo, setMemo] = useState('');
   const [key, setKey] = useState(newKey), [busy, setBusy] = useState(false);
   // a retry of the same payload keeps its key (the server replays it); a changed payload after a failure gets a new one
   const tried = useRef<string | null>(null);
@@ -89,7 +92,7 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
       const t = e.target as HTMLElement;
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return;
       // only from the page itself or from inside the composer, never from other controls (tabs, list buttons)
-      if (t !== document.body && !composer.current?.contains(t)) return;
+      if (composer.current?.hidden || (t !== document.body && !composer.current?.contains(t))) return;
       if (e.key === 'Enter' && t.closest('button')) return;  // Enter on a focused button presses that button
       const k = /^\d$/.test(e.key) ? e.key as Key : map[e.key];
       if (!k) return;
@@ -99,18 +102,39 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const parse = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // A sentence becomes a draft card to review (M04); "Sửa số tiền" moves it into the keypad composer instead.
+  const [draft, setDraft] = useState<Draft | null>(null), [reading, setReading] = useState(false), [saving, setSaving] = useState(false), [sayKey, setSayKey] = useState(0);   // a new key empties the sentence box
+  const vndWallets = useMemo(() => money.filter(a => a.currency === BASE), [money]);
+  const asked = useRef(0);                                         // only the latest sentence may set the draft
+  const backToBox = () => requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.say-box input')?.focus());
+  const parse = async (text: string) => {
+    if (reading || saving) return;
+    const n = ++asked.current;
+    setReading(true);
     try {
-      const r = await api<{ parsed: { amount: number; kind: 'income' | 'expense'; category: string; note: string } | null; suggestedAccount: { id: string; name: string } | null; source?: 'history' | 'rules' | 'ai' | null }>(`${base}/quick-parse`, { method: 'POST', body: { text: quick } });
-      if (!r.parsed) { say('Vioi chưa hiểu chắc số tiền. Bạn thử lại, ví dụ "cà phê 65k" hoặc "lương 15 triệu".'); return; }
-      setKind(r.parsed.kind); if (cur === BASE) setExpr(fromAmount(r.parsed.amount)); setMemo(r.parsed.note || r.parsed.category);
-      setOtherId(r.suggestedAccount?.id ?? ''); setKey(newKey()); tried.current = null; setQuick('');
-      say(!r.suggestedAccount ? 'Bạn chọn danh mục rồi bấm Ghi nhé.'
-        : r.source === 'history' ? `Vioi chọn ${r.suggestedAccount.name} như lần trước bạn ghi. Bạn xem lại rồi bấm Ghi nhé.`
-        : r.source === 'ai' ? `Vioi đoán là ${r.suggestedAccount.name}. Bạn xem lại rồi bấm Ghi nhé.`
-        : `Vioi chọn ${r.suggestedAccount.name}. Bạn xem lại rồi bấm Ghi nhé.`);
-    } catch (err) { fail(err); }
+      const r = await api<{ parsed: { amount: number; kind: 'income' | 'expense'; category: string; note: string } | null; suggestedAccount: { id: string; name: string } | null; source?: 'history' | 'rules' | 'ai' | null }>(`${base}/quick-parse`, { method: 'POST', body: { text } });
+      if (n !== asked.current) return;
+      if (!r.parsed) { say(`Vioi chưa hiểu chắc số tiền trong câu "${text.slice(0, 60)}". Bạn thử lại, ví dụ "cà phê 65k" hoặc "lương 15 triệu".`); return; }
+      const wallet = vndWallets.find(a => a.id === accountId) ?? vndWallets[0];
+      setDraft({ amount: r.parsed.amount, kind: r.parsed.kind, memo: noteFromText(text), catId: r.suggestedAccount?.id ?? '', suggestedCatId: r.suggestedAccount?.id ?? '', walletId: wallet?.id ?? '',
+        day: dayFromText(text, today()) ?? today(), source: r.source ?? null, key: newKey(), tried: false });
+    } catch (err) { fail(err); } finally { setReading(false); }
+  };
+  // after a failed save the same draft retries with the same key; any edit after that gets a fresh one
+  const edit = (p: Partial<Draft>) => setDraft(d => d && ({ ...d, ...p, ...(d.tried ? { key: newKey(), tried: false } : {}) }));
+  const saveDraft = async () => {
+    if (!draft || saving) return;
+    setSaving(true); setDraft(d => d && { ...d, tried: true });
+    try {
+      await api(`${base}/transactions`, { method: 'POST', body: { kind: draft.kind, amount: draft.amount, accountId: draft.walletId, otherAccountId: draft.catId,
+        occurredOn: draft.day, memo: draft.memo.trim() || undefined, idempotencyKey: draft.key } });
+      say(`Đã ghi ${KIND_WORD[draft.kind]} ${vnd(draft.amount)}.`); setDraft(null); setSayKey(k => k + 1); backToBox(); await reload();
+    } catch (e) { fail(e); } finally { setSaving(false); }
+  };
+  const toKeypad = () => {
+    if (!draft) return;
+    setPicked(BASE); setKind(draft.kind); setAccountId(draft.walletId || accountId); setExpr(fromAmount(draft.amount)); setMemo(draft.memo);
+    setOtherId(draft.catId); setDay(draft.day); setKey(newKey()); tried.current = null; setDraft(null); setSayKey(k => k + 1);
   };
 
   const [seeding, setSeeding] = useState(false);
@@ -127,11 +151,9 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
   const isToday = day >= today();
   const needsSetup = money.length === 0 || accounts.filter(a => a.type === 'expense').length < 3;
   return <div className="ghi">
-    <form className="quick" onSubmit={parse}>
-      <Icon name="pen" size={18} />
-      <label className="grow"><span className="skip">Gõ nhanh</span><input value={quick} onChange={e => setQuick(e.target.value)} maxLength={500} placeholder="Gõ nhanh: cà phê 65k, lương 15 triệu" /></label>
-      <button className="ghost" disabled={!quick.trim()}>Điền</button>
-    </form>
+    <SayBox key={sayKey} busy={reading} onSubmit={t => void parse(t)} say={say} />
+    {draft && <DraftCard d={draft} cats={accounts.filter(a => a.type === draft.kind)} wallets={vndWallets} busy={saving} edit={edit}
+      onSave={() => void saveDraft()} onKeypad={toKeypad} onCancel={() => { asked.current++; setDraft(null); backToBox(); }} />}
 
     {needsSetup && <div className="card setup">
       <div><h2>Bắt đầu với bộ danh mục gợi ý</h2>
@@ -139,7 +161,7 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
       <button type="button" onClick={seed} disabled={seeding}>{seeding ? 'Đang tạo…' : 'Tạo danh mục'}</button>
     </div>}
 
-    <section ref={composer} className="card composer" aria-label="Ghi giao dịch">
+    <section ref={composer} className="card composer" aria-label="Ghi giao dịch" hidden={!!draft}>
       <div className="compose-main">
         <div className="compose-top">
           <Segmented label="Loại giao dịch" value={kind} options={KINDS} onChange={k => { setKind(k); setOtherId(''); }} />
