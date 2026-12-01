@@ -7,7 +7,7 @@ export const CURRENCIES: Currency[] = [
   { code: 'JPY', exp: 0, name: 'Yên Nhật' }, { code: 'KRW', exp: 0, name: 'Won Hàn Quốc' }, { code: 'CNY', exp: 2, name: 'Nhân dân tệ' },
   { code: 'SGD', exp: 2, name: 'Đô la Singapore' }, { code: 'THB', exp: 2, name: 'Baht Thái' }, { code: 'GBP', exp: 2, name: 'Bảng Anh' },
   { code: 'AUD', exp: 2, name: 'Đô la Úc' }, { code: 'CAD', exp: 2, name: 'Đô la Canada' }, { code: 'HKD', exp: 2, name: 'Đô la Hồng Kông' },
-  { code: 'TWD', exp: 2, name: 'Đô la Đài Loan' }, { code: 'MYR', exp: 2, name: 'Ringgit Malaysia' }, { code: 'CHF', exp: 2, name: 'Franc Thuỵ Sĩ' },
+  { code: 'TWD', exp: 2, name: 'Đô la Đài Loan' }, { code: 'MYR', exp: 2, name: 'Ringgit Malaysia' }, { code: 'CHF', exp: 2, name: 'Franc Thụy Sĩ' },
   { code: 'NZD', exp: 2, name: 'Đô la New Zealand' },
 ];
 const BY = new Map(CURRENCIES.map(c => [c.code, c]));

@@ -78,7 +78,7 @@ export function Lich({ base, accounts, hidden, version, fail, onReverse }: {
         <div className="find" role="search">
           <label className="find-q"><Icon name="search" size={16} /><span className="skip">Tìm giao dịch</span>
             <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm theo ghi chú, danh mục" maxLength={80} />
-            {q && <button type="button" className="icon-btn" onClick={() => setQ('')} aria-label="Xoá tìm kiếm"><Icon name="x" size={14} /></button>}</label>
+            {q && <button type="button" className="icon-btn" onClick={() => setQ('')} aria-label="Xóa tìm kiếm"><Icon name="x" size={14} /></button>}</label>
           <label><span className="skip">Danh mục</span><select value={cat} onChange={e => setCat(e.target.value)}>
             <option value="">Mọi danh mục</option>{used.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
         </div>

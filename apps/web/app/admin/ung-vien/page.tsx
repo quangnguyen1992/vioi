@@ -103,7 +103,7 @@ function DetailPane({ id, onChanged, onDeleted }: { id: string; onChanged: () =>
     return r.mailed ? 'Đã lưu và xếp thư báo cho ứng viên.' : 'Đã lưu.';
   });
   const resync = () => run(async () => { await api(`/v1/admin/applications/${id}/resync`, { method: 'POST' }); await fetchOne(); onChanged(); return 'Đã đưa lại vào hàng đợi CRM.'; });
-  const remove = () => { if (window.confirm(`Xoá vĩnh viễn hồ sơ ${d.ref}? Không thể hoàn tác.`)) run(async () => { await api(`/v1/admin/applications/${id}`, { method: 'DELETE' }); onDeleted(); }); };
+  const remove = () => { if (window.confirm(`Xóa vĩnh viễn hồ sơ ${d.ref}? Không thể hoàn tác.`)) run(async () => { await api(`/v1/admin/applications/${id}`, { method: 'DELETE' }); onDeleted(); }); };
 
   return (
     <article className="adm-card">
@@ -129,7 +129,7 @@ function DetailPane({ id, onChanged, onDeleted }: { id: string; onChanged: () =>
         <div className="adm-actions">
           <button onClick={save} disabled={busy}>Lưu</button>
           {d.crm.state === 'failed' && <button className="ghost" onClick={resync} disabled={busy}>Gửi lại sang CRM</button>}
-          <button className="danger" onClick={remove} disabled={busy}>Xoá hồ sơ</button>
+          <button className="danger" onClick={remove} disabled={busy}>Xóa hồ sơ</button>
         </div>
       </div>
     </article>

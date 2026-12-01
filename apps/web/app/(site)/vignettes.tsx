@@ -6,7 +6,7 @@ import { money } from '../../lib/fx.ts';
 /** Hero: the quick-add line becoming an entry, inside the month it lands in. */
 export function HeroScene() {
   const days = [0, 0, 120, 45, 0, 310, 80, 65, 0, 190, 45, 0, 260, 70, 155, 0, 45, 0, 90, 120, 0, 0, 65];
-  return <figure className="scene" aria-label="Minh hoạ: gõ cà phê 45k, Vioi ghi một khoản chi 45.000 đồng vào Cà phê">
+  return <figure className="scene" aria-label="Minh họa: gõ cà phê 45k, Vioi ghi một khoản chi 45.000 đồng vào Cà phê">
     <div className="scene-win">
       <div className="scene-bar"><i /><i /><i /><span>Thu chi · Tháng 11</span></div>
       <div className="scene-body">
@@ -25,7 +25,7 @@ export function HeroScene() {
         </div>
       </div>
     </div>
-    <figcaption>Số liệu minh hoạ</figcaption>
+    <figcaption>Số liệu minh họa</figcaption>
   </figure>;
 }
 
@@ -82,7 +82,7 @@ export function SplitVignette() {
   return <div className="vig split-v" aria-hidden="true">
     <div className="vig-head"><strong>Đi Hội An · 4 người</strong><span className="muted num">{vnd(7_840_000)}</span></div>
     <ul className="people">{[['An', 1_250_000], ['Bình', -640_000], ['Chi', -310_000], ['Dũng', -300_000]].map(([n, b]) => <li key={n as string}><span className="av">{(n as string)[0]}</span><span className="grow">{n}</span><span className={`num ${(b as number) > 0 ? 'pos' : 'muted'}`}>{vnd(b as number, { sign: true })}</span></li>)}</ul>
-    <div className="settle-h">Cách trả gọn nhất</div>
+    <div className="settle-h">Cách thanh toán đơn giản nhất</div>
     {[['Bình', 640_000], ['Chi', 310_000], ['Dũng', 300_000]].map(([n, a]) => <div key={n as string} className="settle"><span>{n} → An</span><b className="num">{vnd(a as number)}</b><span className="qr">VietQR</span></div>)}
   </div>;
 }

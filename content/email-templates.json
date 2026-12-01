@@ -11,8 +11,8 @@
     "id": "otp",
     "locale": "vi",
     "status": "draft",
-    "subject": "Mã xác thực của bạn",
-    "body": "Bạn vui lòng nhập mã xác thực trong ứng dụng. Không chia sẻ mã với bất kỳ ai.",
+    "subject": "Mã đăng nhập Vioi của bạn",
+    "body": "Đây là mã xác thực để đăng nhập vào Vioi. Không chia sẻ mã này với bất kỳ ai. Nếu bạn không yêu cầu đăng nhập, bạn có thể bỏ qua email này.",
     "cta": ""
   },
   {
@@ -68,7 +68,7 @@
     "locale": "vi",
     "status": "draft",
     "subject": "Bạn có lời mời chia tiền",
-    "body": "Một người bạn đã mời bạn tham gia nhóm chi tiêu. Bạn có thể xem lời mời trước khi tham gia.",
+    "body": "Một người bạn đã mời bạn tham gia nhóm chia tiền. Bạn có thể xem lời mời trước khi tham gia.",
     "cta": "Xem lời mời"
   },
   {

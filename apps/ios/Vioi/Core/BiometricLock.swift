@@ -15,6 +15,6 @@ enum BiometricLock {
 
   static func unlock() async -> Bool {
     let c = LAContext(); c.localizedCancelTitle = "Để sau"
-    return (try? await c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Mở khoá Vioi")) ?? false
+    return (try? await c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Mở khóa Vioi")) ?? false
   }
 }

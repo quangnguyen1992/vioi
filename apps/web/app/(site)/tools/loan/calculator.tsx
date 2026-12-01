@@ -160,7 +160,7 @@ function Outcome({ result, other, method, months }: { result: Result; other: Res
 
   const diff = other ? other.totalInterest - result.totalInterest : 0;
   const compare = !other || diff === 0 ? null : method === 'equal-principal'
-    ? <>Nếu chọn trả đều mỗi tháng, tổng lãi là <b className="num">{vnd(other.totalInterest)}</b>, nhiều hơn <b className="num">{vnd(diff)}</b>, đổi lại tháng đầu chỉ phải trả <b className="num">{vnd(other.first)}</b>.</>
+    ? <>Nếu chọn trả góp đều hằng tháng, tổng lãi là <b className="num">{vnd(other.totalInterest)}</b>, nhiều hơn <b className="num">{vnd(diff)}</b>, đổi lại tháng đầu chỉ phải trả <b className="num">{vnd(other.first)}</b>.</>
     : <>Nếu chọn trả gốc đều, tổng lãi là <b className="num">{vnd(other.totalInterest)}</b>, ít hơn <b className="num">{vnd(-diff)}</b>, nhưng tháng đầu phải trả <b className="num">{vnd(other.first)}</b>.</>;
 
   return (

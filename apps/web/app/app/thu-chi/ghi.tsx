@@ -23,7 +23,7 @@ const PAD: { key: Key | 'OK'; label?: string }[] = [
   { key: '1' }, { key: '2' }, { key: '3' }, { key: '−' }, { key: 'OK' },
   { key: '0' }, { key: '000' }, { key: '+' },
 ];
-const KEY_NAME: Partial<Record<Key, string>> = { ',': 'dấu phẩy thập phân', '÷': 'chia', '×': 'nhân', '−': 'trừ', '+': 'cộng', AC: 'Xoá hết', DEL: 'Xoá một số' };
+const KEY_NAME: Partial<Record<Key, string>> = { ',': 'dấu phẩy thập phân', '÷': 'chia', '×': 'nhân', '−': 'trừ', '+': 'cộng', AC: 'Xóa hết', DEL: 'Xóa một số' };
 
 export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, onReverse }: {
   base: string; fx: FxInfo | null; accounts: Account[]; entries: Entry[]; hidden: boolean; reload: () => Promise<void>;
@@ -157,7 +157,7 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
 
     {needsSetup && <div className="card setup">
       <div><h2>Bắt đầu với bộ danh mục gợi ý</h2>
-        <p className="muted">Ăn uống, Cà phê, Đi lại, Nhà cửa, Hoá đơn, Mua sắm, Sức khoẻ, Giáo dục, Giải trí, Quà tặng; Lương, Thưởng, Thu khác{money.length === 0 ? ' và ví Tiền mặt' : ''}. Bạn sửa được sau.</p></div>
+        <p className="muted">Ăn uống, Cà phê, Đi lại, Nhà cửa, Hóa đơn, Mua sắm, Sức khỏe, Giáo dục, Giải trí, Quà tặng; Lương, Thưởng, Thu khác{money.length === 0 ? ' và ví Tiền mặt' : ''}. Bạn sửa được sau.</p></div>
       <button type="button" onClick={seed} disabled={seeding}>{seeding ? 'Đang tạo…' : 'Tạo danh mục'}</button>
     </div>}
 
@@ -183,9 +183,9 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
         </div>
         {converts && <div className="fx-line">
           <label><span>Tỷ giá 1 {cur} =</span><input inputMode="decimal" value={rateIn} onChange={e => setRateIn(e.target.value)} placeholder="25.400" aria-invalid={!!rateIn && !rate} />₫</label>
-          <span className="muted num">{inBase ? `≈ ${vnd(inBase)}` : rateIn && !rate ? 'Tỷ giá chưa đúng' : amount && rate ? 'Số tiền quá nhỏ để quy đổi' : known ? `Tỷ giá ${known.source === 'typed' ? 'bạn nhập' : 'dùng lần trước'} ${known.asOf.slice(8, 10)}/${known.asOf.slice(5, 7)}` : 'Nhập tỷ giá bạn được áp'}</span>
+          <span className="muted num">{inBase ? `≈ ${vnd(inBase)}` : rateIn && !rate ? 'Tỷ giá chưa đúng' : amount && rate ? 'Số tiền quá nhỏ để quy đổi' : known ? `Tỷ giá ${known.source === 'typed' ? 'bạn nhập' : 'dùng lần trước'} ${known.asOf.slice(8, 10)}/${known.asOf.slice(5, 7)}` : 'Nhập tỷ giá thực tế khi giao dịch'}</span>
         </div>}
-        {mixed && <p className="alert small" role="alert">Vioi chưa chuyển trực tiếp giữa hai ví khác ngoại tệ ({foreign[0]!.currency} và {foreign[1]!.currency}). Bạn chuyển qua một ví VND nhé.</p>}
+        {mixed && <p className="alert small" role="alert">Vioi chưa chuyển trực tiếp giữa hai ví khác ngoại tệ ({foreign[0]!.currency} và {foreign[1]!.currency}). Vui lòng chuyển qua một ví VND.</p>}
         {privateFx && <p className="alert small" role="alert">Ví riêng tư chưa ghi được giao dịch cần quy đổi. Bạn dùng ví chung hoặc ghi bằng {foreign[0]!.currency} giữa các ví cùng loại tiền.</p>}
 
         <div className="compose-fields">
@@ -199,7 +199,7 @@ export function Ghi({ base, fx, accounts, entries, hidden, reload, say, fail, on
 
         <div>
           <h2 className="grid-title">{kind === 'transfer' ? 'Chuyển đến' : kind === 'income' ? 'Danh mục thu' : 'Danh mục chi'}</h2>
-          {targets.length === 0 ? <p className="muted">{kind === 'transfer' ? 'Bạn cần ít nhất hai ví hoặc tài khoản để chuyển tiền.' : 'Chưa có danh mục. Bạn tạo ở thẻ Danh mục nhé.'}</p> :
+          {targets.length === 0 ? <p className="muted">{kind === 'transfer' ? 'Bạn cần ít nhất hai ví hoặc tài khoản để chuyển tiền.' : 'Chưa có danh mục. Tạo danh mục ở thẻ Danh mục để bắt đầu ghi.'}</p> :
             <div className="cat-grid" role="radiogroup" onKeyDown={radioKeys} aria-label={kind === 'transfer' ? 'Chuyển đến' : 'Danh mục'}>
               {targets.map((a, i) => <button key={a.id} type="button" role="radio" aria-checked={otherId === a.id} tabIndex={radioTab(otherId === a.id, i === 0, targets.some(t => t.id === otherId))} className="cat-pick" onClick={() => setOtherId(a.id)}>
                 <CatTile name={a.name} type={a.type} size={44} /><span>{a.name}{a.currency !== BASE ? ` · ${a.currency}` : ''}</span></button>)}

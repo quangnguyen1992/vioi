@@ -19,14 +19,14 @@ export const FEATURES: readonly Feature[] = [
   { key: 'together', name: 'Vioi Together', subtitle: 'Chia tiền cùng bạn bè', icon: 'users', status: 'live', href: '/app/chia-tien' },
   { key: 'plan', name: 'Vioi Plan', subtitle: 'Ngân sách và mục tiêu', icon: 'target', status: 'live', href: '/app/ke-hoach' },
   { key: 'assets', name: 'Vioi Assets', subtitle: 'Tài sản cá nhân', icon: 'layers', status: 'live', href: '/app/tai-san' },
-  { key: 'property', name: 'Vioi Property', subtitle: 'Nhà đất và giấy tờ', icon: 'home', status: 'later' },
+  { key: 'property', name: 'Vioi Property', subtitle: 'Phân tích nhà đất', icon: 'home', status: 'later' },
   { key: 'vehicles', name: 'Vioi Vehicles', subtitle: 'Ô tô và xe máy', icon: 'car', status: 'later' },
   { key: 'invest', name: 'Vioi Invest', subtitle: 'Danh mục đầu tư', icon: 'chart', status: 'later' },
   { key: 'loans', name: 'Vioi Loans', subtitle: 'Các khoản vay', icon: 'landmark', status: 'live', href: '/app/tai-san#khoan-vay', nav: false },
-  { key: 'inbox', name: 'Vioi Inbox', subtitle: 'Hóa đơn và email', icon: 'inbox', status: 'later' },
-  { key: 'ask', name: 'Ask Vioi', subtitle: 'Trợ lý tài chính', icon: 'message', status: 'later' },
+  { key: 'inbox', name: 'Vioi Inbox', subtitle: 'Hộp thư giao dịch', icon: 'inbox', status: 'later' },
+  { key: 'ask', name: 'Ask Vioi', subtitle: 'Trợ lý tài chính AI', icon: 'message', status: 'later' },
   { key: 'vault', name: 'Vioi Vault', subtitle: 'Kho giấy tờ bảo mật', icon: 'lock', status: 'later' },
-  { key: 'connect', name: 'Vioi Connect', subtitle: 'Kết nối tài khoản', icon: 'link', status: 'later' },
+  { key: 'connect', name: 'Vioi Connect', subtitle: 'Kết nối ngân hàng', icon: 'link', status: 'later' },
 ];
 
 /** Short label inside the product, where "Vioi" is already on screen. */

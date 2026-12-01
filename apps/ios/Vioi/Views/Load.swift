@@ -32,7 +32,7 @@ struct Loaded<T, Content: View>: View {
 
   private func load() async {
     do { value = try await fetch(model); error = nil }
-    catch { if value == nil { self.error = (error as? LocalizedError)?.errorDescription } }
+    catch { if value == nil { self.error = (error as? LocalizedError)?.errorDescription ?? "Vioi đang gặp sự cố. Hãy thử lại sau ít phút." } }
   }
 }
 

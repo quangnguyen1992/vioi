@@ -67,24 +67,24 @@ export default function Privacy() {
               <li><strong>Neon:</strong> cơ sở dữ liệu PostgreSQL lưu số liệu của bạn.</li>
               <li><strong>Resend:</strong> gửi và nhận email của hệ thống, ví dụ mã đăng nhập.</li>
               <li><strong>Google Workspace:</strong> hộp thư Vioi dùng để trả lời bạn.</li>
-              <li><strong>Anthropic:</strong> chỉ khi bạn bật gợi ý danh mục bằng AI. Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khoá quen thuộc, nội dung bạn vừa gõ (đã bỏ mọi con số, nên không có số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để chọn một danh mục. Anthropic không nhận email, số dư hay các giao dịch khác của bạn. Nội dung gõ được gửi nguyên văn (trừ con số), nên nếu ghi chú có tên người khác thì tên đó cũng được gửi. AI chỉ gợi ý, bạn luôn là người chọn, và bạn tắt được bất cứ lúc nào.</li>
+              <li><strong>Anthropic:</strong> chỉ khi bạn bật gợi ý danh mục bằng AI. Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khóa quen thuộc, nội dung bạn vừa gõ (đã bỏ mọi con số, nên không có số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để chọn một danh mục. Anthropic không nhận email, số dư hay các giao dịch khác của bạn. Nội dung gõ được gửi nguyên văn (trừ con số), nên nếu ghi chú có tên người khác thì tên đó cũng được gửi. AI chỉ gợi ý, bạn luôn là người chọn, và bạn tắt được bất cứ lúc nào.</li>
               <li><strong>Apple:</strong> xử lý thanh toán khi bạn mua Vioi Plus trong ứng dụng iPhone.</li>
             </ul>
             <p><strong>Ghi bằng giọng nói trên web:</strong> khi bạn bấm micro, Vioi dùng tính năng nhận giọng nói có sẵn của trình duyệt. Tiếng nói do nhà phát triển trình duyệt xử lý theo chính sách của họ (ví dụ Google với Chrome, Apple với Safari, có khi ngay trên máy), không qua máy chủ Vioi. Vioi không nhận và không lưu bản ghi âm. Chữ nghe được chỉ điền vào ô; khi bạn bấm “Đọc câu”, câu đó được xử lý như câu bạn tự gõ, kể cả gợi ý danh mục bằng AI nếu bạn đã bật. Không có gì được lưu cho tới khi bạn xác nhận. Lần đầu dùng, Vioi hỏi bạn trước; nếu không muốn, bạn cứ gõ câu vào ô.</p></section>
 
           <section id="luu-tru"><h2>Lưu trữ bao lâu</h2>
             <ul>
-              <li>Số liệu tài khoản: đến khi bạn xoá tài khoản.</li>
-              <li>Tin nhắn qua trang hỗ trợ: không quá 24 tháng. Việc xoá do người vận hành Vioi thực hiện.</li>
-              <li>Email đăng ký nhận tin: đến khi bạn yêu cầu xoá hoặc khi Vioi đã gửi tin ra mắt.</li>
-              <li>Hồ sơ ứng tuyển: tối đa 12 tháng kể từ ngày nộp, sau đó tự động xoá.</li>
+              <li>Số liệu tài khoản: đến khi bạn xóa tài khoản.</li>
+              <li>Tin nhắn qua trang hỗ trợ: không quá 24 tháng. Việc xóa do người vận hành Vioi thực hiện.</li>
+              <li>Email đăng ký nhận tin: đến khi bạn yêu cầu xóa hoặc khi Vioi đã gửi tin ra mắt.</li>
+              <li>Hồ sơ ứng tuyển: tối đa 12 tháng kể từ ngày nộp, sau đó tự động xóa.</li>
             </ul></section>
 
           <section id="quyen"><h2>Quyền của bạn</h2>
-            <p>Bạn có quyền xem, sửa, xuất và xoá dữ liệu của mình, rút lại sự đồng ý, và phản đối hoặc hạn chế việc xử lý.</p>
+            <p>Bạn có quyền xem, sửa, xuất và xóa dữ liệu của mình, rút lại sự đồng ý, và phản đối hoặc hạn chế việc xử lý.</p>
             <ul>
               <li><strong>Xuất dữ liệu:</strong> bạn tự tải một tệp JSON chứa dữ liệu của mình trong phần Cài đặt & dữ liệu của ứng dụng web (đăng nhập tại vioi.app/app).</li>
-              <li><strong>Xoá tài khoản:</strong> bạn tự xoá trong cùng trang đó. Các sổ chỉ có mình bạn bị xoá hoàn toàn. Trong sổ chung còn người khác, các mục riêng tư của bạn bị xoá, còn các giao dịch và ghi chú chung được giữ lại để sổ của họ không sai lệch, và không còn gắn với email hay tên của bạn. Nếu bạn là chủ duy nhất của một sổ chung, bạn cần chuyển quyền chủ sổ trước.</li>
+              <li><strong>Xóa tài khoản:</strong> bạn tự xóa trong cùng trang đó. Các sổ chỉ có mình bạn bị xóa hoàn toàn. Trong sổ chung còn người khác, các mục riêng tư của bạn bị xóa, còn các giao dịch và ghi chú chung được giữ lại để sổ của họ không sai lệch, và không còn gắn với email hay tên của bạn. Nếu bạn là chủ duy nhất của một sổ chung, bạn cần chuyển quyền chủ sổ trước.</li>
               <li><strong>Email giới thiệu và gợi ý bằng AI:</strong> mặc định tắt, bạn bật hoặc tắt trong cùng trang. Trên iPhone, gợi ý bằng AI bật tắt trong phần Tài khoản.</li>
             </ul>
             <p>Với các quyền còn lại, hoặc nếu bạn không dùng được các nút trên, hãy gửi yêu cầu qua <Link href="/support" className="textlink">trang hỗ trợ</Link> (chọn chủ đề Dữ liệu cá nhân và quyền riêng tư) hoặc email {CONTACT_EMAIL}. Vioi sẽ xác minh bạn là chủ tài khoản trước khi xử lý.</p></section>
@@ -95,11 +95,11 @@ export default function Privacy() {
               <li><strong>Dùng để làm gì:</strong> xét tuyển cho vị trí bạn chọn và liên hệ với bạn về hồ sơ đó.</li>
               <li><strong>Email:</strong> thư xác nhận khi nhận hồ sơ, một thư cập nhật sau khoảng 3 ngày nếu hồ sơ vẫn đang xem xét, và thư báo mỗi khi trạng thái hồ sơ thay đổi. Các thư này có đường dẫn tới trang Facebook và blog của Vioi, nhưng Vioi không đưa ứng viên vào danh sách nhận thư quảng cáo.</li>
               <li><strong>Ai thấy:</strong> người phụ trách tuyển dụng của Vioi. Hồ sơ cũng được chuyển sang hệ thống tuyển dụng nội bộ của {LEGAL.group}, tập đoàn mà {LEGAL.company} là thành viên, để xử lý tuyển dụng.</li>
-              <li><strong>Lưu bao lâu:</strong> tối đa 12 tháng, rồi tự động xoá. Bạn có thể rút hồ sơ hoặc yêu cầu xoá sớm bằng cách trả lời thư xác nhận hoặc gửi email tới {CONTACT_EMAIL}.</li>
+              <li><strong>Lưu bao lâu:</strong> tối đa 12 tháng, rồi tự động xóa. Bạn có thể rút hồ sơ hoặc yêu cầu xóa sớm bằng cách trả lời thư xác nhận hoặc gửi email tới {CONTACT_EMAIL}.</li>
             </ul></section>
 
           <section id="bao-mat"><h2>Bảo mật</h2>
-            <p>Kết nối được mã hoá, phiên đăng nhập dùng cookie chỉ máy chủ đọc được, mỗi sổ được tách biệt ở tầng cơ sở dữ liệu. Ứng dụng iPhone lưu bản sao tạm trên máy với chế độ bảo vệ tệp của iOS và có thể khoá bằng Face ID.</p></section>
+            <p>Kết nối được mã hóa, phiên đăng nhập dùng cookie chỉ máy chủ đọc được, mỗi sổ được tách biệt ở tầng cơ sở dữ liệu. Ứng dụng iPhone lưu bản sao tạm trên máy với chế độ bảo vệ tệp của iOS và có thể khóa bằng Face ID.</p></section>
 
           <section id="tre-em"><h2>Trẻ em</h2>
             <p>Vioi dành cho người từ 18 tuổi trở lên.</p></section>

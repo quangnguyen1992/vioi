@@ -80,7 +80,7 @@ struct ProfileSheet: View {
         }
         Section("Riêng tư") {
           Toggle("Ẩn số tiền", isOn: $model.hideAmounts)
-          if BiometricLock.available { Toggle("Khoá bằng \(BiometricLock.label)", isOn: $model.lockEnabled) }
+          if BiometricLock.available { Toggle("Khóa bằng \(BiometricLock.label)", isOn: $model.lockEnabled) }
         }
         if !model.demo { PlanSection() }
         if !model.demo, let on = aiOn {
@@ -92,15 +92,15 @@ struct ProfileSheet: View {
         }
         if !model.demo {
           Section {
-            NavigationLink("Xoá tài khoản") { DeleteAccountView() }
-          } footer: { Text("Xoá vĩnh viễn tài khoản và các sổ chỉ có mình bạn. Không hoàn tác được.") }
+            NavigationLink("Xóa tài khoản") { DeleteAccountView() }
+          } footer: { Text("Xóa vĩnh viễn tài khoản và các sổ chỉ có mình bạn. Dữ liệu bị xóa không thể khôi phục.") }
         }
         Section {
           if model.demo { Button("Thoát chế độ xem thử") { Task { await model.signOut() } } }
           else { Button("Đăng xuất", role: .destructive) { confirmSignOut = true } }
         } footer: {
           if model.demo { Text("Số liệu mẫu chỉ nằm trên máy này và mất khi thoát. Đăng nhập bằng email để có sổ thật.") }
-          else if !model.pending.isEmpty { Text("Còn \(model.pending.count) giao dịch chưa gửi. Đăng xuất sẽ xoá chúng khỏi máy.") }
+          else if !model.pending.isEmpty { Text("Còn \(model.pending.count) giao dịch chưa gửi. Đăng xuất sẽ xóa chúng khỏi máy này.") }
         }
       }
       .navigationTitle(model.me?.user.displayName ?? "Tài khoản")
@@ -109,6 +109,8 @@ struct ProfileSheet: View {
       .task { await loadAI() }
       .confirmationDialog("Đăng xuất khỏi Vioi trên máy này?", isPresented: $confirmSignOut, titleVisibility: .visible) {
         Button("Đăng xuất", role: .destructive) { Task { await model.signOut() } }
+      } message: {
+        if !model.pending.isEmpty { Text("Còn \(model.pending.count) giao dịch chưa gửi sẽ bị xóa khỏi máy này.") }
       }
     }
   }

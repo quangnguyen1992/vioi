@@ -106,19 +106,19 @@ struct QuickAddSheet: View {
         Section {
           TextField("Số tiền", text: $amount).keyboardType(.numbersAndPunctuation)
           if !amount.isEmpty { Text(parsed.map { Money.vnd($0) } ?? "Số tiền chưa hợp lệ").font(.footnote).foregroundStyle(parsed == nil ? Theme.negative : Theme.textMuted) }
-          Picker("Từ", selection: $accountId) { Text("Chọn").tag(""); ForEach(wallets) { Text($0.name).tag($0.id) } }
+          Picker("Từ ví", selection: $accountId) { Text("Chọn").tag(""); ForEach(wallets) { Text($0.name).tag($0.id) } }
           Picker("Danh mục", selection: $categoryId) { Text("Chọn").tag(""); ForEach(categories) { c in Label(c.name, systemImage: CategoryIcon.symbol(for: c.name)).tag(c.id) } }
           if let hint { Text(hint).font(.footnote).foregroundStyle(Theme.textMuted) }
           TextField("Ghi chú", text: $memo)
         }
         if wallets.isEmpty || categories.isEmpty {
-          Section { Text("Tạo ví và danh mục chi trên vioi.app trước nhé.").foregroundStyle(Theme.textMuted) }
+          Section { Text("Hãy tạo ví và danh mục chi trên vioi.app trước.").foregroundStyle(Theme.textMuted) }
         }
         if let error { Section { Text(error).foregroundStyle(Theme.negative) } }
       }
       .navigationTitle("Thêm khoản chi").navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button("Hủy") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) { Button("Lưu") { Task { await save() } }.disabled(busy || parsed == nil || accountId.isEmpty || categoryId.isEmpty) }
       }
       .task {
@@ -144,8 +144,8 @@ struct QuickAddSheet: View {
       categoryId = s.id
       hint = switch r.source {
         case "history": "Như lần trước bạn ghi. Đổi nếu chưa đúng."
-        case "ai": "AI đoán là \(s.name). Bạn kiểm tra lại giúp nhé."
-        default: "Vioi chọn \(s.name). Đổi nếu chưa đúng."
+        case "ai": "AI gợi ý danh mục \(s.name). Hãy kiểm tra lại."
+        default: "Vioi gợi ý \(s.name). Đổi nếu chưa đúng."
       }
     } else { hint = nil }
   }

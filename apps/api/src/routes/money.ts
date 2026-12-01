@@ -68,7 +68,7 @@ export function moneyRoutes(app: FastifyInstance, { asUser, categorizer }: { asU
       if (!t) throw new ApiError(404, 'not_found');
       const lines = await q.query<{ account_id: string; debit: string; credit: string }>(`select account_id, debit::text, credit::text from journal_lines where entry_id = $1 order by id`, [target]);
       return postEntry(q, a.userId, hid, {
-        occurredOn: b.occurredOn ?? t.occurred_on, memo: 'Đảo bút toán', idempotencyKey: key, reverses: target,
+        occurredOn: b.occurredOn ?? t.occurred_on, memo: 'Hủy giao dịch', idempotencyKey: key, reverses: target,
         lines: lines.map(l => ({ accountId: l.account_id, debit: safeInt(l.credit), credit: safeInt(l.debit) })),
       });
     };

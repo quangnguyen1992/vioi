@@ -36,7 +36,7 @@ test('api client: CSRF header on unsafe methods only, errors become polite messa
   assert.equal(calls[1]!.init.credentials, 'same-origin');
   await assert.rejects(api('/v1/x', { method: 'POST', body: {} }, fake(409, { error: 'idempotency_mismatch' })), (e: ApiFailure) => e.status === 409 && /nội dung khác/.test(e.message));
   assert.match(messageFor('weird', 503), /sự cố/);
-  assert.match(messageFor('weird', 429), /hơi nhanh/);
+  assert.match(messageFor('weird', 429), /quá nhanh/);
 });
 
 test('flow reads from the credited account to the debited one', () => {

@@ -21,8 +21,8 @@ struct AddExpenseIntent: AppIntent {
     case signedOut, noDefaults, badAmount
     var localizedStringResource: LocalizedStringResource {
       switch self {
-      case .signedOut: "Bạn mở Vioi và đăng nhập trước nhé."
-      case .noDefaults: "Bạn ghi một khoản chi trong Vioi trước, để Vioi biết dùng ví và danh mục nào."
+      case .signedOut: "Hãy mở Vioi và đăng nhập trước."
+      case .noDefaults: "Hãy ghi một khoản chi trong Vioi trước, để Vioi biết dùng ví và danh mục nào."
       case .badAmount: "Số tiền chưa hợp lệ. Ví dụ: 45k hoặc 1,5tr."
       }
     }

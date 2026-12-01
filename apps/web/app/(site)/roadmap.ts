@@ -9,11 +9,11 @@ export type RoadmapStage = { id: string; when: string; title: string; plan: stri
 
 export const ROADMAP: RoadmapStage[] = [
   {
-    id: 'tiep-theo', when: 'Tiếp theo', title: 'Bớt phải gõ tay', plan: 'Miễn phí và Plus',
+    id: 'tiep-theo', when: 'Tiếp theo', title: 'Ghi chép tự động, tiết kiệm thời gian', plan: 'Miễn phí và Plus',
     items: [
-      { icon: 'inbox', name: 'Vioi Inbox', body: 'Một địa chỉ email riêng để chuyển tiếp hoá đơn điện tử. Vioi đọc và soạn sẵn giao dịch, bạn duyệt rồi mới ghi.' },
-      { icon: 'upload', name: 'Chụp hoá đơn', body: 'Chụp ảnh hoá đơn giấy, Vioi điền số tiền, ngày và nơi bán để bạn xem lại.' },
-      { icon: 'calendar', name: 'Bản tin thu chi', body: 'Tóm tắt hằng tuần hoặc hằng tháng gửi qua email: tiêu gì nhiều, ngân sách nào sắp chạm.' },
+      { icon: 'inbox', name: 'Vioi Inbox', body: 'Một địa chỉ email riêng để chuyển tiếp hóa đơn điện tử. Vioi đọc và soạn sẵn giao dịch, bạn duyệt rồi mới ghi.' },
+      { icon: 'upload', name: 'Chụp hóa đơn', body: 'Chụp ảnh hóa đơn giấy, Vioi điền số tiền, ngày và nơi bán để bạn xem lại.' },
+      { icon: 'calendar', name: 'Bản tin thu chi', body: 'Tóm tắt hằng tuần hoặc hằng tháng gửi qua email: khoản chi lớn nhất, danh mục nào sắp vượt ngân sách.' },
       { icon: 'transfer', name: 'Widget và Android', body: 'Ghi một khoản từ widget trên màn hình chính, và ứng dụng Vioi cho Android.' },
     ],
   },
@@ -21,13 +21,13 @@ export const ROADMAP: RoadmapStage[] = [
     id: 'sau-do', when: 'Sau đó', title: 'Thấy trước dòng tiền', plan: 'Pro và Gia đình',
     items: [
       { icon: 'link', name: 'Vioi Connect', body: 'Đồng bộ giao dịch ngân hàng qua đối tác được cấp phép. Vioi vẫn không hỏi mật khẩu ngân hàng của bạn.' },
-      { icon: 'layers', name: 'Dự báo và thử sức chịu', body: 'Dự báo dòng tiền vài tháng tới, thử xem khoản vay chịu được nếu lãi suất tăng hay thu nhập giảm.' },
-      { icon: 'chart', name: 'Đầu tư, xe cộ, giấy tờ', body: 'Theo dõi danh mục đầu tư, ô tô và xe máy, cất giấy tờ quan trọng có mã hoá.' },
+      { icon: 'layers', name: 'Dự báo tài chính và đánh giá khả năng chi trả', body: 'Dự báo dòng tiền vài tháng tới và đánh giá khả năng trả khoản vay theo kịch bản lãi suất tăng hoặc thu nhập giảm.' },
+      { icon: 'chart', name: 'Đầu tư, xe cộ, giấy tờ', body: 'Theo dõi danh mục đầu tư, ô tô và xe máy, cất giấy tờ quan trọng có mã hóa.' },
       { icon: 'users', name: 'Gói Gia đình', body: 'Một gói cho tối đa 5 người trong cùng sổ chung, mỗi người vẫn có mục riêng tư.' },
     ],
   },
   {
-    id: 'nha-dat', when: 'Khi đủ dữ liệu', title: 'Hiểu căn nhà của bạn', plan: 'Mua theo từng báo cáo',
+    id: 'nha-dat', when: 'Khi đủ dữ liệu', title: 'Hiểu rõ giá trị bất động sản của bạn', plan: 'Mua theo từng báo cáo',
     items: [
       { icon: 'home', name: 'Vioi Property', body: 'Báo cáo tham khảo về một căn nhà, căn hộ hay mảnh đất: giá giao dịch quanh đó, bằng chứng đi kèm, mức độ chắc chắn. Không phải thẩm định giá.' },
     ],

@@ -66,10 +66,10 @@ final class AppModel {
         open(m); await refreshPending()
         syncNote = "Đang ngoại tuyến. Vioi sẽ tự gửi khi có mạng."
       } else {
-        phase = .failed("Chưa kết nối được Vioi. Kiểm tra mạng rồi thử lại nhé.")
+        phase = .failed("Chưa kết nối được Vioi. Hãy kiểm tra mạng và thử lại.")
       }
     } catch {
-      phase = .failed((error as? LocalizedError)?.errorDescription ?? "Vioi đang gặp sự cố. Bạn thử lại sau ít phút nhé.")
+      phase = .failed((error as? LocalizedError)?.errorDescription ?? "Vioi đang gặp sự cố. Hãy thử lại sau ít phút.")
     }
   }
 

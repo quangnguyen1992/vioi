@@ -7,7 +7,7 @@ import { currentMonth, monthLabel, parseAmountInput, shiftMonth, vnd } from '../
 import { useHousehold } from '../../../lib/household.tsx';
 import { useScrollToHash } from '../hash.ts';
 
-const msg = (e: unknown) => e instanceof ApiFailure ? e.message : 'Không kết nối được. Bạn thử lại nhé.';
+const msg = (e: unknown) => e instanceof ApiFailure ? e.message : 'Chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
 
 export default function KeHoach() {
   const { hid, hidden, household } = useHousehold();
@@ -92,7 +92,7 @@ export default function KeHoach() {
                 </li>);
               })}</ul>
             )}
-            {canWrite && (categories.length === 0 ? <p className="muted">Thêm danh mục chi ở Money trước để đặt ngân sách.</p> : (
+            {canWrite && (categories.length === 0 ? <p className="muted">Thêm danh mục chi ở Thu chi trước để đặt ngân sách.</p> : (
               <form onSubmit={saveBudget} className="grid" style={{ gridTemplateColumns: '1fr', gap: 'var(--vi-space-3)', marginTop: 'var(--vi-space-4)' }}>
                 <label>Danh mục chi<select value={bCat} onChange={e => setBCat(e.target.value)} required>
                   <option value="">Chọn danh mục</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
@@ -109,7 +109,7 @@ export default function KeHoach() {
                   <div className="row" style={{ justifyContent: 'space-between' }}><span>{g.name}</span><span className="num">{g.percent}%</span></div>
                   <div className="bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.percent} aria-label={g.name}><span style={{ width: `${g.percent}%` }} /></div>
                   <div className="row" style={{ justifyContent: 'space-between', fontSize: 14 }}>
-                    <span className="muted">{m(g.saved)} / {m(g.target)}{g.dueOn ? ` · hạn ${g.dueOn.split('-').reverse().join('/')}` : ''}</span>
+                    <span className="muted">{m(g.saved)} / {m(g.target)}{g.dueOn ? ` · thời hạn ${g.dueOn.split('-').reverse().join('/')}` : ''}</span>
                     {canWrite && <button className="link" onClick={() => closeGoal(g.id, g.name)}>Đóng</button>}
                   </div>
                 </li>))}</ul>
@@ -119,7 +119,7 @@ export default function KeHoach() {
                 <label>Tên mục tiêu<input value={gName} onChange={e => setGName(e.target.value)} maxLength={80} placeholder="Ví dụ Quỹ dự phòng" required /></label>
                 <label>Số tiền cần có<input inputMode="numeric" value={gTarget} onChange={e => setGTarget(e.target.value)} placeholder="Ví dụ 50tr" required
                   aria-describedby="g-amt" />{gTarget && <span id="g-amt" className={gAmount ? 'muted' : 'neg'}>{gAmount ? vnd(gAmount) : 'Số tiền chưa hợp lệ'}</span>}</label>
-                <label>Hạn (không bắt buộc)<input type="date" value={gDue} onChange={e => setGDue(e.target.value)} /></label>
+                <label>Thời hạn (không bắt buộc)<input type="date" value={gDue} onChange={e => setGDue(e.target.value)} /></label>
                 <label>Theo dõi bằng tài khoản (không bắt buộc)<select value={gAcct} onChange={e => setGAcct(e.target.value)}>
                   <option value="">Không liên kết</option>{savings.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
                 <p className="muted" style={{ margin: 0, fontSize: 14 }}>Khi liên kết, tiến độ lấy theo số dư của tài khoản đó.</p>

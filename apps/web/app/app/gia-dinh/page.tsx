@@ -28,7 +28,7 @@ export default function HouseholdPage() {
 
   return (
     <>
-      <h1>Sổ & thành viên</h1>
+      <h1>Sổ và thành viên</h1>
       {error && <p role="alert" className="alert">{error}</p>}
       {ok && <p role="status" className="note">{ok}</p>}
       <div className="grid">
@@ -67,12 +67,12 @@ export default function HouseholdPage() {
       {shared && isAdmin && (
         <section className="card" aria-labelledby="iv-h" style={{ marginTop: 16 }}>
           <h2 id="iv-h">Mời người vào sổ</h2>
-          <p className="muted">Link dùng được một lần, hết hạn sau 3 ngày. Ai có link đều vào được, nên bạn chỉ gửi riêng cho người cần mời.</p>
+          <p className="muted">Đường dẫn mời chỉ dùng được một lần và hết hạn sau 3 ngày. Ai có đường dẫn cũng vào được sổ, vì vậy chỉ gửi riêng cho người bạn muốn mời.</p>
           <form className="row" onSubmit={e => { e.preventDefault(); void run(async () => { const r = await api<{ token: string }>(`/v1/households/${hid}/invites`, { method: 'POST', body: { role: invRole } }); setLink(inviteLink(location.origin, r.token)); }, 'Đã tạo link mời.'); }}>
             <label>Vai trò<select value={invRole} onChange={e => setInvRole(e.target.value as Role)}>{(isOwner ? ['admin', 'member', 'viewer'] : ['member', 'viewer']).map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></label>
-            <button type="submit">Tạo link mời</button>
+            <button type="submit">Tạo đường dẫn mời</button>
           </form>
-          {link && <div className="note" style={{ marginTop: 12 }}><p style={{ margin: 0 }}>Link chỉ hiện một lần:</p><p className="qr">{link}</p><button className="ghost" onClick={() => navigator.clipboard?.writeText(link)}>Sao chép</button></div>}
+          {link && <div className="note" style={{ marginTop: 12 }}><p style={{ margin: 0 }}>Đường dẫn chỉ hiện một lần:</p><p className="qr">{link}</p><button className="ghost" onClick={() => navigator.clipboard?.writeText(link)}>Sao chép</button></div>}
           {invites.length > 0 && <><h3>Lời mời đang mở</h3><ul className="list">{invites.map(i => (
             <li key={i.id}><span>{ROLE_LABEL[i.role]} · hết hạn {new Date(i.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span>
               <button className="ghost" onClick={() => run(() => api(`/v1/households/${hid}/invites/${i.id}`, { method: 'DELETE' }), 'Đã thu hồi lời mời.')}>Thu hồi</button></li>))}</ul></>}

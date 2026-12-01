@@ -73,14 +73,14 @@ export function DoiSoat({ base, accounts, hidden, reload, say, fail }: {
     setBusy(true);
     try {
       const r = await api<{ difference: number; adjustmentEntryId: string | null }>(`${base}/accounts/${acct.id}/reconcile`, { method: 'POST', body: { asOf, statement, adjust: adjust || undefined, idempotencyKey: key } });
-      say(r.difference === 0 ? `${acct.name} khớp sao kê ngày ${dm(asOf)}.` : r.adjustmentEntryId ? `Đã ghi bút toán điều chỉnh ${money(r.difference, cur, { sign: true })} cho ${acct.name}.` : `Đã lưu đối soát, còn lệch ${money(r.difference, cur, { sign: true })}.`);
+      say(r.difference === 0 ? `${acct.name} khớp sao kê ngày ${dm(asOf)}.` : r.adjustmentEntryId ? `Đã ghi khoản điều chỉnh số dư ${money(r.difference, cur, { sign: true })} cho ${acct.name}.` : `Đã lưu đối soát, còn lệch ${money(r.difference, cur, { sign: true })}.`);
       setStmt(''); setKey(newKey()); await reload(); await load();
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
   if (wallets.length === 0) return null;
   return <section className="card recon" aria-labelledby="rc-h">
     <h2 id="rc-h">Đối soát với sao kê</h2>
-    <p className="muted small">Nhập số dư trên sao kê ngân hàng hoặc thẻ. Vioi so với sổ, cho xem các giao dịch từ lần đối soát trước, và chỉ ghi bút toán điều chỉnh khi bạn chọn.</p>
+    <p className="muted small">Nhập số dư trên sao kê ngân hàng hoặc thẻ. Vioi so sánh với số dư trong sổ, liệt kê các giao dịch kể từ lần đối chiếu gần nhất và chỉ ghi khoản điều chỉnh số dư khi bạn chọn.</p>
     <div className="recon-form">
       <label>Ví hoặc thẻ<select value={acct?.id ?? ''} onChange={e => { setId(e.target.value); setStmt(''); }}>
         {wallets.map(w => <option key={w.id} value={w.id}>{w.name}{w.currency !== BASE ? ` · ${w.currency}` : ''}</option>)}</select></label>
@@ -105,7 +105,7 @@ export function DoiSoat({ base, accounts, hidden, reload, say, fail }: {
           <span className={`num ${m.amount < 0 ? 'neg-ink' : 'pos'}`}>{money(m.amount, cur, { hidden, sign: true })}</span></li>)}</ul>
         {fresh.movements.length > 8 && <button type="button" className="ghost small-btn" onClick={() => setAll(v => !v)}>{all ? 'Thu gọn' : `Xem tất cả ${fresh.movements.length}`}</button>}</>}
       {fresh.history.length > 0 && <>
-        <h3 className="recon-h">Lần đối soát trước</h3>
+        <h3 className="recon-h">Các lần đối chiếu trước</h3>
         <ul className="recon-moves">{fresh.history.map(h => <li key={h.id}>
           <span className="muted small num">{dm(h.asOf)}</span>
           <span className="grow">{h.statement === h.book ? 'Khớp' : h.adjusted ? 'Đã điều chỉnh' : 'Còn lệch'}</span>

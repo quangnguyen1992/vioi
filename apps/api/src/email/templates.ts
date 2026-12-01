@@ -47,27 +47,28 @@ const STATUS_COPY: Record<string, string> = {
 const minutesOf = (v: Vars) => v.minutes ?? '10';
 
 const codeSpec: Spec = { code: { kind: 'code', required: true }, minutes: { kind: 'int', min: 1, max: 60 } };
-const codeBlocks = (lead: string) => (v: Vars): Block[] => [
-  { t: 'p', text: lead }, { t: 'code', value: v.code! },
-  { t: 'p', text: `Mã có hiệu lực trong ${minutesOf(v)} phút và chỉ dùng được một lần. Nếu bạn không yêu cầu mã này, cứ bỏ qua thư; tài khoản của bạn vẫn an toàn.` },
-  { t: 'note', text: 'Vioi không bao giờ hỏi mã này qua điện thoại hay tin nhắn. Bạn đừng chia sẻ mã với bất kỳ ai.' },
+const codeBlocks = (lead: string, ignore: string) => (v: Vars): Block[] => [
+  { t: 'p', text: 'Chào bạn,' }, { t: 'p', text: lead }, { t: 'code', value: v.code! },
+  { t: 'p', text: `Mã có hiệu lực trong ${minutesOf(v)} phút và chỉ dùng được một lần.` },
+  { t: 'note', text: `Không chia sẻ mã này với bất kỳ ai. ${ignore}` },
+  { t: 'p', text: 'Vioi\nHiểu tiền, vui sống.' },
 ];
 
 export const TEMPLATES: Record<TemplateId, TemplateDef> = {
   otp: {
     category: 'security', subject: 'Mã đăng nhập Vioi của bạn', preheader: 'Mã dùng một lần để đăng nhập Vioi.',
-    heading: 'Mã đăng nhập của bạn', reason: REASON_SECURITY, spec: codeSpec, blocks: codeBlocks('Mã đăng nhập Vioi của bạn là:'),
+    heading: 'Mã đăng nhập của bạn', reason: REASON_SECURITY, spec: codeSpec, blocks: codeBlocks('Đây là mã xác thực để đăng nhập vào Vioi.', 'Nếu bạn không yêu cầu đăng nhập, bạn có thể bỏ qua email này.'),
   },
   'admin-otp': {
     category: 'security', subject: 'Mã đăng nhập trang quản trị Vioi', preheader: 'Mã dùng một lần cho trang quản trị.',
-    heading: 'Mã đăng nhập trang quản trị', reason: REASON_SECURITY, spec: codeSpec, blocks: codeBlocks('Mã đăng nhập trang quản trị Vioi của bạn là:'),
+    heading: 'Mã đăng nhập trang quản trị', reason: REASON_SECURITY, spec: codeSpec, blocks: codeBlocks('Đây là mã xác thực để đăng nhập vào trang quản trị Vioi.', 'Nếu bạn không yêu cầu đăng nhập, bạn có thể bỏ qua email này.'),
   },
   welcome: {
     category: 'transactional', subject: 'Rất vui được gặp bạn!', preheader: 'Bạn có thể bắt đầu bằng một khoản chi nhỏ hôm nay.',
     heading: 'Rất vui được gặp bạn!', reason: REASON_ACCOUNT, spec: { name: NAME },
     blocks: v => [
       { t: 'p', text: greet(v) },
-      { t: 'p', text: 'Cảm ơn bạn đã chọn Vioi. Bạn có thể bắt đầu bằng một khoản chi nhỏ hôm nay, rồi từ từ làm quen với những tiện ích khác theo cách phù hợp với mình nhé.' },
+      { t: 'p', text: 'Cảm ơn bạn đã chọn Vioi. Bạn có thể bắt đầu bằng một khoản chi nhỏ hôm nay, rồi làm quen dần với các tính năng khác theo cách phù hợp với bạn.' },
       { t: 'button', label: 'Khám phá Vioi', url: app('/app') },
       { t: 'p', text: 'Thân mến,\nĐội ngũ Vioi' },
     ],
@@ -97,7 +98,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
   recovery: {
     category: 'security', subject: 'Mã khôi phục tài khoản Vioi', preheader: 'Mã dùng một lần để khôi phục quyền truy cập.',
     heading: 'Khôi phục tài khoản', reason: REASON_SECURITY, spec: codeSpec,
-    blocks: codeBlocks('Bạn vừa yêu cầu khôi phục quyền truy cập tài khoản Vioi. Mã khôi phục của bạn là:'),
+    blocks: codeBlocks('Bạn vừa yêu cầu khôi phục quyền truy cập tài khoản Vioi. Đây là mã xác thực để khôi phục.', 'Nếu bạn không yêu cầu khôi phục, bạn có thể bỏ qua email này.'),
   },
   'group-invite': {
     category: 'transactional', subject: 'Bạn có lời mời chia tiền', preheader: 'Bạn có thể xem lời mời trước khi tham gia.',
@@ -123,14 +124,14 @@ export const TEMPLATES: Record<TemplateId, TemplateDef> = {
     ],
   },
   'recurring-bill': {
-    category: 'transactional', subject: 'Nhắc nhẹ: sắp đến kỳ khoản định kỳ', preheader: 'Một khoản định kỳ của bạn sắp đến hạn.',
-    heading: 'Sắp đến kỳ khoản định kỳ', reason: REASON_ACCOUNT,
+    category: 'transactional', subject: 'Sắp đến hạn một khoản thanh toán định kỳ', preheader: 'Một khoản thanh toán định kỳ của bạn sắp đến hạn.',
+    heading: 'Sắp đến hạn khoản thanh toán định kỳ', reason: REASON_ACCOUNT,
     spec: { name: NAME, bill: { kind: 'text', max: 80, required: true }, due: { kind: 'date', required: true }, amount: { kind: 'money' }, showAmounts: SHOW },
     blocks: v => [
       { t: 'p', text: greet(v) },
-      { t: 'p', text: `Khoản “${v.bill}” sẽ đến kỳ vào ${dateVi(v.due!)}. Bạn có thể kiểm tra lại để mọi thứ diễn ra đúng như dự định.` },
+      { t: 'p', text: `Khoản “${v.bill}” sẽ đến hạn vào ${dateVi(v.due!)}. Bạn có thể kiểm tra lại để mọi thứ diễn ra đúng như dự định.` },
       ...(amounts(v) && v.amount ? [{ t: 'facts', rows: [['Số tiền dự kiến', moneyVi(v.amount)]] } as Block] : []),
-      { t: 'button', label: 'Xem khoản định kỳ', url: app('/app/ke-hoach') },
+      { t: 'button', label: 'Xem khoản thanh toán định kỳ', url: app('/app/ke-hoach') },
     ],
   },
   'goal-met': {

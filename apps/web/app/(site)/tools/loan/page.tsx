@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 
 const NOTES: [string, string][] = [
   ['Gốc đều, lãi theo dư nợ giảm dần', 'Mỗi tháng trả cùng một phần gốc, còn lãi tính trên số nợ còn lại. Tháng đầu trả nhiều nhất rồi nhẹ dần, và tổng lãi thường thấp hơn.'],
-  ['Trả đều mỗi tháng', 'Mỗi tháng trả gần như cùng một số tiền, dễ lên kế hoạch. Những năm đầu phần lớn là lãi, phần gốc tăng dần về sau, nên tổng lãi cao hơn.'],
-  ['Vì sao có thể khác ngân hàng', 'Vioi tính đúng công thức và làm tròn đến đồng. Ngân hàng có thể khác một chút vì phí, ngày trả hay lãi suất thả nổi, nên bạn đối chiếu với hợp đồng vay.'],
+  ['Trả góp đều hằng tháng', 'Mỗi tháng trả gần như cùng một số tiền, dễ lên kế hoạch. Những năm đầu phần lớn là lãi, phần gốc tăng dần về sau, nên tổng lãi cao hơn.'],
+  ['Vì sao có thể khác ngân hàng', 'Vioi tính đúng công thức và làm tròn đến đồng. Ngân hàng có thể khác một chút vì phí, ngày trả hay lãi suất thả nổi, nên hãy đối chiếu với hợp đồng vay của bạn.'],
 ];
 
 export default function LoanTool() {
@@ -37,9 +37,9 @@ export default function LoanTool() {
         <div className="wrap cta-row">
           <div>
             <h2>Theo dõi khoản vay thật của bạn</h2>
-            <p className="muted cta-sub">Trong Vioi Assets, khoản vay nằm cạnh tài sản, để bạn thấy cả nhà thật sự có bao nhiêu.</p>
+            <p className="muted cta-sub">Trong Vioi Assets, khoản vay nằm cạnh tài sản, giúp bạn hiểu rõ tài sản và các khoản nợ.</p>
           </div>
-          <div className="actions"><Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link><Link href="/tinh-nang#assets" className="textlink">Xem Vioi Assets</Link></div>
+          <div className="actions"><Link href="/app/dang-nhap" className="btn">Bắt đầu miễn phí</Link><Link href="/tinh-nang#assets" className="textlink">Xem Vioi Assets</Link></div>
         </div>
       </section>
     </>

@@ -17,7 +17,7 @@ const TABS: { id: Tab; label: string; icon: Glyph }[] = [
   { id: 'giao-dich', label: 'Giao dịch', icon: 'wallet' }, { id: 'ghi', label: 'Ghi', icon: 'pen' }, { id: 'lich', label: 'Lịch', icon: 'calendar' },
   { id: 'bao-cao', label: 'Báo cáo', icon: 'pie' }, { id: 'danh-muc', label: 'Danh mục', icon: 'tag' },
 ];
-const msg = (e: unknown) => e instanceof ApiFailure ? e.message : 'Không kết nối được. Bạn thử lại nhé.';
+const msg = (e: unknown) => e instanceof ApiFailure ? e.message : 'Chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
 
 export default function ThuChi() {
   const { hid, hidden } = useHousehold();
@@ -48,8 +48,8 @@ export default function ThuChi() {
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(t); }, [notice]);
 
   const reverse = useCallback(async (id: string) => {
-    if (!confirm('Đảo bút toán này? Vioi ghi một bút toán ngược lại, bản gốc vẫn được giữ.')) return;
-    try { await api(`${base}/entries/${id}/reverse`, { method: 'POST', body: { idempotencyKey: `rev-${id}` } }); say('Đã đảo bút toán.'); await reload(); }
+    if (!confirm('Hủy giao dịch này? Vioi ghi một giao dịch ngược lại để số dư trở về như trước; bản gốc vẫn còn trong lịch sử.')) return;
+    try { await api(`${base}/entries/${id}/reverse`, { method: 'POST', body: { idempotencyKey: `rev-${id}` } }); say('Đã hủy giao dịch.'); await reload(); }
     catch (e) { fail(e); }
   }, [base, say, fail, reload]);
 

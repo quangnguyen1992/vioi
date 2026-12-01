@@ -65,7 +65,7 @@ export function GiaoDich({ base, accounts, hidden, version, fail, onReverse }: {
 
     <div className="gd-cols">
       <section className="card" aria-labelledby="gd-cat-h">
-        <h2 id="gd-cat-h">Chi theo nhóm</h2>
+        <h2 id="gd-cat-h">Chi theo danh mục</h2>
         {!d ? <p className="muted">Đang tải…</p> : top.length === 0 ? <p className="muted">{isNow ? 'Tháng này chưa có khoản chi nào.' : `${monthLabel(month)} không có khoản chi nào.`}</p> :
           <ul className="rank">{top.slice(0, TOP).map((c, i) => {
             const on = cat === c.accountId, tone = rankTone(i);
@@ -77,12 +77,12 @@ export function GiaoDich({ base, accounts, hidden, version, fail, onReverse }: {
               </button>
             </li>;
           })}</ul>}
-        {d && top.length > 0 && <p className="muted small">{top.length > TOP ? `Và ${top.length - TOP} nhóm khác ở Báo cáo. ` : ''}Bấm một nhóm để lọc danh sách.</p>}
+        {d && top.length > 0 && <p className="muted small">{top.length > TOP ? `Và ${top.length - TOP} danh mục khác ở Báo cáo. ` : ''}Bấm một danh mục để lọc danh sách.</p>}
       </section>
 
       <section className="card" aria-labelledby="gd-list-h">
         <div className="row between gd-list-head"><h2 id="gd-list-h">Giao dịch</h2>
-          {catName && <button type="button" className="chip on" onClick={() => setCat(null)} aria-label={`Bỏ lọc nhóm ${catName}`}>{catName}<Icon name="x" size={14} /></button>}</div>
+          {catName && <button type="button" className="chip on" onClick={() => setCat(null)} aria-label={`Bỏ lọc danh mục ${catName}`}>{catName}<Icon name="x" size={14} /></button>}</div>
         <Segmented label="Loại giao dịch" value={kind} options={KINDS} onChange={setKind} size="sm" />
         {d?.cal.truncated && <p className="muted small">Đang hiện 500 giao dịch mới nhất của tháng{kind !== 'all' || cat ? ', bộ lọc chỉ tìm trong số này' : ''}.</p>}
         <EntryList entries={shown} reversedIds={reversed} accounts={accounts} hidden={hidden} onReverse={onReverse}

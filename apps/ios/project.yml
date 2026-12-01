@@ -43,7 +43,7 @@ targets:
         UILaunchScreen: { UIColorName: AccentColor }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         VioiAPIBaseURL: $(VIOI_API_BASE_URL)
-        NSFaceIDUsageDescription: Vioi dùng Face ID để mở khoá ứng dụng, giữ số liệu tài chính của bạn riêng tư.
+        NSFaceIDUsageDescription: Vioi dùng Face ID để mở khóa ứng dụng, giữ số liệu tài chính của bạn riêng tư.
         ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true

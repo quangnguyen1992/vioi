@@ -1,5 +1,5 @@
 // Job openings from content/jobs.json. Only status "published" is ever shown, listed in the sitemap or accepted by
-// the apply endpoint; drafts stay in the file for later. Salary is always the text in the file ("Thoả thuận").
+// the apply endpoint; drafts stay in the file for later. Salary is always the text in the file ("Thỏa thuận").
 import raw from '../../../content/jobs.json';
 
 export interface Job {

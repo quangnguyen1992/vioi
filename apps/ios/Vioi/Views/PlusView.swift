@@ -17,8 +17,8 @@ struct PlusView: View {
           .font(.body).foregroundStyle(.secondary)
         VStack(alignment: .leading, spacing: 8) {
           Feature(icon: "sparkles", text: "300 lượt gợi ý danh mục bằng AI mỗi tháng (bản miễn phí: 30)")
-          Feature(icon: "heart", text: "Ủng hộ Vioi giữ sổ của bạn không quảng cáo, không bán dữ liệu")
-          Feature(icon: "checkmark.seal", text: "Mọi tính năng ghi chép, ngân sách, tài sản vẫn miễn phí như cũ")
+          Feature(icon: "heart", text: "Ủng hộ Vioi tiếp tục không quảng cáo và không bán dữ liệu của bạn")
+          Feature(icon: "checkmark.seal", text: "Mọi tính năng ghi chép, ngân sách, tài sản vẫn miễn phí")
         }.padding(.top, 4)
         Text("Gợi ý AI chạy khi bạn bật trong Tài khoản > Gợi ý danh mục bằng AI.")
           .font(.footnote).foregroundStyle(.secondary)
@@ -82,12 +82,12 @@ struct PlanSection: View {
       } else {
         ProgressView().frame(maxWidth: .infinity)
       }
-      Button(restoring ? "Đang khôi phục…" : "Khôi phục giao dịch") {
+      Button(restoring ? "Đang khôi phục…" : "Khôi phục giao dịch mua") {
         Task { restoring = true; await store.restore(model); restoring = false }
       }.disabled(restoring)
     } header: { Text("Gói") } footer: {
       if let m = store.message { Text(m) }
-      else { Text("Gói Plus được gia hạn tự động qua Apple. Bạn huỷ bất cứ lúc nào trong Cài đặt > Apple ID > Đăng ký.") }
+      else { Text("Gói Plus tự động gia hạn qua Apple. Bạn có thể hủy bất cứ lúc nào trong Cài đặt > Apple ID > Đăng ký.") }
     }
     .task { await store.refresh(model) }
     .sheet(isPresented: $showPlus, onDismiss: { Task { await store.refresh(model) } }) { PlusView() }

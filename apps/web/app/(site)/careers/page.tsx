@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Tuyển dụng', description: 'Các 
 const STEPS: [string, React.ReactNode][] = [
   ['Viết đôi dòng về bạn', 'Bạn đang làm gì, giỏi việc gì, và muốn cùng Vioi làm điều gì. Không cần hồ sơ dài.'],
   ['Gửi qua trang hỗ trợ', <>Mở <Link href="/support" className="textlink">trang hỗ trợ</Link> và chọn chủ đề Việc khác.</>],
-  ['Vioi đọc hết', 'Mọi lời giới thiệu đều được đọc. Vioi chỉ liên hệ khi có vị trí phù hợp với bạn.'],
+  ['Chúng tôi đọc mọi thư', 'Mọi lời giới thiệu đều được đọc. Chúng tôi sẽ liên hệ khi có vị trí phù hợp với bạn.'],
 ];
 
 export default function Careers() {
@@ -18,7 +18,7 @@ export default function Careers() {
     <>
       <header className="wrap page-hero">
         <p className="eyebrow rise"><span className="dot" aria-hidden="true" />Tuyển dụng</p>
-        <h1 className="rise" style={{ ['--d' as string]: 1 }}>Cùng làm một cuốn sổ tiền cho người Việt</h1>
+        <h1 className="rise" style={{ ['--d' as string]: 1 }}>Cùng chúng tôi xây dựng ứng dụng tài chính cho người Việt</h1>
         <p className="lede rise" style={{ ['--d' as string]: 2 }}>Vioi là một nhóm nhỏ ở Hà Nội, làm ứng dụng tài chính cá nhân cho người Việt.</p>
       </header>
 
@@ -28,7 +28,7 @@ export default function Careers() {
             <span className="status-dot" aria-hidden="true" />
             <div>
               <h2 id="cs-h">Hiện Vioi chưa mở vị trí nào</h2>
-              <p>Vị trí mới sẽ được đăng trên trang này. Nếu bạn muốn làm cùng Vioi sau này, gửi trước đôi dòng giới thiệu.</p>
+              <p>Vị trí mới sẽ được đăng trên trang này. Nếu bạn muốn làm cùng chúng tôi sau này, hãy gửi trước đôi dòng giới thiệu.</p>
             </div>
           </div>
           <ol className="steps">
@@ -42,7 +42,7 @@ export default function Careers() {
               <div>
                 <h2>{j.title}</h2>
                 <p className="muted">{j.summary}</p>
-                <div className="tags"><span>{j.department}</span><span>{j.location}</span><span>{JOB_TYPE[j.type] ?? j.type}</span><span>Lương thoả thuận</span></div>
+                <div className="tags"><span>{j.department}</span><span>{j.location}</span><span>{JOB_TYPE[j.type] ?? j.type}</span><span>Lương thỏa thuận</span></div>
               </div>
               <span className="go">Xem và ứng tuyển <span aria-hidden="true">→</span></span>
             </Link>
@@ -52,8 +52,8 @@ export default function Careers() {
 
       <section className="cta-band">
         <div className="wrap cta-row">
-          <h2>Vioi làm việc theo vài nguyên tắc</h2>
-          <div className="actions"><Link href="/gioi-thieu" className="btn quiet">Đọc những điều Vioi giữ</Link></div>
+          <h2>Những nguyên tắc chúng tôi theo đuổi</h2>
+          <div className="actions"><Link href="/gioi-thieu" className="btn quiet">Đọc các nguyên tắc của Vioi</Link></div>
         </div>
       </section>
     </>

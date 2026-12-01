@@ -35,7 +35,7 @@ export default async function FeatureDetail({ params }: { params: Promise<{ slug
           <p className="crumbs"><Link href="/tinh-nang">Tính năng</Link> / {g.name}</p>
           <h1>{g.title}</h1>
           <p className="lede">{d.lede}</p>
-          <div className="actions"><Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link><Link href="/pricing" className="textlink">Xem bảng giá</Link></div>
+          <div className="actions"><Link href="/app/dang-nhap" className="btn">Bắt đầu miễn phí</Link><Link href="/pricing" className="textlink">Xem bảng giá</Link></div>
         </div>
         <Banner seed={g.slug} glyph={g.icon} tone={TONES[i % TONES.length]} caption={g.name} />
       </header>
@@ -59,8 +59,8 @@ export default async function FeatureDetail({ params }: { params: Promise<{ slug
       </section>
       <section className="cta-band">
         <div className="wrap cta-row">
-          <h2>Thử với sổ của bạn</h2>
-          <div className="actions"><Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link><Link href="/tinh-nang#lo-trinh" className="textlink">Xem lộ trình</Link></div>
+          <h2>Bắt đầu quản lý tài chính</h2>
+          <div className="actions"><Link href="/app/dang-nhap" className="btn">Bắt đầu miễn phí</Link><Link href="/tinh-nang#lo-trinh" className="textlink">Xem lộ trình</Link></div>
         </div>
       </section>
     </>

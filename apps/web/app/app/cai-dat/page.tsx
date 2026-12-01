@@ -54,7 +54,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1>Cài đặt & dữ liệu</h1>
+      <h1>Cài đặt và dữ liệu</h1>
       {error && <p role="alert" className="alert">{error}</p>}
       {ok && <p role="status" className="note">{ok}</p>}
 
@@ -70,7 +70,7 @@ export default function SettingsPage() {
                 <span>{marketing?.granted ? 'Đang bật' : 'Đang tắt'}</span></label>
             </li>
             <li>
-              <span><strong>Gợi ý danh mục bằng AI</strong><br /><span className="muted">Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khoá quen thuộc, nội dung bạn gõ (đã bỏ số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để gợi ý một danh mục. AI không thấy số dư, không ghi gì vào sổ, bạn luôn là người chọn. Mặc định là tắt.</span></span>
+              <span><strong>Gợi ý danh mục bằng AI</strong><br /><span className="muted">Khi Vioi không tự nhận ra danh mục từ lịch sử của bạn hay từ khóa quen thuộc, nội dung bạn gõ (đã bỏ số tiền) và tên các danh mục trong sổ được gửi tới Anthropic để gợi ý một danh mục. AI không thấy số dư, không ghi gì vào sổ, bạn luôn là người chọn. Mặc định là tắt.</span></span>
               <label className="row"><input type="checkbox" role="switch" checked={!!ai?.granted} disabled={busy}
                 onChange={e => void record('ai_assist', 'v1', e.target.checked, e.target.checked ? 'Đã bật gợi ý danh mục bằng AI.' : 'Đã tắt gợi ý bằng AI.')} />
                 <span>{ai?.granted ? 'Đang bật' : 'Đang tắt'}</span></label>
@@ -97,21 +97,21 @@ export default function SettingsPage() {
       </section>
 
       <section className="card" aria-labelledby="del-h" style={{ marginTop: 16 }}>
-        <h2 id="del-h">Xoá tài khoản</h2>
-        <p>Xoá tài khoản là việc không hoàn tác được. Trước khi xoá, bạn nên tải dữ liệu của mình ở mục trên.</p>
-        <p><strong>Sẽ bị xoá:</strong></p>
+        <h2 id="del-h">Xóa tài khoản</h2>
+        <p>Xóa tài khoản là việc không hoàn tác được. Trước khi xóa, bạn nên tải dữ liệu của mình ở mục trên.</p>
+        <p><strong>Sẽ bị xóa:</strong></p>
         <ul>
           <li>Email, tên hiển thị, phiên đăng nhập, các lựa chọn đồng ý và mã đăng nhập đang chờ của bạn.</li>
           <li>Mọi sổ chỉ có mình bạn: toàn bộ giao dịch, tài khoản, ngân sách, mục tiêu, tài sản, khoản vay và nhóm chia tiền trong sổ đó (kể cả sổ cá nhân).</li>
           <li>Trong sổ chung, các mục “Chỉ mình tôi xem” của bạn và thông tin nhận tiền VietQR của bạn.</li>
         </ul>
-        <p><strong>Sẽ được giữ lại:</strong> trong sổ chung còn người khác, các giao dịch, khoản chi và ghi chú chung vẫn ở lại để sổ của họ không bị sai lệch. Nếu một khoản “Chỉ mình tôi xem” có dùng tài khoản chung, số tiền và ngày của khoản đó cũng được giữ để sổ chung vẫn khớp, nhưng ghi chú bị xoá. Chúng không còn gắn với email hay tên của bạn.</p>
+        <p><strong>Sẽ được giữ lại:</strong> trong sổ chung còn người khác, các giao dịch, khoản chi và ghi chú chung vẫn ở lại để sổ của họ không bị sai lệch. Nếu một khoản “Chỉ mình tôi xem” có dùng tài khoản chung, số tiền và ngày của khoản đó cũng được giữ để sổ chung vẫn khớp, nhưng ghi chú bị xóa. Chúng không còn gắn với email hay tên của bạn.</p>
         <p><strong>Cần làm trước nếu có:</strong> nếu bạn là chủ duy nhất của một sổ chung còn thành viên khác, hãy chuyển quyền chủ sổ cho người khác ở trang <Link href="/app/gia-dinh" className="textlink">Sổ & thành viên</Link>.</p>
         <form className="grid" style={{ gridTemplateColumns: '1fr', maxWidth: 420 }} onSubmit={remove}>
           <label>Nhập email đăng nhập của bạn để xác nhận
             <input type="email" required autoComplete="off" value={confirm} onChange={e => setConfirm(e.target.value)} aria-describedby="del-help" /></label>
           <p id="del-help" className="muted" style={{ margin: 0, fontSize: 14 }}>Để an toàn, bạn cần vừa đăng nhập trong vòng 30 phút gần đây.</p>
-          <button type="submit" className="danger" disabled={busy || !confirm.trim()}>Xoá tài khoản vĩnh viễn</button>
+          <button type="submit" className="danger" disabled={busy || !confirm.trim()}>Xóa tài khoản vĩnh viễn</button>
         </form>
         {reauth && <p role="status" className="note" style={{ marginTop: 12 }}>Phiên đăng nhập của bạn đã cũ. <button type="button" className="ghost" onClick={() => void signOutAgain()}>Đăng nhập lại</button></p>}
         {transfer && <p role="status" className="note" style={{ marginTop: 12 }}>Mở <Link href="/app/gia-dinh" className="textlink">Sổ & thành viên</Link> để chuyển quyền chủ sổ, sau đó quay lại đây.</p>}

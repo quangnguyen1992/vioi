@@ -28,7 +28,7 @@ struct OverviewView: View {
         }
         Section("Tài sản ròng") {
           MoneyRow(label: "Tài sản", value: model.money(s.netWorth.assets))
-          MoneyRow(label: "Nợ", value: model.money(s.netWorth.liabilities))
+          MoneyRow(label: "Các khoản nợ", value: model.money(s.netWorth.liabilities))
           MoneyRow(label: "Ròng", value: model.money(s.netWorth.net)).fontWeight(.semibold)
         }
       }

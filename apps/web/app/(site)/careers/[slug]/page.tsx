@@ -1,4 +1,4 @@
-// One published role with JobPosting data and the apply form. Salary is never invented: the file says "Thoả thuận"
+// One published role with JobPosting data and the apply form. Salary is never invented: the file says "Thỏa thuận"
 // and JobPosting carries no baseSalary.
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -47,7 +47,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
           <List title="Vioi dành cho bạn" items={j.benefits} />
           <h2>Thông tin chung</h2>
           <dl className="jd-facts">
-            <dt>Mức lương</dt><dd>{j.salary ?? 'Thoả thuận'}</dd>
+            <dt>Mức lương</dt><dd>{j.salary ?? 'Thỏa thuận'}</dd>
             <dt>Địa điểm</dt><dd>{j.location}</dd>
             <dt>Hình thức</dt><dd>{JOB_TYPE[j.type] ?? j.type}</dd>
             <dt>Ngày đăng</dt><dd><time dateTime={j.posted}>{dateVi(j.posted)}</time></dd>

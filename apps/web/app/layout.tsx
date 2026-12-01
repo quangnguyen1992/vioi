@@ -8,7 +8,7 @@ const sans = Be_Vietnam_Pro({ subsets: ['vietnamese', 'latin'], weight: ['400', 
 // Editorial display face for big headlines on the public site (tokens: --vi-font-display). OFL, full Vietnamese.
 const display = Newsreader({ subsets: ['vietnamese', 'latin'], weight: ['500'], display: 'swap', variable: '--font-display' });
 
-export const metadata: Metadata = { title: { default: 'Vioi', template: '%s · Vioi' }, description: 'Hiểu tiền, vui sống.', robots: indexable() ? undefined : { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: 'Vioi', template: '%s · Vioi' }, description: 'Vioi là ứng dụng quản lý tài chính cá nhân và gia đình cho người Việt. Hiểu tiền, vui sống.', robots: indexable() ? undefined : { index: false, follow: false } };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#0F1D18' }, { color: '#F5F3EA' }] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

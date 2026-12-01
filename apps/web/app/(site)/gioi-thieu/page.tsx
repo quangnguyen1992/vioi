@@ -6,15 +6,15 @@ import { CONTACT_EMAIL, LEGAL } from '../../../lib/site.ts';
 
 export const metadata: Metadata = {
   title: { absolute: 'Về Vioi' },
-  description: 'Vioi là sổ thu chi cho người Việt, do Clever Academy phát triển. Vì sao Vioi ra đời và những nguyên tắc Vioi giữ.',
+  description: 'Vioi là ứng dụng quản lý tài chính cá nhân và gia đình cho người Việt, do Clever Academy phát triển. Vì sao Vioi ra đời và những nguyên tắc Vioi theo đuổi.',
 };
 
 const PRINCIPLES: [string, string][] = [
-  ['Ghi như mình vẫn nói', 'Người Việt nói “45k”, “2,5tr”, “1 tỷ”. Vioi hiểu đúng cách viết ấy, để ghi một khoản chi không lâu hơn nhắn một tin.'],
-  ['Con số phải đúng đến đồng', 'Mọi số tiền là số nguyên, mỗi giao dịch cân hai vế, làm tròn một lần theo một quy tắc. Sai một đồng là lỗi, không phải chuyện nhỏ.'],
+  ['Ghi theo cách bạn vẫn nói', 'Người Việt nói “45k”, “2,5tr”, “1 tỷ”. Vioi hiểu đúng cách viết ấy, để ghi một khoản chi không lâu hơn nhắn một tin.'],
+  ['Con số phải đúng đến đồng', 'Mọi số tiền được tính chính xác đến từng đồng và làm tròn theo một quy tắc thống nhất. Sai một đồng là lỗi, không phải chuyện nhỏ.'],
   ['Không đoán thay bạn', 'Chưa có tỷ giá thì nói chưa có. Giá trị tài sản chưa biết thì để trống. Vioi không lấp chỗ trống bằng con số trông có vẻ đúng.'],
-  ['Riêng tư là mặc định', 'Vioi không giữ tiền, không hỏi mật khẩu ngân hàng, không bán dữ liệu. Trong sổ chung, mục riêng vẫn là riêng.'],
-  ['Nói thật về những gì đang có', 'Trang này chỉ nhắc tới tính năng đã chạy được. Tính năng nào chưa xong, Vioi chưa hứa.'],
+  ['Riêng tư là mặc định', 'Vioi không giữ tiền, không hỏi mật khẩu ngân hàng, không bán dữ liệu. Trong sổ chung, mục riêng tư chỉ mình bạn thấy.'],
+  ['Nói thật về những gì đang có', 'Trang này chỉ nhắc tới tính năng đã chạy được. Tính năng chưa hoàn thiện luôn được ghi “Sắp có”.'],
 ];
 
 export default function About() {
@@ -22,7 +22,7 @@ export default function About() {
     <>
       <header className="wrap page-hero">
         <p className="eyebrow"><span className="dot" aria-hidden="true" />Về Vioi</p>
-        <h1>Một cuốn sổ tiền cho cả nhà, viết bằng tiếng Việt</h1>
+        <h1>Quản lý tài chính cho cả nhà, bằng tiếng Việt</h1>
         <p className="lede">Nhiều gia đình vẫn ghi chi tiêu vào sổ tay, ghi chú điện thoại hay một bảng tính tự làm. Vioi giữ sự đơn giản của cuốn sổ ấy, và làm phần cộng trừ, quy đổi, đối chiếu cho chính xác.</p>
       </header>
 
@@ -34,7 +34,7 @@ export default function About() {
         </div>
         <figure className="about-quote">
           <blockquote>Hiểu tiền, vui sống.</blockquote>
-          <figcaption>Biết rõ tiền đi đâu để bớt lo, chứ không phải để tiêu ít hơn mức mình muốn.</figcaption>
+          <figcaption>Biết rõ tiền đi đâu để bớt lo, chứ không phải để chi tiêu ít hơn mức bạn muốn.</figcaption>
         </figure>
       </section>
 
@@ -56,8 +56,8 @@ export default function About() {
 
       <section className="cta-band">
         <div className="wrap cta-row">
-          <h2>Mở cuốn sổ đầu tiên</h2>
-          <div className="actions"><Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link><Link href="/tinh-nang" className="textlink">Xem các tính năng</Link></div>
+          <h2>Bắt đầu quản lý tài chính</h2>
+          <div className="actions"><Link href="/app/dang-nhap" className="btn">Bắt đầu miễn phí</Link><Link href="/tinh-nang" className="textlink">Xem các tính năng</Link></div>
         </div>
       </section>
     </>

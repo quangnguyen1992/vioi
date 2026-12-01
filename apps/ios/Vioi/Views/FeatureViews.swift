@@ -13,7 +13,7 @@ struct TogetherView: View {
           ForEach(r.groups) { g in
             HStack { Text(g.name); Spacer(); if g.archived { Text("Đã lưu trữ").font(.footnote).foregroundStyle(Theme.textMuted) } }
           }
-        } footer: { Text("Thêm khoản chi nhóm và xem gợi ý chuyển khoản trên vioi.app. Bản trên điện thoại sẽ có ở bản cập nhật sau.") }
+        } footer: { Text("Thêm khoản chi nhóm và xem cách thanh toán đơn giản nhất trên vioi.app. Phần này trên iPhone sắp có.") }
       }
     }
   }
@@ -72,14 +72,14 @@ struct AssetsView: View {
         Section("Tài sản ròng") {
           if let nw = o.netWorth {
             MoneyRow(label: "Tài sản", value: model.money(nw.gross))
-            MoneyRow(label: "Nợ", value: model.money(nw.debt))
+            MoneyRow(label: "Các khoản nợ", value: model.money(nw.debt))
             MoneyRow(label: "Ròng", value: model.money(nw.net)).fontWeight(.semibold)
             if nw.missing > 0 { Text("\(nw.missing) mục chưa có giá trị nên chưa được tính.").font(.footnote).foregroundStyle(Theme.textMuted) }
-          } else { Text("Tổng quá lớn để tính chính xác.").foregroundStyle(Theme.textMuted) }
+          } else { Text("Tổng quá lớn nên chưa tính được.").foregroundStyle(Theme.textMuted) }
         }
         Section("Tài sản") {
           if o.assets.isEmpty { Text("Chưa có tài sản nào.").foregroundStyle(Theme.textMuted) }
-          ForEach(o.assets) { a in MoneyRow(label: a.name, value: a.value.map { model.money($0) } ?? "Chưa định giá") }
+          ForEach(o.assets) { a in MoneyRow(label: a.name, value: a.value.map { model.money($0) } ?? "Chưa có giá trị") }
         }
         Section {
           if o.loans.isEmpty { Text("Chưa có khoản vay nào.").foregroundStyle(Theme.textMuted) }

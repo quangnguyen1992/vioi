@@ -25,7 +25,7 @@ export default function AcceptInvite() {
   return (
     <>
       <h1>Lời mời vào sổ chung</h1>
-      {token === undefined ? <p className="muted">Đang đọc lời mời…</p> : token === null ? <p role="alert" className="alert">Link mời chưa đúng. Bạn mở lại đúng link người mời gửi nhé.</p> : (
+      {token === undefined ? <p className="muted">Đang đọc lời mời…</p> : token === null ? <p role="alert" className="alert">Đường dẫn lời mời chưa đúng. Vui lòng mở lại đúng đường dẫn người mời đã gửi.</p> : (
         <div className="card" style={{ maxWidth: 520 }}>
           <p>Khi tham gia, bạn sẽ thấy các tài khoản, giao dịch và tài sản chung của sổ đó. Mục riêng của bạn ở sổ khác vẫn giữ riêng.</p>
           {error && <p role="alert" className="alert">{error}</p>}

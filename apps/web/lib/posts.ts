@@ -89,7 +89,7 @@ export const POSTS: Post[] = [
       { h2: 'Ba thói quen giúp nhóm vui vẻ' },
       { ul: [
         'Thống nhất trước cách chia: chia đều, hay theo phần với người không uống, người ở ít đêm hơn.',
-        'Ghi ngay khi trả, kèm ảnh hoá đơn nếu cần, đừng đợi về nhà mới nhớ.',
+        'Ghi ngay khi trả, kèm ảnh hóa đơn nếu cần, đừng đợi về nhà mới nhớ.',
         'Gửi kèm thông tin chuyển khoản để mọi người trả ngay trong hôm đó.',
       ] },
       { p: 'Trong Vioi, mỗi chuyến đi là một nhóm chi tiêu. Vioi tính số dư từng người, gợi ý ít lần chuyển nhất và kèm VietQR của người nhận. Bạn bè không cần cài Vioi.' },

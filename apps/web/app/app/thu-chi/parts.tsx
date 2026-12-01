@@ -99,11 +99,11 @@ export function EntryList({ entries: all, reversedIds, accounts, hidden, onRever
         return <li key={e.id} className={reversed.has(e.id) || e.reverses_entry_id ? 'struck' : undefined}>
           {v.kind === 'flow' && v.cat ? <CatTile name={v.cat.name} type={v.cat.type} /> : <span className="cat tone-0" style={{ width: 40, height: 40 }} aria-hidden="true"><Icon name="transfer" size={19} /></span>}
           <div className="what">
-            <strong>{title}{e.visibility === 'private' && <span className="tag">riêng</span>}{e.reverses_entry_id && <span className="tag">bút toán đảo</span>}{reversed.has(e.id) && <span className="tag">đã đảo</span>}</strong>
+            <strong>{title}{e.visibility === 'private' && <span className="tag">riêng</span>}{e.reverses_entry_id && <span className="tag">giao dịch hủy</span>}{reversed.has(e.id) && <span className="tag">đã hủy</span>}</strong>
             <span className="muted">{[e.memo, sub, e.fx && (hidden ? e.fx.currency : `${money(e.fx.amount, e.fx.currency)} × ${rateLabel(e.fx.rate)}`)].filter(Boolean).join(' · ') || '—'}</span>
           </div>
           <span className={`num amt ${v.kind === 'flow' ? (v.value < 0 ? 'neg-ink' : 'pos') : 'muted'}`}>{v.kind === 'flow' ? vnd(v.value, { hidden, sign: true }) : vnd(v.value, { hidden })}</span>
-          {onReverse && !e.reverses_entry_id && !reversed.has(e.id) && <button type="button" className="icon-btn" onClick={() => onReverse(e.id)} aria-label={`Đảo bút toán ${title} ${dayLabel(day)}`} title="Đảo bút toán"><Icon name="undo" size={16} /></button>}
+          {onReverse && !e.reverses_entry_id && !reversed.has(e.id) && <button type="button" className="icon-btn" onClick={() => onReverse(e.id)} aria-label={`Hủy giao dịch ${title} ${dayLabel(day)}`} title="Hủy giao dịch"><Icon name="undo" size={16} /></button>}
         </li>;
       })}</ul>
     </section>;

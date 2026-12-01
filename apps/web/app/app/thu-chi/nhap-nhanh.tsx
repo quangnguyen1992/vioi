@@ -28,12 +28,12 @@ const recognizer = (): (new () => Recognition) | null => {
 const CONSENT = 'vioi.voice.consent.v1';
 const consented = () => { try { return localStorage.getItem(CONSENT) === '1'; } catch { return false; } };
 const VOICE_ERROR: Record<string, string> = {
-  'not-allowed': 'Trình duyệt chưa cho Vioi dùng micro. Bạn mở quyền micro cho trang này rồi thử lại nhé.',
-  'service-not-allowed': 'Trình duyệt này đang tắt nhận giọng nói. Bạn gõ câu vào ô nhé.',
-  'no-speech': 'Vioi chưa nghe thấy gì. Bạn bấm micro rồi nói lại nhé.',
-  'audio-capture': 'Vioi không tìm thấy micro trên máy này. Bạn gõ câu vào ô nhé.',
-  network: 'Không kết nối được dịch vụ nhận giọng nói của trình duyệt. Bạn gõ câu vào ô nhé.',
-  'language-not-supported': 'Trình duyệt này chưa nghe được tiếng Việt. Bạn gõ câu vào ô nhé.',
+  'not-allowed': 'Trình duyệt chưa cho Vioi dùng micro. Vui lòng cho phép trang này dùng micro rồi thử lại.',
+  'service-not-allowed': 'Trình duyệt này đang tắt nhận giọng nói. Bạn có thể gõ câu vào ô.',
+  'no-speech': 'Vioi chưa nghe thấy gì. Bấm micro rồi nói lại.',
+  'audio-capture': 'Vioi không tìm thấy micro trên máy này. Bạn có thể gõ câu vào ô.',
+  network: 'Không kết nối được dịch vụ nhận giọng nói của trình duyệt. Bạn có thể gõ câu vào ô.',
+  'language-not-supported': 'Trình duyệt này chưa hỗ trợ nhận giọng nói tiếng Việt. Bạn có thể gõ câu vào ô.',
 };
 
 /** The sentence box with an optional microphone. `onSubmit` gets the final text (typed, or heard and then sent). */
@@ -57,11 +57,11 @@ export function SayBox({ busy, onSubmit, say }: { busy: boolean; onSubmit: (text
       for (let i = 0; i < e.results.length; i++) all += e.results[i]![0].transcript;
       heard = all.trim(); setText(heard.slice(0, 500));
     };
-    r.onerror = e => { failed = true; if (e.error !== 'aborted') say(VOICE_ERROR[e.error] ?? 'Vioi chưa nghe rõ. Bạn thử lại hoặc gõ câu vào ô nhé.'); };
+    r.onerror = e => { failed = true; if (e.error !== 'aborted') say(VOICE_ERROR[e.error] ?? 'Vioi chưa nghe rõ. Vui lòng thử lại hoặc gõ câu vào ô.'); };
     // the heard words stay in the box for the person to read and correct; only "Đọc câu" sends them
     r.onend = () => { setListening(false); rec.current = null; if (!failed && heard) input.current?.focus(); };
     rec.current = r;
-    try { r.start(); setListening(true); } catch { rec.current = null; say('Chưa bật được micro. Bạn thử lại nhé.'); }
+    try { r.start(); setListening(true); } catch { rec.current = null; say('Chưa bật được micro. Vui lòng thử lại.'); }
   };
   const mic = () => {
     if (listening) { rec.current?.stop(); return; }
@@ -102,16 +102,16 @@ export function DraftCard({ d, cats, wallets, busy, edit, onSave, onKeypad, onCa
   return <section className="card draft" aria-labelledby="draft-h">
     <div className="note draft-note"><Icon name="sparkle" size={18} />
       <div><h2 id="draft-h" ref={head} tabIndex={-1}>Vioi đã chuẩn bị {word}</h2>
-        <span>{!cat ? 'Bạn chọn nhóm giúp Vioi, rồi xem lại trước khi lưu nhé.'
-          : suggested && d.source === 'ai' ? `Nhóm ${cat.name} do AI gợi ý. Bạn xem lại trước khi lưu nhé.`
-          : suggested && d.source === 'history' ? `Nhóm ${cat.name} theo lần trước bạn ghi. Bạn xem lại trước khi lưu nhé.`
-          : 'Bạn vui lòng xem lại trước khi lưu nhé.'}</span></div></div>
+        <span>{!cat ? 'Chọn danh mục, rồi kiểm tra thông tin trước khi lưu.'
+          : suggested && d.source === 'ai' ? `Danh mục ${cat.name} do AI gợi ý. Kiểm tra thông tin trước khi lưu.`
+          : suggested && d.source === 'history' ? `Danh mục ${cat.name} theo lần ghi trước của bạn. Kiểm tra thông tin trước khi lưu.`
+          : 'Kiểm tra thông tin trước khi lưu.'}</span></div></div>
     <output className="draft-amount num" aria-label="Số tiền">{vnd(d.amount)}</output>
     <div className="draft-fields">
       <label><span>Nội dung</span><input value={d.memo} maxLength={500} onChange={e => edit({ memo: e.target.value })} placeholder="Không bắt buộc" /></label>
-      <label><span>{d.kind === 'income' ? 'Nhóm thu nhập' : 'Nhóm chi tiêu'}</span>
+      <label><span>{d.kind === 'income' ? 'Danh mục thu' : 'Danh mục chi'}</span>
         <select value={d.catId} onChange={e => edit({ catId: e.target.value })} aria-invalid={!d.catId}>
-          {!d.catId && <option value="">Chọn nhóm…</option>}
+          {!d.catId && <option value="">Chọn danh mục…</option>}
           {cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label><span>{d.kind === 'income' ? 'Nhận vào' : 'Trả từ'}</span>
         <select value={d.walletId} onChange={e => edit({ walletId: e.target.value })}>
@@ -119,7 +119,7 @@ export function DraftCard({ d, cats, wallets, busy, edit, onSave, onKeypad, onCa
       <label><span>Ngày</span><input type="date" value={d.day} max={today()} required onChange={e => e.target.value && edit({ day: e.target.value })} />
         <small className="muted">{d.day === today() ? 'Hôm nay' : dayLabel(d.day)}</small></label>
     </div>
-    {wallets.length === 0 && <p className="alert small" role="alert">Bạn cần một ví bằng VND để ghi {word} này. Tạo ví ở thẻ Danh mục nhé.</p>}
+    {wallets.length === 0 && <p className="alert small" role="alert">Bạn cần một ví bằng VND để ghi {word} này. Tạo ví ở thẻ Danh mục.</p>}
     <div className="draft-actions">
       <button type="button" className="draft-save" onClick={onSave} disabled={!ok || busy}><Icon name="check" size={18} />{busy ? 'Đang lưu…' : 'Xác nhận lưu'}</button>
       <button type="button" className="ghost" onClick={onKeypad}>Sửa số tiền</button>

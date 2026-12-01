@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { api, ApiFailure } from '../../lib/api.ts';
 
 type State = { kind: 'idle' | 'busy' | 'done' } | { kind: 'error'; message: string };
-const failure = (e: unknown) => e instanceof ApiFailure ? e.message : 'Không gửi được. Bạn kiểm tra kết nối rồi thử lại nhé.';
+const failure = (e: unknown) => e instanceof ApiFailure ? e.message : 'Chưa gửi được. Vui lòng kiểm tra kết nối mạng và thử lại.';
 
 function Honeypot({ value, set }: { value: string; set: (v: string) => void }) {
   return <label className="hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={value} onChange={e => set(e.target.value)} /></label>;
@@ -28,14 +28,14 @@ export function WaitlistForm() {
   };
   if (state.kind === 'done') return <p role="status" className="note">Cảm ơn bạn. Vioi sẽ gửi một email khi bản chính thức sẵn sàng, ngoài ra không gửi gì khác.</p>;
   return (
-    <form onSubmit={submit} className="stack" aria-label="Nhận tin ra mắt">
+    <form onSubmit={submit} className="stack" aria-label="Nhận thông báo khi ra mắt">
       <div className="inline-form">
         <label className="hp-label" htmlFor="wl-email" style={{ position: 'absolute', left: -9999 }}>Email</label>
         <input id="wl-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email của bạn" required maxLength={254} />
-        <button disabled={state.kind === 'busy' || !consent}>Nhận tin ra mắt</button>
+        <button disabled={state.kind === 'busy' || !consent}>Nhận thông báo khi ra mắt</button>
       </div>
       <Consent id="wl-consent" checked={consent} set={setConsent}>
-        Mình đồng ý để Vioi lưu email này và gửi tin khi ra mắt, theo <Link href="/privacy" className="textlink">chính sách quyền riêng tư</Link>. Bạn có thể yêu cầu xoá bất cứ lúc nào.
+        Tôi đồng ý để Vioi lưu email này và gửi thông báo khi ra mắt, theo <Link href="/privacy" className="textlink">chính sách quyền riêng tư</Link>. Bạn có thể yêu cầu xóa bất cứ lúc nào.
       </Consent>
       <Honeypot value={website} set={setWebsite} />
       {state.kind === 'error' && <p role="alert" className="alert">{state.message}</p>}
@@ -63,9 +63,9 @@ export function ContactForm({ initialTopic = 'support' }: { initialTopic?: (type
       <label>Email để Vioi trả lời<input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required /></label>
       <label>Chủ đề<select value={topic} onChange={e => setTopic(e.target.value)}>{TOPICS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
       <label>Nội dung<textarea value={message} onChange={e => setMessage(e.target.value)} maxLength={4000} rows={6} required
-        placeholder="Bạn đừng gửi mật khẩu, mã OTP hay số tài khoản ngân hàng qua đây nhé." /></label>
+        placeholder="Không gửi mật khẩu, mã đăng nhập hay số tài khoản ngân hàng qua biểu mẫu này." /></label>
       <Consent id="ct-consent" checked={consent} set={setConsent}>
-        Mình đồng ý để Vioi lưu tin nhắn này tối đa 24 tháng để trả lời, theo <Link href="/privacy" className="textlink">chính sách quyền riêng tư</Link>.
+        Tôi đồng ý để Vioi lưu tin nhắn này tối đa 24 tháng để trả lời, theo <Link href="/privacy" className="textlink">chính sách quyền riêng tư</Link>.
       </Consent>
       <Honeypot value={website} set={setWebsite} />
       {state.kind === 'error' && <p role="alert" className="alert">{state.message}</p>}
@@ -101,7 +101,7 @@ export function ApplyForm({ job, title }: { job: string; title: string }) {
         placeholder="https://" /><small>Google Drive, Dropbox, LinkedIn hoặc trang cá nhân. Bạn nhớ mở quyền xem cho người có đường dẫn.</small></label>
       <label>Vài dòng về bạn <small>(không bắt buộc)</small><textarea value={note} onChange={e => setNote(e.target.value)} maxLength={3000} rows={4} /></label>
       <Consent id="ap-consent" checked={consent} set={setConsent}>
-        Mình đồng ý để Vioi lưu hồ sơ này tối đa 12 tháng cho việc tuyển dụng, chuyển vào hệ thống tuyển dụng của VNIS Group, và gửi email về hồ sơ, theo <Link href="/privacy#ung-vien" className="textlink">chính sách quyền riêng tư</Link>.
+        Tôi đồng ý để Vioi lưu hồ sơ này tối đa 12 tháng cho việc tuyển dụng, chuyển vào hệ thống tuyển dụng của VNIS Group, và gửi email về hồ sơ, theo <Link href="/privacy#ung-vien" className="textlink">chính sách quyền riêng tư</Link>.
       </Consent>
       <Honeypot value={website} set={setWebsite} />
       {state.kind === 'error' && <p role="alert" className="alert">{state.message}</p>}

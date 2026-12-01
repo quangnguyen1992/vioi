@@ -53,7 +53,7 @@ final class PlusStore {
   func token(_ model: AppModel) -> UUID? { model.me.flatMap { UUID(uuidString: $0.user.id) } }
 
   func deliver(_ v: VerificationResult<Transaction>, _ model: AppModel) async {
-    guard case .verified(let t) = v else { message = "Apple chưa xác minh được giao dịch này."; return }
+    guard case .verified(let t) = v else { message = "Apple chưa xác minh được giao dịch này. Hãy thử lại sau."; return }
     guard Self.productIds.contains(t.productID) else { await t.finish(); return }
     // bought by another Vioi account on this device: leave it for that account (it is restorable there)
     if let owner = t.appAccountToken, owner != token(model) { return }
@@ -67,12 +67,12 @@ final class PlusStore {
     } catch let e as APIError {
       // only a definitive refusal finishes the transaction; Apple keeps it restorable either way
       message = switch e.code {
-        case "linked_to_other_account": "Gói này đang gắn với một tài khoản Vioi khác. Hãy đăng nhập tài khoản đó, hoặc hỏi Vioi qua trang hỗ trợ."
-        case "wrong_account": "Gói này được mua cho một tài khoản Vioi khác."
-        default: "Vioi chưa ghi nhận được gói này. Bạn thử lại sau nhé."
+        case "linked_to_other_account": "Gói này đang gắn với một tài khoản Vioi khác. Hãy đăng nhập tài khoản đó, hoặc liên hệ hỗ trợ tại vioi.app/support."
+        case "wrong_account": "Gói này được mua cho một tài khoản Vioi khác. Hãy đăng nhập tài khoản đó."
+        default: "Vioi chưa ghi nhận được gói này. Hãy thử lại sau."
       }
       await t.finish()
-    } catch { message = "Vioi chưa ghi nhận được gói này. Bạn thử lại sau nhé." }
+    } catch { message = "Vioi chưa ghi nhận được gói này. Hãy thử lại sau." }
   }
 
   /// "Khôi phục giao dịch": asks Apple for the current entitlements and sends each to the API.

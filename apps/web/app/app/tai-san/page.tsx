@@ -58,18 +58,18 @@ export default function AssetsPage() {
         <span>{a.name}{a.status !== 'owned' && <span className="tag">{KIND[a.kind]}</span>}{a.private && <span className="tag">Riêng</span>}
           {a.ownership !== '100' && <span className="tag">Sở hữu {a.ownership.replace('.', ',')}%</span>}</span>
         <span className="row"><span className="num">{m(a.value)}</span>
-          {!readOnly && <button className="ghost" aria-label={`Xoá ${a.name}`} onClick={() => confirm(`Xoá “${a.name}”?`) && run(() => api(`/v1/households/${hid}/assets/${a.id}`, { method: 'DELETE' }), 'Đã xoá.')}>Xoá</button>}</span>
+          {!readOnly && <button className="ghost" aria-label={`Xóa ${a.name}`} onClick={() => confirm(`Xóa “${a.name}”?`) && run(() => api(`/v1/households/${hid}/assets/${a.id}`, { method: 'DELETE' }), 'Đã xóa.')}>Xóa</button>}</span>
       </li>))}</ul>);
 
   return (
     <>
-      <h1>Tài sản & khoản vay</h1>
+      <h1>Tài sản và khoản vay</h1>
       <p className="muted">Bạn tự nhập giá trị; Vioi không định giá hộ. Mục chưa có giá trị được ghi riêng, không tính là 0.</p>
       {error && <p role="alert" className="alert">{error}{!d && <> <button type="button" className="ghost" onClick={() => { setError(null); void load(); }}>Thử lại</button></>}</p>}
       {ok && <p role="status" className="note">{ok}</p>}
       {!d ? (!error && <div className="ov-skeleton" aria-busy="true" aria-label="Đang tải"><div className="card month" /><div className="card" /></div>) : (
         <div className="grid" style={{ gridTemplateColumns: '1fr' }}>
-          {!d.netWorth ? <p role="status" className="note">Tổng quá lớn để tính chính xác. Bạn kiểm tra lại các giá trị đã nhập nhé.</p> : <>
+          {!d.netWorth ? <p role="status" className="note">Tổng quá lớn để tính chính xác. Vui lòng kiểm tra lại các giá trị đã nhập.</p> : <>
             <section className="card month ov-hero" aria-label="Tài sản ròng">
               <button type="button" className="ov-eye" onClick={() => setHidden(!hidden)} aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'}>
                 <Icon name={hidden ? 'eye' : 'eyeOff'} size={20} /></button>
@@ -86,7 +86,7 @@ export default function AssetsPage() {
           </>}
           <section className="card" aria-labelledby="as-h">
             <h2 id="as-h">Bạn đang sở hữu</h2>
-            {groups.length === 0 ? <p className="muted">Chưa có tài sản nào.{!readOnly && ' Thêm căn nhà, chiếc xe hay sổ tiết kiệm ở cuối trang nhé.'}</p> : groups.map(g => (
+            {groups.length === 0 ? <p className="muted">Chưa có tài sản nào.{!readOnly && ' Thêm tài sản như nhà, xe hay sổ tiết kiệm ở cuối trang để theo dõi tài sản ròng.'}</p> : groups.map(g => (
               <div key={g.kind} className="ts-group">
                 <div className="ts-ghead"><span className={`tile ${g.tone}`}><Icon name={g.icon} size={20} /></span>
                   <span><strong>{g.label}</strong><br /><span className="muted small">{g.items.length} mục{g.total && g.total.missing > 0 ? ` · ${g.total.missing} chưa có giá trị` : ''}</span></span>
@@ -107,7 +107,7 @@ export default function AssetsPage() {
                   <span>{l.name}{l.private && <span className="tag">Riêng</span>}<br /><span className="muted" style={{ fontSize: 13 }}>{vnd(l.principal, { hidden })} · {l.rate.replace('.', ',')}%/năm · {l.months} tháng</span></span>
                   <span className="row"><span className="num">{l.balance == null ? 'Chưa có dư nợ' : vnd(l.balance, { hidden })}</span>
                     <button className="ghost" onClick={() => showSchedule(l)}>Lịch trả</button>
-                    {!readOnly && <button className="ghost" aria-label={`Xoá ${l.name}`} onClick={() => confirm(`Xoá “${l.name}”?`) && run(() => api(`/v1/households/${hid}/loans/${l.id}`, { method: 'DELETE' }), 'Đã xoá.')}>Xoá</button>}</span>
+                    {!readOnly && <button className="ghost" aria-label={`Xóa ${l.name}`} onClick={() => confirm(`Xóa “${l.name}”?`) && run(() => api(`/v1/households/${hid}/loans/${l.id}`, { method: 'DELETE' }), 'Đã xóa.')}>Xóa</button>}</span>
                 </li>))}</ul>
             )}
             <Link className="ov-more" href="/app/tai-san/kha-nang-mua">Tính khả năng mua nhà & vay<Icon name="chevronRight" size={16} /></Link>
@@ -136,7 +136,7 @@ export default function AssetsPage() {
               <label>Tên<input required maxLength={80} value={lName} onChange={e => setLName(e.target.value)} placeholder="Vay mua nhà" /></label>
               <label>Số tiền vay (₫)<input inputMode="numeric" required value={lPrincipal} onChange={e => setLPrincipal(e.target.value)} /></label>
               <label>Lãi suất năm (%)<input inputMode="decimal" required value={lRate} onChange={e => setLRate(e.target.value)} placeholder="9,5" /></label>
-              <label>Kỳ hạn (tháng)<input inputMode="numeric" required value={lMonths} onChange={e => setLMonths(e.target.value)} /></label>
+              <label>Thời hạn vay (tháng)<input inputMode="numeric" required value={lMonths} onChange={e => setLMonths(e.target.value)} /></label>
               <label>Cách trả<select value={lMethod} onChange={e => setLMethod(e.target.value as 'annuity')}><option value="annuity">Trả đều hằng tháng</option><option value="equal-principal">Gốc đều, lãi giảm dần</option></select></label>
               <label>Ngày giải ngân<input type="date" required value={lStart} onChange={e => setLStart(e.target.value)} /></label>
               <label>Dư nợ hiện tại theo ngân hàng (₫, để trống nếu chưa biết)<input inputMode="numeric" value={lBalance} onChange={e => setLBalance(e.target.value)} /></label>

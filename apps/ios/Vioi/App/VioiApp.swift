@@ -50,7 +50,7 @@ struct LockView: View {
   var body: some View {
     VStack(spacing: 16) {
       Image(systemName: "lock").font(.system(size: 40)).foregroundStyle(Theme.primary)
-      Text("Vioi đang khoá").font(.title2.weight(.semibold))
+      Text("Vioi đang khóa").font(.title2.weight(.semibold))
       Button("Mở bằng \(BiometricLock.label)") { Task { await model.unlock() } }.buttonStyle(.borderedProminent)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.bg)

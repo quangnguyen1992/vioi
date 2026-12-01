@@ -20,7 +20,7 @@ export async function systemAccount(q: Q, hid: string, kind: 'fx' | 'adj', curre
   const find = () => q.query<Account>(`select id, type, currency, visibility, name from accounts where household_id = $1 and system_key = $2`, [hid, key]);
   const [found] = await find();
   if (found) return found;
-  const name = kind === 'fx' ? `Quy đổi ${currency}` : `Điều chỉnh đối soát ${currency}`;
+  const name = kind === 'fx' ? `Quy đổi ${currency}` : `Điều chỉnh số dư ${currency}`;
   await q.query(`insert into accounts(household_id, visibility, name, type, currency, system_key) values ($1,'shared',$2,'equity',$3,$4)
     on conflict (household_id, system_key) do nothing`, [hid, name, currency, key]);
   const [made] = await find();
@@ -202,7 +202,7 @@ export function fxRoutes(app: FastifyInstance, { asUser }: { asUser: AsUser }) {
       const up = acct.type === 'liability' ? diff < 0 : diff > 0;            // does the account's own side grow by debit?
       const amt = Math.abs(diff);
       const lines: Line[] = up ? [{ accountId: id, debit: amt }, { accountId: adj.id, credit: amt }] : [{ accountId: id, credit: amt }, { accountId: adj.id, debit: amt }];
-      const r = await postEntry(q, a.userId, hid, { occurredOn: b.asOf, memo: 'Điều chỉnh đối soát', idempotencyKey: `fx:rc:${b.idempotencyKey}`, lines });
+      const r = await postEntry(q, a.userId, hid, { occurredOn: b.asOf, memo: 'Điều chỉnh số dư', idempotencyKey: `fx:rc:${b.idempotencyKey}`, lines });
       if (r.replayed) throw new ApiError(409, 'conflict');
       adjustment = r.id;
     }

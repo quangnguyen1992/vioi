@@ -12,23 +12,23 @@ struct APIError: Error, LocalizedError, Equatable {
 
   static func message(code: String, status: Int) -> String {
     switch code {
-    case "invalid_code": return "Mã chưa đúng hoặc đã hết hạn. Bạn thử lại nhé."
-    case "invalid_account": return "Tài khoản chọn chưa phù hợp với loại giao dịch này."
-    case "invalid_reference": return "Không tìm thấy mục liên kết này trong sổ của bạn."
-    case "forbidden": return "Vai trò của bạn trong sổ này chưa có quyền làm việc này."
-    case "idempotency_mismatch": return "Giao dịch này đã được gửi với nội dung khác."
-    case "not_found": return "Không tìm thấy mục này."
-    case "reauth_required": return "Để bảo vệ tài khoản, bạn cần đăng nhập lại trước khi xoá. Bạn đăng xuất, đăng nhập lại rồi thử lại nhé."
-    case "transfer_required": return "Bạn đang là chủ duy nhất của một sổ chung còn thành viên khác. Hãy chuyển quyền chủ sổ cho người khác rồi thử lại nhé."
-    case "email_mismatch": return "Email bạn nhập chưa khớp với email của tài khoản."
+    case "invalid_code": return "Mã chưa đúng hoặc đã hết hạn. Hãy kiểm tra lại mã hoặc gửi mã mới."
+    case "invalid_account": return "Ví hoặc danh mục đã chọn chưa phù hợp với giao dịch này. Hãy chọn lại."
+    case "invalid_reference": return "Không tìm thấy mục đã chọn trong sổ này. Hãy tải lại màn hình và thử lại."
+    case "forbidden": return "Bạn chưa có quyền thực hiện thao tác này trong sổ này."
+    case "idempotency_mismatch": return "Giao dịch này đã được gửi trước đó với nội dung khác. Hãy đóng màn hình này rồi ghi lại."
+    case "not_found": return "Không tìm thấy mục này. Hãy tải lại và thử lại."
+    case "reauth_required": return "Để bảo vệ tài khoản, bạn cần đăng nhập lại trước khi xóa. Hãy đăng xuất, đăng nhập lại rồi thử lại."
+    case "transfer_required": return "Bạn đang là chủ sổ duy nhất của một sổ chung còn thành viên khác. Hãy chuyển quyền chủ sổ cho người khác rồi thử lại."
+    case "email_mismatch": return "Email bạn nhập chưa khớp với email đăng nhập của tài khoản."
     default: break
     }
     switch status {
-    case 0: return "Chưa kết nối được Vioi. Vioi sẽ tự gửi lại khi có mạng."
-    case 401: return "Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé."
-    case 429: return "Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé."
-    case 500...: return "Vioi đang gặp sự cố. Bạn thử lại sau ít phút nhé."
-    default: return "Thông tin nhập chưa hợp lệ."
+    case 0: return "Chưa kết nối được Vioi. Hãy kiểm tra mạng và thử lại."
+    case 401: return "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại."
+    case 429: return "Bạn thao tác hơi nhanh. Hãy đợi một chút rồi thử lại."
+    case 500...: return "Vioi đang gặp sự cố. Hãy thử lại sau ít phút."
+    default: return "Thông tin chưa hợp lệ. Hãy kiểm tra lại rồi thử lại."
     }
   }
 }

@@ -36,7 +36,7 @@ export function DanhMuc({ base, fx, accounts, hidden, reload, say, fail }: {
   };
   const readFile = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > 500_000) { say('Tệp lớn hơn 500 KB. Bạn chia nhỏ tệp nhé.'); return; }
+    if (f.size > 500_000) { say('Tệp lớn hơn 500 KB. Vui lòng chia nhỏ tệp rồi tải lên lại.'); return; }
     setCsv(await f.text()); setFile(f.name); setPreview(null);
   };
   const fresh = preview ? preview.preview.filter(r => !r.duplicate).length : 0;

@@ -92,8 +92,8 @@ export const isIncomeConcept = (c: Concept | null) => c === 'salary' || c === 'b
 
 /** The name Vioi offers for each concept when a book uses the default categories. */
 export const DEFAULT_NAME: Partial<Record<Concept, string>> = {
-  food: 'Ăn uống', coffee: 'Cà phê', car: 'Đi lại', home: 'Nhà cửa', bill: 'Hoá đơn', phone: 'Hoá đơn', shopping: 'Mua sắm',
-  health: 'Sức khoẻ', education: 'Giáo dục', fun: 'Giải trí', travel: 'Giải trí', gift: 'Quà tặng', kids: 'Mua sắm',
+  food: 'Ăn uống', coffee: 'Cà phê', car: 'Đi lại', home: 'Nhà cửa', bill: 'Hóa đơn', phone: 'Hóa đơn', shopping: 'Mua sắm',
+  health: 'Sức khỏe', education: 'Giáo dục', fun: 'Giải trí', travel: 'Giải trí', gift: 'Quà tặng', kids: 'Mua sắm',
   beauty: 'Mua sắm', salary: 'Lương', bonus: 'Thưởng',
 };
 

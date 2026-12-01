@@ -8,22 +8,22 @@ export class ApiFailure extends Error {
 }
 
 const MESSAGES: Record<string, string> = {
-  invalid_code: 'Mã chưa đúng hoặc đã hết hạn. Bạn thử lại nhé.',
-  rate_limited: 'Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.',
-  unauthenticated: 'Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.',
+  invalid_code: 'Mã xác thực không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc yêu cầu mã mới.',
+  rate_limited: 'Bạn thao tác quá nhanh. Vui lòng đợi một chút rồi thử lại.',
+  unauthenticated: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
   invalid_account: 'Tài khoản chọn chưa phù hợp với loại giao dịch này.',
   invalid_reference: 'Không tìm thấy mục liên kết này trong sổ của bạn, hoặc mục đó không dùng được ở đây.',
-  invalid_invite: 'Lời mời không còn hiệu lực (đã dùng, đã thu hồi hoặc hết hạn). Bạn xin người mời gửi link mới nhé.',
-  limit_reached: 'Đã chạm giới hạn cho phép (tối đa 20 sổ mỗi người, 20 lời mời đang mở mỗi sổ).',
-  invariant_violation: 'Số liệu chưa khớp. Bạn kiểm tra lại giúp Vioi nhé.',
-  forbidden: 'Vai trò của bạn trong sổ này chưa có quyền làm việc này.',
+  invalid_invite: 'Lời mời không còn hiệu lực (đã dùng, đã thu hồi hoặc hết hạn). Vui lòng nhờ người mời gửi lời mời mới.',
+  limit_reached: 'Bạn đã đạt giới hạn cho phép (tối đa 20 sổ mỗi người, 20 lời mời đang mở mỗi sổ).',
+  invariant_violation: 'Số liệu chưa khớp. Vui lòng kiểm tra lại số tiền trước khi lưu.',
+  forbidden: 'Bạn chưa có quyền thực hiện thao tác này trong sổ.',
   archived: 'Nhóm này đã lưu trữ. Mở lại nhóm để thêm khoản chi.',
-  idempotency_mismatch: 'Giao dịch này đã được gửi với nội dung khác. Bạn tải lại trang rồi thử lại nhé.',
+  idempotency_mismatch: 'Giao dịch này đã được gửi với nội dung khác. Vui lòng tải lại trang và thử lại.',
   invalid_csv: 'Tệp CSV có dòng chưa đúng định dạng.',
   conflict: 'Thao tác này đã được thực hiện trước đó.',
   not_found: 'Không tìm thấy mục này.',
-  reauth_required: 'Để bảo vệ tài khoản, bạn cần đăng nhập lại trước khi xoá. Bạn đăng nhập lại rồi quay về trang này nhé.',
-  transfer_required: 'Bạn đang là chủ duy nhất của một sổ chung còn thành viên khác. Hãy chuyển quyền chủ sổ cho người khác (hoặc mời các thành viên rời sổ) rồi thử lại nhé.',
+  reauth_required: 'Để bảo vệ tài khoản, bạn cần đăng nhập lại trước khi xóa. Vui lòng đăng nhập lại rồi quay về trang này.',
+  transfer_required: 'Bạn đang là chủ duy nhất của một sổ chung còn thành viên khác. Hãy chuyển quyền chủ sổ cho người khác (hoặc mời các thành viên rời sổ) rồi thử lại.',
   email_mismatch: 'Email bạn nhập chưa khớp với email của tài khoản.',
   invalid_request: 'Thông tin nhập chưa hợp lệ.',
 };
@@ -31,7 +31,7 @@ export function messageFor(code: string, status: number): string {
   if (MESSAGES[code]) return MESSAGES[code]!;
   if (status === 429) return MESSAGES.rate_limited!;
   if (status === 401) return MESSAGES.unauthenticated!;
-  if (status >= 500) return 'Vioi đang gặp sự cố. Bạn thử lại sau ít phút nhé.';
+  if (status >= 500) return 'Vioi đang gặp sự cố. Vui lòng thử lại sau ít phút.';
   return MESSAGES.invalid_request!;
 }
 

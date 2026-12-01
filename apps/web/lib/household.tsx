@@ -37,6 +37,6 @@ export function HouseholdProvider({ children }: { children: React.ReactNode }) {
   if (error) return <p role="alert" className="alert">{error}</p>;
   if (!me) return <p className="muted" aria-live="polite">Đang tải…</p>;
   const household = pickHousehold(me.households, selected);
-  if (!household) return <p role="alert" className="alert">Tài khoản của bạn chưa có sổ nào. Bạn liên hệ hỗ trợ giúp Vioi nhé.</p>;
+  if (!household) return <p role="alert" className="alert">Tài khoản của bạn chưa có sổ nào. Vui lòng liên hệ bộ phận hỗ trợ của Vioi.</p>;
   return <Ctx.Provider value={{ me, hid: household.id, household, select, reload, hidden, setHidden }}>{children}</Ctx.Provider>;
 }

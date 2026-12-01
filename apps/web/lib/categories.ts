@@ -27,6 +27,6 @@ export const rankTone = (i: number): Tone | 0 => (i < 5 ? ([1, 2, 3, 4, 6] as co
 
 /** Categories offered when a book has none yet; created only when the person asks. */
 export const DEFAULT_CATEGORIES: { name: string; type: 'expense' | 'income' | 'asset' }[] = [
-  ...['Ăn uống', 'Cà phê', 'Đi lại', 'Nhà cửa', 'Hoá đơn', 'Mua sắm', 'Sức khoẻ', 'Giáo dục', 'Giải trí', 'Quà tặng'].map(name => ({ name, type: 'expense' as const })),
+  ...['Ăn uống', 'Cà phê', 'Đi lại', 'Nhà cửa', 'Hóa đơn', 'Mua sắm', 'Sức khỏe', 'Giáo dục', 'Giải trí', 'Quà tặng'].map(name => ({ name, type: 'expense' as const })),
   ...['Lương', 'Thưởng', 'Thu khác'].map(name => ({ name, type: 'income' as const })),
 ];

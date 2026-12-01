@@ -4,6 +4,35 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
+### Phiên 01/12: Việt hóa toàn bộ và biên tập nội dung (nhánh `feat/vi-localization`, chưa push, chưa deploy)
+- **Worktree:** `/Users/alexnguyen/Code/vioi/vioi-l10n`, tách từ `feat/m3-assets-groups` @ 3a01d32. Chỉ đổi chữ hiển thị: không đổi công thức, schema, route, API contract, giá, quyền lợi gói, migration.
+- **Tài liệu** ở `docs/localization/`:
+  - `VIETNAMESE_STYLE_GUIDE.md`, `VIETNAMESE_GLOSSARY.md`: quy chuẩn và thuật ngữ, dùng cho mọi chuỗi mới.
+  - `AUDIT_REPORT.md`: phát hiện xếp mức P0–P3.
+  - `COPY_CHANGELOG.md`: từng chuỗi trước/sau.
+  - `QA_REPORT.md`, `LOCALIZATION_KNOWN_ISSUES.md`.
+- **Thay đổi chính:**
+  - Sidebar app hiện nhãn tiếng Việt; trước đây hiện tên tiếng Anh.
+  - Bảng giá ghi Plus "Chưa mở đăng ký" vì app iPhone chưa lên App Store.
+  - "Đảo bút toán" → "Hủy giao dịch" ở web và memo API.
+  - "Nhóm" → "danh mục"; bảng lỗi web viết lại.
+  - Chính tả kiểu mới (hóa, xóa, hủy).
+  - Email OTP theo khuôn mới.
+  - Mô tả App Store sửa cho đúng tính năng app iPhone.
+- **Kiểm tra:**
+  - Đã qua: typecheck; web 40/40 (sửa 1 test theo câu lỗi 429 mới); finance-core 55/55; API 185 qua, 3 bỏ qua; `next build`; iOS build và test.
+  - Android chưa chạy.
+  - Trình duyệt: trang công khai ở 320/390/1440, sáng và tối; sidebar đo bằng CSS thật. Chưa xem màn app sau đăng nhập.
+- **Chủ dự án cần quyết** (chi tiết ở KNOWN_ISSUES mục A):
+  - trạng thái Plus;
+  - câu khóa giá;
+  - "Tôi đồng ý" ở ô đồng ý;
+  - điều khoản;
+  - cam kết trong email ứng tuyển và jobs;
+  - mô tả Google Play (P0 trước khi đăng);
+  - tab "Kế hoạch" trên thanh tab di động.
+- **Launch config:** `web-l10n` (cổng 3003, `next start`, cần `pnpm --dir vioi-l10n/apps/web build` trước) đã thêm vào `/Users/alexnguyen/Code/vioi/.claude/launch.json`.
+
 ### Phiên 01/12 (tiếp): Design Kit v2, lát 5 (M05 Danh mục tài sản, M09 Khả năng mua & vay). Đã push, đã deploy
 - **Đã deploy production** theo yêu cầu "Push và deploy" của chủ dự án: deploy `vioi-hpzwf7s8o` (commit `e0ea6b6`), alias vioi.app, www, api. Không có migration mới. Sau deploy: `/`, `/app/tai-san`, `/app/tai-san/kha-nang-mua` trả 200; `/v1/me` trả 401; URL lạ trả 404.
 - `app/app/tai-san/page.tsx` làm lại theo M05: thẻ forest "Tài sản ròng ước tính" có nút ẩn số và thanh cơ cấu theo loại (số thật, có danh sách % bằng chữ đi kèm, không có biểu đồ mẫu); hai thẻ Tổng tài sản / Tổng nợ; "Bạn đang sở hữu" nhóm theo loại, ô màu pastel, số mục và tổng nhóm (tính bằng `netWorth` của finance-core trên trình duyệt; nhóm toàn mục chưa có giá trị hiện "Chưa có giá trị", không hiện 0); mục đang theo dõi tách thành phần riêng, không tính vào tài sản ròng. Khoản vay, lịch trả và hai form giữ nguyên.

@@ -12,8 +12,8 @@ import Link from 'next/link';
 
 const STATUS = {
   'cashflow-possible': ['Dòng tiền có vẻ đáp ứng được', 'Tiền trả nợ chiếm dưới 35% thu nhập và vẫn còn dư khi lãi tăng 3 điểm.'],
-  caution: ['Cần cân nhắc thêm', 'Tiền trả nợ chiếm 35–50% thu nhập. Bạn thử kéo dài thời hạn, tăng tiền trả trước hoặc chọn giá thấp hơn.'],
-  pressure: ['Khá áp lực', 'Với các con số này, dòng tiền hằng tháng có thể bị âm hoặc trả nợ vượt nửa thu nhập. Điều chỉnh một chút là kết quả sẽ khác.'],
+  caution: ['Cần cân nhắc thêm', 'Tiền trả nợ chiếm 35–50% thu nhập. Bạn có thể cân nhắc kéo dài thời hạn vay, tăng tiền trả trước hoặc chọn mức giá thấp hơn.'],
+  pressure: ['Dòng tiền có thể bị căng', 'Với các con số này, dòng tiền hằng tháng có thể bị âm hoặc trả nợ vượt nửa thu nhập. Điều chỉnh một chút là kết quả sẽ khác.'],
 } as const;
 
 export default function Affordability() {
@@ -39,7 +39,7 @@ export default function Affordability() {
   return (
     <>
       <Link className="ov-more" href="/app/tai-san"><Icon name="chevronLeft" size={16} />Tài sản & khoản vay</Link>
-      <h1>Khả năng mua & vay</h1>
+      <h1>Khả năng mua và vay</h1>
       <p className="muted">Ước tính dòng tiền khi vay mua nhà, trả đều hằng tháng. Những gì bạn gõ chỉ nằm trên máy này, không được gửi đi hay lưu lại.</p>
       <div className="grid ka">
         <form className="card grid" style={{ gridTemplateColumns: '1fr' }} onSubmit={e => e.preventDefault()} aria-labelledby="ka-f">

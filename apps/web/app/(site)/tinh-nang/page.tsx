@@ -18,7 +18,7 @@ export default function Features() {
       <header className="wrap page-hero">
         <p className="eyebrow"><span className="dot" aria-hidden="true" />Tính năng</p>
         <h1>Những gì Vioi làm được hôm nay, và sắp tới</h1>
-        <p className="lede">Các nhóm dưới đây đã dùng được trên bản web. Những gì đang làm nằm riêng ở phần Lộ trình cuối trang, luôn có dấu <Soon /> để không lẫn với phần đã có.</p>
+        <p className="lede">Các nhóm dưới đây đã dùng được trên bản web. Những gì đang phát triển nằm riêng ở phần Lộ trình cuối trang, luôn có dấu <Soon /> để không lẫn với phần đã có.</p>
         <nav className="jump" aria-label="Nhóm tính năng">{GROUPS.map(g => <a key={g.id} href={`#${g.id}`}>{g.title}</a>)}<a href="#lo-trinh">Lộ trình</a></nav>
       </header>
       <section className="wrap fcards" aria-label="Các nhóm tính năng">
@@ -46,14 +46,14 @@ export default function Features() {
       ))}
       <section id="lo-trinh" className="wrap roadmap-band" aria-labelledby="lo-trinh-h">
         <p className="eyebrow"><span className="soon-dot" aria-hidden="true" />Lộ trình, sắp có</p>
-        <h2 id="lo-trinh-h">Vioi đang làm gì tiếp</h2>
+        <h2 id="lo-trinh-h">Vioi đang phát triển những gì</h2>
         <p className="lede">Thứ tự là kế hoạch, chưa phải lời hứa về ngày ra mắt. Vioi không hỏi mật khẩu ngân hàng và không tự ghi sổ thay bạn, kể cả ở những tính năng này. Xem gói nào sẽ có gì ở <Link href="/pricing#goi" className="textlink">Bảng giá</Link>.</p>
         <RoadmapStages />
       </section>
       <section className="cta-band">
         <div className="wrap cta-row">
-          <h2>Thử với sổ của bạn</h2>
-          <div className="actions"><Link href="/app/dang-nhap" className="btn">Dùng thử trên web</Link><Link href="/pricing" className="textlink">Xem bảng giá</Link></div>
+          <h2>Bắt đầu quản lý tài chính</h2>
+          <div className="actions"><Link href="/app/dang-nhap" className="btn">Bắt đầu miễn phí</Link><Link href="/pricing" className="textlink">Xem bảng giá</Link></div>
         </div>
       </section>
     </>

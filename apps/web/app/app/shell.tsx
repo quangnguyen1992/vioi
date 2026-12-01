@@ -44,9 +44,9 @@ export function ModuleLink({ href, children, ...rest }: { href: string; children
 function SideModule({ m, on }: { m: Module; on: boolean }) {
   if (!m.href) return (
     <li><span className="mod soon">
-      <Icon name={m.icon} /><span>{m.label}</span><span className="soon-tag">Sắp có</span></span></li>
+      <Icon name={m.icon} /><span>{m.vi}</span><span className="soon-tag">Sắp có</span></span></li>
   );
-  return <li><ModuleLink href={m.href} className="mod" title={m.vi} aria-current={on ? 'page' : undefined}><Icon name={m.icon} /><span>{m.label}</span></ModuleLink></li>;
+  return <li><ModuleLink href={m.href} className="mod" aria-current={on ? 'page' : undefined}><Icon name={m.icon} /><span>{m.vi}</span></ModuleLink></li>;
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {

@@ -84,7 +84,7 @@ export default function SplitsPage() {
                     <label>Mã BIN ngân hàng<input required inputMode="numeric" pattern="\d{6}" value={bin} onChange={e => setBin(e.target.value)} /></label>
                     <label>Số tài khoản<input required pattern="[0-9A-Za-z]{1,19}" value={acct} onChange={e => setAcct(e.target.value)} /></label>
                     <label>Tên chủ tài khoản<input maxLength={50} value={qrName} onChange={e => setQrName(e.target.value)} /></label>
-                    <div className="row"><button type="submit">Lưu</button>{mine.qr && <button className="ghost" type="button" onClick={() => run(() => api(`${base}/${gid}/participants/${mine.id}`, { method: 'PATCH', body: { qr: null } }), 'Đã xoá tài khoản nhận.')}>Xoá</button>}</div>
+                    <div className="row"><button type="submit">Lưu</button>{mine.qr && <button className="ghost" type="button" onClick={() => run(() => api(`${base}/${gid}/participants/${mine.id}`, { method: 'PATCH', body: { qr: null } }), 'Đã xóa tài khoản nhận.')}>Xóa</button>}</div>
                   </form></details>}
               </section>
             </div>
@@ -110,9 +110,9 @@ export default function SplitsPage() {
               {g.expenses.length === 0 && g.settlements.length === 0 ? <p className="muted">Chưa có khoản nào.</p> : (
                 <ul className="list">
                   {g.expenses.map(x => <li key={x.id}><span>{x.occurredOn.split('-').reverse().join('/')} · {x.description}<br /><span className="muted" style={{ fontSize: 13 }}>{name(x.payerId)} trả · chia {Object.keys(x.shares).length} người</span></span>
-                    <span className="row"><span className="num">{m(x.amount)}</span>{!readOnly && <button className="ghost" aria-label={`Xoá ${x.description}`} onClick={() => confirm(`Xoá “${x.description}”?`) && run(() => api(`${base}/${gid}/expenses/${x.id}`, { method: 'DELETE' }), 'Đã xoá.')}>Xoá</button>}</span></li>)}
+                    <span className="row"><span className="num">{m(x.amount)}</span>{!readOnly && <button className="ghost" aria-label={`Xóa ${x.description}`} onClick={() => confirm(`Xóa “${x.description}”?`) && run(() => api(`${base}/${gid}/expenses/${x.id}`, { method: 'DELETE' }), 'Đã xóa.')}>Xóa</button>}</span></li>)}
                   {g.settlements.map(s => <li key={s.id}><span>{s.settledOn.split('-').reverse().join('/')} · {name(s.fromId)} đã trả {name(s.toId)}</span>
-                    <span className="row"><span className="num">{m(s.amount)}</span>{!readOnly && <button className="ghost" aria-label="Xoá thanh toán" onClick={() => run(() => api(`${base}/${gid}/settlements/${s.id}`, { method: 'DELETE' }), 'Đã xoá.')}>Xoá</button>}</span></li>)}
+                    <span className="row"><span className="num">{m(s.amount)}</span>{!readOnly && <button className="ghost" aria-label="Xóa thanh toán" onClick={() => run(() => api(`${base}/${gid}/settlements/${s.id}`, { method: 'DELETE' }), 'Đã xóa.')}>Xóa</button>}</span></li>)}
                 </ul>
               )}
               {!readOnly && <button className="ghost" onClick={() => run(() => api(`${base}/${gid}`, { method: 'PATCH', body: { archived: !g.group.archived } }), g.group.archived ? 'Đã mở lại nhóm.' : 'Đã lưu trữ nhóm.')}>{g.group.archived ? 'Mở lại nhóm' : 'Lưu trữ nhóm'}</button>}
