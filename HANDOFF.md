@@ -5,6 +5,7 @@
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
 ### Phiên 01/12 (tiếp): áp hướng B cho mọi giao diện
+- **Đã deploy production (chủ dự án cho phép trong phiên này, "Cấp quyền cho Claude"):** https://vioi.app, deploy `vioi-hbjgdnna8` (commit `417f7e2`), không có migration mới. Sau deploy: `/` và `/careers` trả 200, `/v1/me` trả 401, URL lạ trả 404 (trang 404 mới); `/icon.svg` là logo mới, `/opengraph-image.png` và `/apple-icon.png` trả 200; trang chủ có wordmark viewBox 236. Nhánh đã push lên origin.
 - Chủ dự án yêu cầu "update lại vào web và tca các giao diện" (qua phiên chính). Đã áp cho: app sau đăng nhập, console admin (gồm `/admin/ung-vien`), trang đăng nhập/OTP, trang 404 mới (`app/not-found.tsx`), template email (`apps/api/src/email/layout.ts`: tiêu đề serif, chấm lime-300, bo 12/6), icon app iOS (`AppIcon.appiconset/icon-1024.png`) và Android (`ic_launcher_foreground.png`). Banner blog không có logo nên không đổi.
 - `globals.css`: h1 dùng Newsreader, bo góc theo token editorial (4/8/12/16), nút 6px; thanh tab mobile vẫn dạng viên thuốc. Thẻ, số tiền và chữ giao diện giữ Be Vietnam Pro.
 - Test email đổi điều kiện màu từ `#8DBE36` sang `#C8EA7C` (chấm header) và thêm kiểm tra `Newsreader`.
