@@ -4,12 +4,13 @@
 
 ## Trạng thái mới nhất (01/12/2026), đọc phần này trước
 
-### Phiên 01/12 khuya: Design Kit v2, lát 4 (M04 Ghi chi bằng câu nói / giọng nói), chưa push, chưa deploy
+### Phiên 01/12 khuya: Design Kit v2, lát 4 (M04 Ghi chi bằng câu nói / giọng nói), chưa push
+- **Đã deploy production (chủ dự án duyệt 01/12):** https://vioi.app, deploy `vioi-owtlpfqss` (commit `4a6c6d9`). Không có migration mới. Sau deploy: `/`, `/privacy`, `/app/dang-nhap`, `/app/thu-chi` trả 200; `/v1/me` trả 401; header `permissions-policy` có `microphone=(self)`; `/privacy` có đoạn giọng nói. API mới (memoKey bỏ từ chỉ ngày) đã chạy cùng bản này.
 - **Tab Ghi có ô "câu ghi nhanh" mới** (`app/app/thu-chi/nhap-nhanh.tsx`), thay cho ô `.quick` cũ.
   - Gõ hoặc nói một câu (ví dụ "65k Highlands sáng nay"), rồi bấm "Đọc câu". Câu được gửi tới `/quick-parse` có sẵn; số tiền vẫn do parser tất định đọc.
   - Kết quả hiện thành **thẻ nháp**: số tiền, nội dung, nhóm, ví, ngày. Người dùng bấm "Xác nhận lưu" (POST `/transactions` kèm idempotency key), "Sửa số tiền" (chuyển sang bàn phím) hoặc "Bỏ". Không có gì được lưu nếu chưa xác nhận.
   - `lib/draft.ts` đọc từ chỉ ngày ("hôm qua", "tối hôm qua", "sáng nay", "hôm kia") ra ngày cụ thể, và bỏ số tiền cùng từ chỉ ngày khỏi nội dung.
-  - `memoKey` (finance-core) giờ cũng bỏ từ chỉ ngày, để câu "65k Highlands sáng nay" vẫn khớp lịch sử "Highlands". **API cần deploy lại thì gợi ý theo lịch sử mới có hiệu lực.**
+  - `memoKey` (finance-core) giờ cũng bỏ từ chỉ ngày, để câu "65k Highlands sáng nay" vẫn khớp lịch sử "Highlands".
 - **Giọng nói (chủ dự án chọn "Bật kèm cảnh báo"):**
   - Dùng Web Speech API của trình duyệt. Nút micro chỉ hiện khi trình duyệt hỗ trợ.
   - Lần đầu bấm, Vioi hỏi đồng ý và nói rõ tiếng nói do nhà phát triển trình duyệt xử lý. Lựa chọn được nhớ trong localStorage `vioi.voice.consent.v1`.
