@@ -6,12 +6,11 @@ jobs:
   local-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
       - run: npm test
       - run: node --check server.mjs && node --check web/app.mjs && node --check web/admin.mjs
-# This workflow is a prototype, not a deployment pipeline. Production CI must pin
-# action commit SHAs, add SAST/SCA/SBOM/secret checks, browser and device QA, and
-# enforce the signed release gates. No deployment job is intentionally present.
+# Prototype checks for the alpha. Production CI is ci.yml (SHA-pinned, SAST, SBOM, secrets, SCA).
+# Browser and device QA and signed release gates are still to come. No deployment job is intentionally present.

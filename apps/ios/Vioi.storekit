@@ -1,0 +1,30 @@
+{
+  "identifier" : "6D1E5C7A",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : { "_locale" : "vi", "_storefront" : "VNM" },
+  "subscriptionGroups" : [
+    {
+      "id" : "21500001",
+      "localizations" : [ { "description" : "", "displayName" : "Vioi Plus", "locale" : "vi" } ],
+      "name" : "Vioi Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "249000", "familyShareable" : false,
+          "groupNumber" : 1, "internalID" : "6800000001", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Gợi ý danh mục bằng AI nhiều hơn, ủng hộ Vioi", "displayName" : "Vioi Plus theo năm", "locale" : "vi" } ],
+          "productID" : "app.vioi.ios.plus.yearly", "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Vioi Plus (nam)", "subscriptionGroupID" : "21500001", "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "29000", "familyShareable" : false,
+          "groupNumber" : 2, "internalID" : "6800000002", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Gợi ý danh mục bằng AI nhiều hơn, ủng hộ Vioi", "displayName" : "Vioi Plus theo tháng", "locale" : "vi" } ],
+          "productID" : "app.vioi.ios.plus.monthly", "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Vioi Plus (thang)", "subscriptionGroupID" : "21500001", "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}

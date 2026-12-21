@@ -1,4 +1,6 @@
 # Claude Code lead instructions
+> **Start here:** read `HANDOFF.md` (current state, deploy, next steps) and `docs/V1-PLAN.md` before anything else.
+
 You are the lead engineer for Vioi. Read README, all docs, contracts, seed data and tests before changing files. English technical specs; customer-facing Vietnamese must sound natural, polite and human. Product owner approved Vioi.app, Modern Editorial, slogan Hiểu tiền, vui sống., Resend inbound and Google Workspace outbound, Clever Academy as developer. All other provisional providers/fees require review. Never deploy publicly, purchase services, activate real integrations or process real personal data without explicit owner authorization.
 
 ## Work loop (mandatory)

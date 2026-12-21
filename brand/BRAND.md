@@ -42,6 +42,9 @@ Source of truth for every Vioi surface: website, user console (web app), admin c
 | `brand/icons/*` | App icon (iOS 1024 square, the OS applies the mask), Android adaptive foreground and monochrome, favicon. |
 | `brand/png/*` | Raster exports (app icons, favicon, OG image, wordmark @4x). |
 
+### Construction (Editorial cut, v1.1, Dec 2026)
+Drawn letters, not a typeface: a **v** with a thick left stroke and a hairline right stroke, **i** stems with an angled flag cut at the top, an **o** with vertical stress (thin top and bottom, thick sides), and a round full stop that is the brand signature. Grid: 236 × 100, x-height 30–88. The full stop is lime-500 on light and lime-300 on dark; the letters follow the text colour. `brand/logo.svg` and `apps/web/app/(site)/wordmark.tsx` must keep the same geometry.
+
 ### Rules
 - **The dot is part of the name.** "vioi." is always lowercase with a trailing dot. In running text, write **Vioi** (capital V, no dot).
 - **Clear space:** at least the height of the "i" dot (9/100 of the logo height) on all sides. Use 2× on busy backgrounds.
@@ -92,6 +95,7 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 5. Typography
 
 - **Brand and web:** **Be Vietnam Pro**, designed for Vietnamese diacritics. Weights 400/500/600/700/800, self-hosted (`/fonts`, required by CSP `font-src 'self'`). Licence: SIL OFL.
+- **Display:** **Newsreader** 500 for page titles (Modern Editorial): h1/h2 on the public site, h1 in the app, admin, sign-in and 404, and email headings (system serif fallback in mail clients). Self-hosted by `next/font` at build, Vietnamese subset, SIL OFL. Token `font.family.display` / `--vi-font-display`. Site sizes: h1 54/1.12 (hero 64), h2 34/1.18, tracking −0.015em / −0.01em. Card headings, UI text and amounts stay Be Vietnam Pro (amounts always tabular).
 - **iOS:** SF Pro (system) with Dynamic Type. Use Be Vietnam Pro only for marketing headlines inside the app.
 - **Android:** Be Vietnam Pro bundled, scaled with `sp`.
 - **Numbers:** always `font-variant-numeric: tabular-nums` for amounts and tables.
@@ -118,7 +122,7 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 6. Layout, shape, elevation
 
 - **Spacing:** 4-pt base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
-- **Radius:** 8 (inputs, chips) · 12 (tiles, nav items) · 16 (small cards) · 20 (cards) · 24–36 (hero panels) · pill (buttons).
+- **Radius:** 8 (inputs, chips) · 12 (tiles, nav items) · 16 (small cards) · 20 (cards) · 24–36 (hero panels) · pill (buttons). **Web (all surfaces, Dec 2026):** tighter editorial corners override the token scale: 4 · 8 · 12 (cards, panels) · 16 (largest), buttons 6; the mobile tab capsule stays a pill. Email: cards 12, buttons 6.
 - **Grid:** web max width 1200 (marketing), 1100 (console content), 1440 (admin). 12 columns, 24 px gutters. Mobile gutter 16 px.
 - **Touch targets:** at least 44×44 pt (iOS) and 48×48 dp (Android).
 - **Elevation:** prefer borders over shadows. Shadows only for floating elements (`shadow.md` for menus, `shadow.lg` for hero mockups).
@@ -128,7 +132,31 @@ Core (owner-approved) plus extended scales. Full values are in `tokens.json`.
 ## 7. Iconography
 
 - Line icons, 1.75 px stroke at 24 px, rounded caps and joins, 2 px corner radius. Recommended base set: **Lucide** (ISC) on the web and Android; **SF Symbols** on iOS (map names in `packages/ui/icon-map.ts`).
-- Navigation tab icons: Tổng quan (home), Thu chi (arrows-left-right), Tài sản (landmark), Chia tiền (users), Kế hoạch (target), Hỏi Vioi (sparkle with Vivi badge).
+
+### 7.1 Feature family
+
+Each feature has a product name, a Vietnamese subtitle and one icon. The source of truth is `apps/web/lib/features.ts` (it also maps icons to SF Symbols and Material Symbols). Only **live** features may appear in navigation, store listings, social posts or ads; **sau 1.0** features are roadmap and must not be presented as available.
+
+| Feature | Subtitle | Icon (Lucide · SF Symbol · Material) | Status |
+|---|---|---|---|
+| Vioi Money | Thu chi hằng ngày | wallet · wallet.bifold · account_balance_wallet | live |
+| Vioi Together | Chia tiền cùng bạn bè | users · person.2 · group | live |
+| Vioi Plan | Ngân sách và mục tiêu | target · target · track_changes | live |
+| Vioi Assets | Tài sản cá nhân | layers · square.stack.3d.up · layers | live |
+| Vioi Loans | Các khoản vay | landmark · building.columns · account_balance | live (inside Assets) |
+| Vioi Property | Nhà đất và giấy tờ | home · house · home | sau 1.0 |
+| Vioi Vehicles | Ô tô và xe máy | car · car · directions_car | sau 1.0 |
+| Vioi Invest | Danh mục đầu tư | chart-line · chart.line.uptrend.xyaxis · show_chart | sau 1.0 |
+| Vioi Inbox | Hóa đơn và email | inbox · tray · inbox | sau 1.0 |
+| Ask Vioi | Trợ lý tài chính | message-circle · bubble.left · chat_bubble | sau 1.0 |
+| Vioi Vault | Kho giấy tờ bảo mật | lock · lock · lock | sau 1.0 |
+| Vioi Connect | Kết nối tài khoản | link · link · link | sau 1.0 |
+
+Usage rules:
+- Inside the product, drop the "Vioi" prefix (the brand is already on screen): nav label "Money" with the subtitle underneath. Marketing uses the full name.
+- Web console nav: Tổng quan (layout-dashboard) · Money · Together · Plan · Assets · Sổ & thành viên (book).
+- Mobile keeps **five tabs**: Tổng quan · Money · Together · Plan · Assets. Books, members and settings open from the profile button in the top bar. New features join as sections inside a tab, not as new tabs.
+- A feature's icon never changes between platforms in meaning; only the glyph set differs.
 - The alpha's emoji and glyph icons are placeholders. Replace them in production.
 
 ---

@@ -1,0 +1,4 @@
+app_identifier "app.vioi.ios"
+
+# Same Apple Developer team as Nominute and the Clever Academy apps.
+team_id ENV.fetch("DEVELOPMENT_TEAM", "VPM3U5P9HY")

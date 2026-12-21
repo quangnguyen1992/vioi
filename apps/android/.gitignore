@@ -1,0 +1,15 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Signing: never commit keystores or their passwords.
+keystore.properties
+*.jks
+*.keystore
+# fastlane supply credentials
+fastlane/*.json
+fastlane/report.xml

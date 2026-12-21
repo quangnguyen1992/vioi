@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Vioi</string>
+    <string name="welcome_slogan">Hiểu tiền, vui sống.</string>
+    <string name="welcome_body">Từ một ly cà phê đến căn nhà bạn mơ ước, Vioi giúp bạn nhìn rõ tiền của mình. Ứng dụng đang được hoàn thiện.</string>
+    <string name="welcome_legal">Phát triển bởi Clever Academy (Công ty Cổ phần Học thuật Thông minh), thành viên VNIS Group.</string>
+</resources>

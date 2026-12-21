@@ -1,0 +1,443 @@
+[
+  {
+    "id": "M01",
+    "category": "Mobile",
+    "name": "Đăng nhập & Passkey",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M02",
+    "category": "Mobile",
+    "name": "Tổng quan",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M03",
+    "category": "Mobile",
+    "name": "Thu chi & giao dịch",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M04",
+    "category": "Mobile",
+    "name": "Ghi chi bằng AI / giọng nói",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M05",
+    "category": "Mobile",
+    "name": "Danh mục tài sản",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M06",
+    "category": "Mobile",
+    "name": "Nhà đất — bắt đầu phân tích",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M07",
+    "category": "Mobile",
+    "name": "Đọc sổ đỏ — xác nhận",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M08",
+    "category": "Mobile",
+    "name": "Báo cáo mua nhà",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M09",
+    "category": "Mobile",
+    "name": "Khả năng mua & vay",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M10",
+    "category": "Mobile",
+    "name": "Chia tiền cùng bạn bè",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M11",
+    "category": "Mobile",
+    "name": "Kế hoạch & mục tiêu",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M12",
+    "category": "Mobile",
+    "name": "Hỏi Vioi",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M13",
+    "category": "Mobile",
+    "name": "Kho giấy tờ",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M14",
+    "category": "Mobile",
+    "name": "Hộp thư & hóa đơn",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M15",
+    "category": "Mobile",
+    "name": "Bảo mật tài khoản",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M16",
+    "category": "Mobile",
+    "name": "Tổng quan — Dark mode",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M17",
+    "category": "Mobile",
+    "name": "Đầu tư & danh mục",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M18",
+    "category": "Mobile",
+    "name": "Xe & giấy tờ",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "W01",
+    "category": "Web app",
+    "name": "Tổng quan tài chính",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W02",
+    "category": "Web app",
+    "name": "Thu chi & đối soát",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W03",
+    "category": "Web app",
+    "name": "Tài sản & đầu tư",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W04",
+    "category": "Web app",
+    "name": "Property Intelligence — báo cáo",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W05",
+    "category": "Web app",
+    "name": "So sánh nhà đất",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W06",
+    "category": "Web app",
+    "name": "Vay nợ & lịch trả",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W07",
+    "category": "Web app",
+    "name": "Hỏi Vioi & kết nối AI",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W08",
+    "category": "Web app",
+    "name": "Chia tiền & gia đình",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A01",
+    "category": "Console",
+    "name": "Điều hành & P&L",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A02",
+    "category": "Console",
+    "name": "Tài chính — đối soát",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A03",
+    "category": "Console",
+    "name": "CMS & SEO — trình dựng trang",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A04",
+    "category": "Console",
+    "name": "AI Operations & chi phí",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A05",
+    "category": "Console",
+    "name": "Property Intelligence — chất lượng dữ liệu",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A06",
+    "category": "Console",
+    "name": "Email & biểu mẫu",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A07",
+    "category": "Console",
+    "name": "Bảo mật & quyền truy cập",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A08",
+    "category": "Console",
+    "name": "Tuyển dụng & ATS",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A09",
+    "category": "Console",
+    "name": "Creator & referral",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A10",
+    "category": "Console",
+    "name": "Visual form builder",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A11",
+    "category": "Console",
+    "name": "Tích hợp & đồng bộ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "A12",
+    "category": "Console",
+    "name": "Khách hàng & thuê bao",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "P01",
+    "category": "Public website",
+    "name": "Trang chủ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "P02",
+    "category": "Public website",
+    "name": "Trang tính năng nhà đất",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "P03",
+    "category": "Public website",
+    "name": "Bảng giá",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "P04",
+    "category": "Public website",
+    "name": "Careers",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "M19",
+    "category": "Mobile",
+    "name": "More — tất cả module",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "W09",
+    "category": "Web app",
+    "name": "Accounts — Tài khoản",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W10",
+    "category": "Web app",
+    "name": "Cash Flow — Dòng tiền",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W11",
+    "category": "Web app",
+    "name": "Budgets — Ngân sách",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W12",
+    "category": "Web app",
+    "name": "Recurring — Khoản chi định kỳ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W13",
+    "category": "Web app",
+    "name": "Investments — Danh mục đầu tư",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W14",
+    "category": "Web app",
+    "name": "Vehicles — Xe cộ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W15",
+    "category": "Web app",
+    "name": "Vault — Kho giấy tờ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W16",
+    "category": "Web app",
+    "name": "Plan — Kế hoạch tài chính",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W17",
+    "category": "Web app",
+    "name": "Inbox — Hộp thư hóa đơn",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W18",
+    "category": "Web app",
+    "name": "Digest — Báo cáo định kỳ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W19",
+    "category": "Web app",
+    "name": "Connect — Kết nối dịch vụ",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W20",
+    "category": "Web app",
+    "name": "Rewards — Giới thiệu bạn bè",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "W21",
+    "category": "Web app",
+    "name": "Settings — Cài đặt & bảo mật",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "M20",
+    "category": "Mobile",
+    "name": "Accounts",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M21",
+    "category": "Mobile",
+    "name": "Cash Flow",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M22",
+    "category": "Mobile",
+    "name": "Budgets",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M23",
+    "category": "Mobile",
+    "name": "Recurring",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M24",
+    "category": "Mobile",
+    "name": "Digest",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M25",
+    "category": "Mobile",
+    "name": "Connect",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "M26",
+    "category": "Mobile",
+    "name": "Rewards",
+    "width": 390,
+    "height": 844
+  }
+]

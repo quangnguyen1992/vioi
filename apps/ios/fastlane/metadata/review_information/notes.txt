@@ -1,0 +1,7 @@
+Vioi is a personal finance app for Vietnam (Clever Academy Joint Stock Company).
+
+Demo mode: on the first screen, tap "Explore without an account" ("Xem thử không cần tài khoản"). The app opens with synthetic sample data stored on the device. Nothing is sent to a server in this mode.
+
+Vioi does not connect to bank accounts, move money, give investment advice or sell anything in the app.
+
+Contact: hello@vioi.app

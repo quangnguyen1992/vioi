@@ -16,6 +16,17 @@
 | storage | encryption in transit/at rest, KMS per environment, encrypted offline SQLite, OS secure key storage, no raw secrets in logs, retention and deletion | restore drill, key rotation, revoke/deletion, telemetry redaction, offline device loss |
 | supply chain | pinned lockfiles, provenance/SBOM, secret scanning, SAST/SCA, dependency review, minimal CI privileges | leaked test secret detection, high severity dependency blocks, artifact integrity |
 
+## Accepted residual risks (v1)
+- **Shared-side lines of mixed postings.** When a member moves money between their private account and a shared
+  account, co-members see the shared account's balance change (amount and date) but never the private account,
+  memo or creator. Shared balances must stay correct, so this is accepted (M2 review #2).
+- **Proxy trust.** Behind the console's same-origin rewrite set `VIOI_TRUST_PROXY_HOPS=1` so rate limits key on
+  the real client IP, and keep the API unreachable except through that proxy. Sign-in starts are also limited
+  per address (M2 review #3).
+- **VietQR details** in Chia tiền are display-only (Vioi never initiates payments). A participant linked to a user
+  can only have their bank details set by that user; details of unlinked participants are entered by the group
+  and the console labels who entered them (M3).
+
 ## Document and AI privacy
 Collect minimum data. Certificate names, IDs, location, bank statements, vehicle IDs and financial histories sensitive; local OCR first, explicit per-purpose cloud processing opt-in, provider region/retention/contract assessment, redacted data only where feasible. No raw vault docs in external MCP. Do not share financial data with marketing, recruiters or creators. No support staff default access to financial data. User export and deletion across caches, vendors, backups per approved policy. Separate consent for household sharing, AI external access, marketing, email forwarding and bank connection. No unverified E2EE claim. Obtain qualified Vietnam legal review for current data protection, cross-border processing, finance and valuation rules, consumer law, tax, recruiting. Not legal advice.
 
